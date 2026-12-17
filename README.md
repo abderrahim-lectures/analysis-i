@@ -1,5 +1,7 @@
 # Analysis I — An Undergraduate Rewrite
 
+![Front cover](https://github.com/abderrahim-lectures/analysis-i/raw/main/paper/cover/cover.png)
+
 **An undergraduate rewrite of Terence Tao's *Analysis I* (Texts and Readings in Mathematics 37, Springer, 2023), in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
