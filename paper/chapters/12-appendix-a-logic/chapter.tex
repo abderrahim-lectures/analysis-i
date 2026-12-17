@@ -1,0 +1,924 @@
+\chapter{The Basics of Mathematical Logic}
+\label{app:logic}
+
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+This appendix introduces the language of mathematical proofs. A proof is a
+chain of statements, and each step follows a rule of logic. The rules are
+simple, but we must apply them with care. This appendix follows
+\cite[Appendix A]{analysis-i}. It collects the main ideas about statements,
+implications, quantifiers and equality. You can read it together with the
+early chapters. The Lean~4 companion gives a formal version of several
+examples.
+
+\section{Mathematical Statements}
+\label{sec:A.1}
+\setcounter{exercise}{0}
+
+Consider the two sentences $2+2=4$ and $2+2=5$. The first sentence is true.
+The second sentence is false. Each sentence is a mathematical statement. Now
+consider the string $0/0=1$. Division by zero has no value, so this string is
+not a valid statement. We call it ill-formed. For example, the expression
+$2+3\cdot 5$ produces the number $17$. The formula $2+3\cdot 5=17$ is a
+statement. It makes no sense to ask whether $2+3\cdot 5$ is true.
+
+\begin{definition}[Statements and expressions]
+\label{def:A.1.1}
+A mathematical statement is a well-formed sentence about mathematical
+objects. Every well-formed statement is either true or false, and not both.
+An expression is a string of symbols which produces a mathematical object.
+Statements and expressions can be well-formed or ill-formed.
+\end{definition}
+
+The truth of a statement does not depend on the person who reads it. It
+depends only on the agreed definitions and on the objects in the statement.
+For example, ``$30+5$ is prime'' is a true statement. The formula
+''$x/y=z$'' is well-formed only after we know that $y\ne0$.
+
+\begin{example}
+\label{ex:A.1.2}
+The sentence $2+2=4$ is a true statement. The sentence $2+2=5$ is false.
+The formula $2+3\cdot 5$ is an expression with value $17$. The formula
+$0/0=1$ is ill-formed, because division by zero is undefined. The sentence
+``$30+5$ is prime'' is a statement.
+\end{example}
+
+We build compound statements from simpler ones with logical connectives. The
+four common connectives are ``and'', ``or'', ``not'', and ``if and only
+if''. We now state their meaning.
+
+\begin{definition}[Logical connectives]
+\label{def:A.1.3}
+Let $X$ and $Y$ be statements.
+The conjunction ``$X$ and $Y$'' is true when $X$ and $Y$ are both true.
+The disjunction ``$X$ or $Y$'' is true when at least one of $X,Y$ is true.
+This is the inclusive use of ``or''.
+The negation ``not $X$'' is true when $X$ is false.
+The equivalence ``$X$ if and only if $Y$'' is true when $X$ and $Y$ have
+the same truth value.
+\end{definition}
+
+The word ``or'' in mathematics always means the inclusive sense, unless we
+say otherwise. To prove ``$X$ or $Y$'', it is enough to prove one of the two
+statements. We do not need to know which one is false. For example, the
+statement ``$2+2=4$ or $3+3=5$'' is true because the first part is true. If
+we need the exclusive sense, we say ``either $X$ or $Y$, but not both''.
+
+\begin{example}
+\label{ex:A.1.4}
+The conjunction ``$2+2=4$ and $3+3=6$'' is true. The disjunction
+``$2+2=4$ or $3+3=5$'' is true. The statement ``$2+2=5$ or $3+3=5$'' is
+false. The equivalence ``$x=3$ if and only if $2x=6$'' is true for every
+real number $x$. The equivalence ``$x=3$ if and only if $x^2=9$'' is
+false: take $x=-3$. The equivalence ``$2+2=5$ if and only if $4+4=10$''
+is true, because both sides are false.
+\end{example}
+
+\lean{AnalysisIBook.AppendixA.two_add_two}
+\leancaption{Lean example: statements and connectives (Example A.1.4)}
+\begin{leancode}
+-- Lean example: statements and connectives (Example A.1.4).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Example A.1.4: `2 + 2 = 4` is true and `2 + 2 = 5` is false. -/
+theorem two_add_two : (2 : ℕ) + 2 = 4 ∧ ¬ ((2 : ℕ) + 2 = 5) := by
+  constructor
+  · rfl
+  · intro h
+    cases h
+
+/-- Example A.1.4: conjunction is symmetric. -/
+theorem conjunction_comm (X Y : Prop) : X ∧ Y ↔ Y ∧ X := by
+  constructor
+  · intro h
+    exact ⟨h.2, h.1⟩
+  · intro h
+    exact ⟨h.2, h.1⟩
+
+/-- Remark A.1.5: negation turns a disjunction into a conjunction. -/
+theorem not_or (X Y : Prop) : ¬ (X ∨ Y) ↔ ¬ X ∧ ¬ Y := by
+  constructor
+  · intro h
+    exact ⟨fun hx => h (Or.inl hx), fun hy => h (Or.inr hy)⟩
+  · intro h hxy
+    cases hxy with
+    | inl hx => exact h.1 hx
+    | inr hy => exact h.2 hy
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\begin{remark}[Negation rules]
+\label{rem:A.1.5}
+Negation turns ``and'' into ``or''. Take the statement ``Jane has black
+hair and blue eyes''. Its negation is ``Jane does not have black hair or
+does not have blue eyes''. The negation is not ``Jane has neither black
+hair nor blue eyes''. For an integer $x$, the negation of ``$x$ is even and
+$x\ge0$'' is ``$x$ is odd or $x<0$''. The negation of ``$x\ge2$ and
+$x\le6$'' is ``$x<2$ or $x>6$''.
+In the same way, negation turns ``or'' into ``and''. The negation of
+``$x\ge1$ or $x\le-1$'' is ``$x<1$ and $x>-1$''. A negation of two
+negations returns the original statement.
+\end{remark}
+
+\begin{remark}
+\label{rem:A.1.6}
+Truth is different from usefulness. The statement $2=2$ is true but not
+useful. The statement $\pi=22/7$ is false, but it is a useful
+approximation. Logic studies truth and the rules which preserve it.
+\end{remark}
+
+\begin{exercise}
+\label{exc:A.1.1}
+What is the negation of the statement ``either $X$ is true, or $Y$ is true,
+but not both''?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.1.2}
+What is the negation of the statement ``$X$ is true if and only if $Y$ is
+true''? There may be more than one way to phrase it.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.1.3}
+Suppose that you have shown that whenever $X$ is true, then $Y$ is true,
+and whenever $X$ is false, then $Y$ is false. Have you shown that $X$ and
+$Y$ are logically equivalent? Explain.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.1.4}
+Suppose that you have shown that whenever $X$ is true, then $Y$ is true,
+and whenever $Y$ is false, then $X$ is false. Have you shown that $X$ is
+true if and only if $Y$ is true? Explain.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.1.5}
+Suppose you know that $X$ is true if and only if $Y$ is true, and that $Y$
+is true if and only if $Z$ is true. Is this enough to show that $X,Y,Z$ are
+all logically equivalent? Explain.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.1.6}
+Suppose you know that whenever $X$ is true, then $Y$ is true; that whenever
+$Y$ is true, then $Z$ is true; and that whenever $Z$ is true, then $X$ is
+true. Is this enough to show that $X,Y,Z$ are all logically equivalent?
+Explain.
+\end{exercise}
+
+\section{Implication}
+\label{sec:A.2}
+\setcounter{exercise}{0}
+
+Take two statements $X$ and $Y$. The statement ``if $X$, then $Y$'' is an
+implication. For example, let $x$ be an integer. The implication ``if
+$x=2$, then $x^2=4$'' is true. It stays true when $x=3$, because the
+hypothesis is false. The hypothesis and the conclusion of an implication
+play different roles.
+
+\begin{definition}[Implication]
+\label{def:A.2.1}
+Let $X$ and $Y$ be statements. The implication ``if $X$, then $Y$'' is
+false when $X$ is true and $Y$ is false. In every other case the
+implication is true. When $X$ is false, we call the implication vacuous.
+\end{definition}
+
+A vacuous implication gives no information about the conclusion. It is
+still a true statement. For example, ``if $3=2$, then $3^2=4$'' is true.
+Both the hypothesis and the conclusion are false. The implication ``if
+$2+2=4$, then $4+4=2$'' is false. The hypothesis is true and the conclusion
+is false. The only way to disprove an implication is to give an example
+where the hypothesis holds and the conclusion fails.
+
+\begin{example}
+\label{ex:A.2.2}
+Let $x$ be an integer. The implication ``if $x=2$, then $x^2=4$'' is true
+for every $x$. If $x=2$, both sides are true. If $x\ne2$, the hypothesis is
+false, so the implication is true. The implication ``if $2+2=4$, then
+$4+4=2$'' is false. The implication ``if $-2=2$, then $(-2)^2=4$'' is true
+and vacuous.
+\end{example}
+
+\begin{definition}[Converse, inverse and contrapositive]
+\label{def:A.2.3}
+Let $X$ and $Y$ be statements. The converse of ``if $X$, then $Y$'' is
+``if $Y$, then $X$''. The inverse is ``if $X$ is false, then $Y$ is
+false''. The contrapositive is ``if $Y$ is false, then $X$ is false''.
+\end{definition}
+
+The converse of a true implication need not be true. The implication ``if
+$x=2$, then $x^2=4$'' is true, but its converse ``if $x^2=4$, then $x=2$''
+is false when $x=-2$. The inverse can also be false. The contrapositive
+always has the same truth value as the original implication.
+
+\begin{proposition}[Contrapositive]
+\label{prop:A.2.4}
+For any statements $X$ and $Y$, the implication ``if $X$, then $Y$'' is
+equivalent to its contrapositive ``if $Y$ is false, then $X$ is false''.
+\end{proposition}
+
+\begin{proof}
+Assume ``if $X$, then $Y$'' and assume that $Y$ is false. Suppose that $X$
+were true. Then $Y$ would be true, a contradiction. Thus $X$ is false.
+Conversely, assume the contrapositive and assume $X$. If $Y$ were false,
+the contrapositive would give the negation of $X$, a contradiction. Thus
+$Y$ is true.
+\end{proof}
+
+\lean{AnalysisIBook.AppendixA.contrapositive}
+\lean{AnalysisIBook.AppendixA.vacuous_implication}
+\leancaption{Lean proof: contrapositive and vacuous implication (Proposition A.2.4)}
+\begin{leancode}
+-- Lean proof: contrapositive and vacuous implication (Proposition A.2.4).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Proposition A.2.4: an implication is equivalent to its contrapositive. -/
+theorem contrapositive (X Y : Prop) : (X → Y) ↔ (¬ Y → ¬ X) := by
+  constructor
+  · intro h hnY hX
+    exact hnY (h hX)
+  · intro h hX
+    by_contra hnY
+    exact h hnY hX
+
+/-- Definition A.2.1: a false hypothesis gives a vacuously true implication. -/
+theorem vacuous_implication (X Y : Prop) (hX : ¬ X) : X → Y := by
+  intro h
+  exact False.elim (hX h)
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+To prove an implication, we usually assume the hypothesis and deduce the
+conclusion. This method is valid even when the hypothesis is false. The
+next proposition has a false hypothesis and a false conclusion. The proof is
+still correct.
+
+\begin{proposition}
+\label{prop:A.2.5}
+If $2+2=5$, then $4=10-4$.
+\end{proposition}
+
+\begin{proof}
+Assume $2+2=5$. Multiply both sides by $2$. We get $4+4=10$. Subtract $4$
+from both sides. We get $4=10-4$.
+\end{proof}
+
+\begin{remark}
+\label{rem:A.2.6}
+It is an error to prove an implication by assuming the conclusion
+and then deriving the hypothesis. For example, the statement ``if $2x+3=7$, then
+$x=2$'' is true. The argument ``$x=2$, so $2x=4$, so $2x+3=7$'' proves the
+converse only. Keep track of which statement is the hypothesis and which is
+the conclusion.
+\end{remark}
+
+We now prove a simple parity result. The proof splits into two cases. In
+each case, one implication has a false hypothesis. Both implications are
+still true, and we need both to cover every integer.
+
+\begin{theorem}
+\label{thm:A.2.7}
+Let $n$ be an integer. Then $n(n+1)$ is even.
+\end{theorem}
+
+\begin{proof}
+Either $n$ is even or $n$ is odd. If $n$ is even, then $n(n+1)$ is a
+multiple of an even number, so it is even. If $n$ is odd, then $n+1$ is
+even, so $n(n+1)$ is again even. Thus $n(n+1)$ is even in both cases.
+\end{proof}
+
+\lean{AnalysisIBook.AppendixA.even_mul_succ}
+\leancaption{Lean proof: the product $n(n+1)$ is even (Theorem A.2.7)}
+\begin{leancode}
+-- Lean proof: the product n(n+1) is even (Theorem A.2.7).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Theorem A.2.7: for every integer `n`, the product `n * (n + 1)` is even. -/
+theorem even_mul_succ (n : ℤ) : Even (n * (n + 1)) := by
+  exact Int.even_mul_succ_self n
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\begin{corollary}
+\label{cor:A.2.8}
+Let $n=(253+142)\cdot123-(423+198)\cdot342+538-213$. Then $n(n+1)$ is even.
+\end{corollary}
+
+\begin{proof}
+The number $n$ is an integer. Apply Theorem~\ref{thm:A.2.7}.
+\end{proof}
+
+The next result illustrates proof by contradiction. To show that a
+statement is true, we assume that it is false and derive a contradiction.
+
+\begin{proposition}
+\label{prop:A.2.9}
+Let $x$ be a positive real number with $\sin(x)=1$. Then $x\ge\pi/2$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $x<\pi/2$. Since $x>0$, we have
+$0<x<\pi/2$. The function $\sin$ is increasing on $[0,\pi/2]$, and
+$\sin(0)=0$ and $\sin(\pi/2)=1$. Thus $0<\sin(x)<1$. This contradicts
+$\sin(x)=1$. Hence $x\ge\pi/2$.
+\end{proof}
+
+\begin{exercise}
+\label{exc:A.2.1}
+Write the contrapositive of the statement ``if $x=2$, then $x^2=4$''. Is it
+true?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.2.2}
+Give a counterexample to the converse of the statement ``if $x=2$, then
+$x^2=4$''.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.2.3}
+Prove that for every integer $n$, the number $n^3-n$ is even.
+\end{exercise}
+
+\section{The Structure of Proofs}
+\label{sec:A.3}
+\setcounter{exercise}{0}
+
+A direct proof starts from the hypothesis and moves toward the conclusion.
+We can also work backward. We start from the conclusion and ask which
+statement would imply it. A proof can mix the two directions. It can also
+split into cases or use contradiction. We give examples of each form.
+
+\begin{proposition}
+\label{prop:A.3.1}
+If $x=\pi$, then $\sin(x/2)+1=2$.
+\end{proposition}
+
+\begin{proof}
+Let $x=\pi$. Then $x/2=\pi/2$, so $\sin(x/2)=\sin(\pi/2)=1$. Hence
+$\sin(x/2)+1=2$.
+\end{proof}
+
+The same proposition admits a backward proof. To show $\sin(x/2)+1=2$, it
+is enough to show $\sin(x/2)=1$. The choice $x/2=\pi/2$ gives
+$\sin(x/2)=1$. So it is enough to show $x/2=\pi/2$, which follows from
+$x=\pi$. Logically, the two proofs are the same. They differ only in the
+order of the steps.
+
+\lean{AnalysisIBook.AppendixA.sin_pi_div_two_add_one}
+\leancaption{Lean example: a direct proof (Proposition A.3.1)}
+\begin{leancode}
+-- Lean example: a direct proof (Proposition A.3.1).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Proposition A.3.1: if `x = π`, then `sin (x / 2) + 1 = 2`. -/
+theorem sin_pi_div_two_add_one : Real.sin (Real.pi / 2) + 1 = 2 := by
+  rw [Real.sin_pi_div_two]
+  ring
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+Here is a backward proof of a convergence statement. The ratio test
+(Corollary~\ref{cor:7.5.3}) reduces the problem to a simpler limit.
+
+\begin{proposition}
+\label{prop:A.3.2}
+Let $0<r<1$ be a real number. Then the series $\sum_{n=1}^{\infty} n r^n$
+converges.
+\end{proposition}
+
+\begin{proof}
+By the ratio test, it is enough to show that
+\[
+  \left|\frac{r^{n+1}(n+1)}{r^n n}\right|
+  =|r|\left(1+\frac1n\right)
+\]
+converges to a limit less than $1$. Since $0<r<1$, it is enough to show that
+$1+1/n\to1$. By Proposition~\ref{prop:6.1.11}, $1/n\to0$. The limit law
+for sums gives $1+1/n\to1$. Thus the ratio tends to $r<1$, and the series
+converges.
+\end{proof}
+
+\begin{proposition}
+\label{prop:A.3.3}
+Let $n$ be an integer. If $n^2$ is even, then $n$ is even.
+\end{proposition}
+
+\begin{proof}
+We argue by contradiction. Suppose that $n^2$ is even and $n$ is odd. Write
+$n=2k+1$ for an integer $k$. Then
+\[
+  n^2=(2k+1)^2=4k^2+4k+1=2(2k^2+2k)+1,
+\]
+which is odd. This contradicts the assumption that $n^2$ is even. Hence $n$
+is even.
+\end{proof}
+
+When a proof has several cases, make sure that the cases cover every
+possibility. Also keep separate what is known and what is still desired.
+Mixing the two lists is a common source of errors. With practice, the
+choice of method becomes faster.
+
+\begin{exercise}
+\label{exc:A.3.1}
+Prove that if $x=0$, then $x^3+1=1$. Use a direct proof.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.3.2}
+Prove that for every integer $n$, the number $n^2+n$ is even by splitting
+into cases.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.3.3}
+Prove by contradiction that there is no integer $n$ with $0<n<1$.
+\end{exercise}
+
+\section{Variables and Quantifiers}
+\label{sec:A.4}
+\setcounter{exercise}{0}
+
+A variable is a symbol such as $n$ or $x$. It denotes a mathematical
+object, such as an integer or a real number. We should always state the
+type of a variable. For example, $x+3=5$ is a statement when $x$ is a real
+number. The statement $x+y=y+x$ needs a type which has an addition.
+
+\begin{definition}[Free and bound variables]
+\label{def:A.4.1}
+A variable is free in a statement when its value is not fixed and not
+quantified. A variable is bound when it is fixed by a declaration or by a
+quantifier. A statement with free variables may have no definite truth
+value until we assign values to those variables.
+\end{definition}
+
+For example, the statement $x+3=5$ has a free real variable $x$. It is true
+when $x=2$ and false otherwise. The statement $(x+1)^2=x^2+2x+1$ is true
+for every real number $x$. So we can regard it as true even when $x$ is
+free. A declaration such as ``let $x=2$'' binds $x$.
+
+We now turn free variables into bound variables with quantifiers. The first
+quantifier is ``for all''.
+
+\begin{definition}[Universal quantifier]
+\label{def:A.4.2}
+Let $T$ be a type and let $P(x)$ be a statement for each $x$ of type $T$.
+The statement ``$P(x)$ is true for all $x$ of type $T$'' means that $P(x)$
+holds for every such $x$. We write $\forall x\in T,\ P(x)$.
+\end{definition}
+
+To prove a universal statement, let $x$ be an arbitrary object of type $T$
+and prove $P(x)$. A single counterexample shows that the statement is false. For
+example, the statement ``$x^2>x$ for all positive $x$'' is false. Take
+$x=1$ or $x=1/2$. The statement ``$6<2x<4$ for all $3<x<2$'' is true and
+vacuous, because no real $x$ satisfies $3<x<2$.
+
+\begin{definition}[Existential quantifier]
+\label{def:A.4.3}
+Let $T$ be a type and let $P(x)$ be a statement for each $x$ of type $T$.
+The statement ``$P(x)$ is true for some $x$ of type $T$'' means that there
+is at least one $x$ of type $T$ with $P(x)$ true. We write
+$\exists x\in T,\ P(x)$.
+\end{definition}
+
+To prove an existential statement, it is enough to give one example. For
+example, to prove that $x^2+2x-8=0$ for some real number $x$, take $x=2$.
+The value $x=-4$ also works, but we need only one. When we prove a ``for
+all'' statement, the object $x$ is chosen by an opponent. When we prove a
+``for some'' statement, we choose $x$ ourselves. This game metaphor helps
+us remember the order of steps.
+
+The quantifiers have different strength. Usually ``for all $x$'' is
+stronger than ``for some $x$''. There is one exception. Suppose the
+condition on $x$ is impossible. Then the ``for all'' statement is true and
+vacuous. The ``for some'' statement is false. For example, ``$6<2x<4$ for
+all $3<x<2$'' is true, while ``$6<2x<4$ for some $3<x<2$'' is false.
+
+\lean{AnalysisIBook.AppendixA.square_expansion}
+\lean{AnalysisIBook.AppendixA.exists_root}
+\leancaption{Lean examples: universal and existential statements (Section A.4)}
+\begin{leancode}
+-- Lean examples: universal and existential statements (Section A.4).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Section A.4: the square formula holds for every real number. -/
+theorem square_expansion (x : ℝ) : (x + 1) ^ 2 = x ^ 2 + 2 * x + 1 := by
+  ring
+
+/-- Section A.4: the equation `x^2 + 2x - 8 = 0` has a real solution. -/
+theorem exists_root : ∃ x : ℝ, x ^ 2 + 2 * x - 8 = 0 := by
+  refine ⟨2, ?_⟩
+  ring
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\lean{AnalysisIBook.AppendixA.not_forall_lt_square}
+\leancaption{Lean example: a counterexample to a universal statement (Section A.4)}
+\begin{leancode}
+-- Lean example: a counterexample to a universal statement (Section A.4).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Section A.4: not every positive real number exceeds its own square. -/
+theorem not_forall_lt_square : ¬ ∀ x : ℝ, 0 < x → x < x ^ 2 := by
+  intro h
+  have hhalf := h (1 / 2) (by norm_num)
+  norm_num at hhalf
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\begin{exercise}
+\label{exc:A.4.1}
+Write the negation of ``for every real number $x$, $x^2\ge0$''.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.4.2}
+Is the statement ``there exists a real number $x$ with $x^2=-1$'' true or
+false? Explain.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.4.3}
+Prove that $\forall x\in\mathbb{R},\ (x-1)^2\ge0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.4.4}
+Prove that $\exists x\in\mathbb{R}$ such that $x^2=2$.
+\end{exercise}
+
+\section{Nested Quantifiers}
+\label{sec:A.5}
+\setcounter{exercise}{0}
+
+We can nest two or more quantifiers. Consider the statement ``for every
+positive number $x$, there exists a positive number $y$ such that
+$y^2=x$''. This says that every positive number has a positive square root.
+The outer quantifier chooses $x$. The inner quantifier chooses $y$ after
+$x$ is known.
+
+The order of nested quantifiers matters. Two ``for all'' quantifiers can
+swap without changing the meaning. Two ``there exists'' quantifiers can
+also swap. The next result gives the negation rules for quantifiers.
+
+\begin{proposition}[Negating quantifiers]
+\label{prop:A.5.1}
+Let $P(x)$ be a statement for each $x$ of type $T$. Then
+\[
+  \neg(\forall x\in T,\ P(x))\iff \exists x\in T,\ \neg P(x),
+\]
+and
+\[
+  \neg(\exists x\in T,\ P(x))\iff \forall x\in T,\ \neg P(x).
+\]
+\end{proposition}
+
+\begin{proof}
+The negation of ``all swans are white'' is ``there is a swan which is not
+white''. It is not ``all swans are not white''. In the same way, the
+negation of ``$x^2+x+1=0$ for some real $x$'' is ``$x^2+x+1\ne0$ for every
+real $x$''. The negation of a universal statement produces an existential
+statement, and the negation of an existential statement produces a
+universal statement.
+\end{proof}
+
+Consider the following two statements about integers.
+\begin{enumerate}[leftmargin=2em]
+  \item For every integer $n$, there exists an integer $m$ with $m>n$.
+  \item There exists an integer $m$ such that $m>n$ for every integer $n$.
+\end{enumerate}
+Statement (1) is true. Given $n$, we can take $m=n+1$. Statement (2) is
+false. If we choose $m$ first, an opponent can choose $n=m+1$ and win. The
+difference is that in (1) the integer $m$ may depend on $n$. In (2) the
+choice of $m$ comes before $n$.
+
+\lean{AnalysisIBook.AppendixA.forall_exists_greater}
+\lean{AnalysisIBook.AppendixA.not_exists_forall_greater}
+\leancaption{Lean examples: order of nested quantifiers (Section A.5)}
+\begin{leancode}
+-- Lean examples: order of nested quantifiers (Section A.5).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Statement (1) of Section A.5: every integer has a larger integer. -/
+theorem forall_exists_greater : ∀ n : ℤ, ∃ m : ℤ, n < m := by
+  intro n
+  exact ⟨n + 1, Int.lt_succ_self n⟩
+
+/-- Statement (2) of Section A.5: there is no largest integer. -/
+theorem not_exists_forall_greater : ¬ ∃ m : ℤ, ∀ n : ℤ, n < m := by
+  intro h
+  obtain ⟨m, hm⟩ := h
+  exact (lt_asymm (hm (m + 1)) (Int.lt_succ_self m))
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\begin{remark}
+\label{rem:A.5.2}
+Quantifiers appear in the oldest logic. A standard argument of Aristotle
+says: ``All men are mortal. Socrates is a man. Hence, Socrates is
+mortal.'' This logic allows predicates and quantifiers. It lacks logical
+connectives such as ``and'' and ``if-then'', and it lacks relations such as
+$=$ and $<$.
+\end{remark}
+
+\begin{exercise}
+\label{exc:A.5.1}
+What does each of the following statements mean? Which of them are true?
+\begin{enumerate}[leftmargin=2em,label=(\alph*)]
+  \item For every positive number $x$ and every positive number $y$, we
+        have $y^2=x$.
+  \item There exists a positive number $x$ such that for every positive
+        number $y$, we have $y^2=x$.
+  \item There exists a positive number $x$ and there exists a positive
+        number $y$ such that $y^2=x$.
+  \item For every positive number $y$, there exists a positive number $x$
+        such that $y^2=x$.
+  \item There exists a positive number $y$ such that for every positive
+        number $x$, we have $y^2=x$.
+\end{enumerate}
+\end{exercise}
+
+\section{Some Examples of Proofs and Quantifiers}
+\label{sec:A.6}
+\setcounter{exercise}{0}
+
+We now give examples of proofs with quantifiers. The statements are simple.
+Pay attention to the order of the quantifiers and to the structure of each
+proof.
+
+\begin{proposition}
+\label{prop:A.6.1}
+For every $\varepsilon>0$ there exists a $\delta>0$ such that
+$2\delta<\varepsilon$.
+\end{proposition}
+
+\begin{proof}
+Let $\varepsilon>0$ be arbitrary. We must find $\delta>0$ with
+$2\delta<\varepsilon$. Take $\delta:=\varepsilon/3$. Then $\delta>0$ and
+$2\delta=2\varepsilon/3<\varepsilon$.
+\end{proof}
+
+The number $\varepsilon$ is arbitrary, because the statement begins with
+``for every''. The number $\delta$ is our choice, because the statement
+then says ``there exists''. The value $\delta$ can depend on
+$\varepsilon$. If we reverse the quantifiers, the statement becomes false.
+There is no $\delta>0$ with $2\delta<\varepsilon$ for every
+$\varepsilon>0$.
+
+\begin{proposition}
+\label{prop:A.6.2}
+There exists an $\varepsilon>0$ such that $\sin(x)>x/2$ for all
+$0<x<\varepsilon$.
+\end{proposition}
+
+\begin{proof}
+Choose $\varepsilon:=\pi/3$. Let $0<x<\pi/3$. By the mean value theorem
+(Corollary~\ref{cor:10.2.9}), there is $0<y<x$ with
+\[
+  \frac{\sin(x)}{x}
+  =\frac{\sin(x)-\sin(0)}{x-0}
+  =\cos(y).
+\]
+Since $0<y<x<\pi/3$, we have $\cos(y)>\cos(\pi/3)=1/2$. Thus
+$\sin(x)/x>1/2$, and $\sin(x)>x/2$.
+\end{proof}
+
+In the proof, we choose $\varepsilon$ first. We then let $x$ be
+arbitrary. The choice of $\varepsilon$ does not depend on $x$. If we chose
+$\varepsilon$ after $x$, the argument would fail.
+
+\lean{AnalysisIBook.AppendixA.exists_delta_lt}
+\leancaption{Lean proof: a small $\delta$ for every $\varepsilon$ (Proposition A.6.1)}
+\begin{leancode}
+-- Lean proof: a small delta for every epsilon (Proposition A.6.1).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Proposition A.6.1: for every `ε > 0` there is `δ > 0` with `2 * δ < ε`. -/
+theorem exists_delta_lt (ε : ℝ) (hε : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ 2 * δ < ε := by
+  refine ⟨ε / 3, ?_, ?_⟩
+  · linarith
+  · linarith
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\lean{AnalysisIBook.AppendixA.exists_eps_sin_gt}
+\leancaption{Lean proof: the sine bound near zero (Proposition A.6.2)}
+\begin{leancode}
+-- Lean proof: the sine bound near zero (Proposition A.6.2).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Proposition A.6.2: for small positive `x`, we have `x / 2 < sin x`. -/
+theorem exists_eps_sin_gt : ∃ ε : ℝ, 0 < ε ∧
+    ∀ x : ℝ, 0 < x → x < ε → x / 2 < Real.sin x := by
+  refine ⟨Real.pi / 2, by positivity, ?_⟩
+  intro x hx hxε
+  have hsin := Real.mul_lt_sin hx hxε
+  have hpi : (2 : ℝ) / Real.pi > 1 / 2 := by
+    rw [gt_iff_lt, lt_div_iff₀ (by positivity)]
+    have h4 := Real.pi_lt_four
+    linarith
+  nlinarith [hsin, hx, hpi]
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\begin{exercise}
+\label{exc:A.6.1}
+Prove that for every $\varepsilon>0$ there exists a $\delta>0$ such that
+$\delta^2<\varepsilon$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:A.6.2}
+Prove that there exists a $\delta>0$ such that $x^2<1/2$ for all
+$0<x<\delta$.
+\end{exercise}
+
+\section{Equality}
+\label{sec:A.7}
+\setcounter{exercise}{0}
+
+Equality is the most important relation in mathematics. We write $x=y$ for
+two objects of the same type. For real numbers, $0.999\ldots=1$. In
+arithmetic modulo $10$, we have $12=2$. Equality depends on the class of
+objects and on its definition.
+
+\begin{definition}[Axioms of equality]
+\label{def:A.7.1}
+Equality on a type $T$ obeys four axioms.
+\begin{enumerate}[leftmargin=2em]
+  \item Reflexive: $x=x$ for every object $x$.
+  \item Symmetric: if $x=y$, then $y=x$.
+  \item Transitive: if $x=y$ and $y=z$, then $x=z$.
+  \item Substitution: if $x=y$, then $f(x)=f(y)$ for every function $f$.
+        Also, $P(x)$ and $P(y)$ are equivalent for every property $P$.
+\end{enumerate}
+\end{definition}
+
+The first three axioms say that equality is an equivalence relation. The
+substitution axiom connects equality with functions and properties.
+
+\begin{example}
+\label{ex:A.7.2}
+Let $x$ and $y$ be real numbers with $x=y$. Then $2x=2y$ and
+$\sin(x)=\sin(y)$. Also $x+z=y+z$ for every real number $z$.
+\end{example}
+
+\begin{example}
+\label{ex:A.7.3}
+Let $n$ and $m$ be integers. If $n$ is odd and $n=m$, then $m$ is odd. If
+$n>k$ and $n=m$, then $m>k$.
+\end{example}
+
+\begin{example}
+\label{ex:A.7.4}
+Let $x,y,z$ be real numbers with $x=\sin(y)$ and $y=z^2$. Substitution
+gives $\sin(y)=\sin(z^2)$. Transitivity then gives $x=\sin(z^2)$.
+\end{example}
+
+We may define equality on a type in any way that obeys these axioms. The
+definition must also respect all operations on that type. For example, if
+we set $12=2$, then we must also have $12+5=2+5$. This rule leads to
+arithmetic modulo $10$. In analysis, we rarely compare objects of different
+types. In set theory, it is convenient to say that $x=y$ is false when $x$
+and $y$ have different types. We sometimes identify objects of different
+types, and we write $x\equiv y$ for such an identification.
+
+\lean{AnalysisIBook.AppendixA.add_eq_add_of_eq}
+\lean{AnalysisIBook.AppendixA.apply_eq_apply}
+\leancaption{Lean proof: substitution and equality (Exercise A.7.1)}
+\begin{leancode}
+-- Lean proof: substitution and equality (Exercise A.7.1).
+import Mathlib
+
+namespace AnalysisIBook.AppendixA
+
+/-- Exercise A.7.1: if `a = b` and `c = d`, then `a + d = b + c`. -/
+theorem add_eq_add_of_eq {a b c d : ℝ} (hab : a = b) (hcd : c = d) :
+    a + d = b + c := by
+  rw [hab, ← hcd]
+
+/-- Section A.7: equal inputs give equal function values. -/
+theorem apply_eq_apply {α β : Type*} (f : α → β) {x y : α} (h : x = y) :
+    f x = f y := by
+  rw [h]
+
+end AnalysisIBook.AppendixA
+\end{leancode}
+
+\begin{exercise}
+\label{exc:A.7.1}
+Let $a,b,c,d$ be real numbers with $a=b$ and $c=d$. Use the axioms of
+equality to deduce that $a+d=b+c$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\paragraph{Exercise~\ref{exc:A.1.1}.}
+The negation is ``either both $X$ and $Y$ are true, or both are false''.
+Equivalently, $X$ and $Y$ have the same truth value.
+
+\paragraph{Exercise~\ref{exc:A.1.2}.}
+The negation is ``$X$ and $Y$ have different truth values''. One can also
+say ``$X$ is true and $Y$ is false, or $X$ is false and $Y$ is true''.
+
+\paragraph{Exercise~\ref{exc:A.1.3}.}
+No. The two implications say that $X$ and $Y$ have the same truth value.
+They do not force that value to be true. Both statements can be false.
+
+\paragraph{Exercise~\ref{exc:A.1.4}.}
+Yes. Take any assignment. If $X$ is true, then $Y$ is true by the first
+implication. If $Y$ is false, then the contrapositive of the second
+implication gives that $X$ is false. These two facts give the equivalence.
+
+\paragraph{Exercise~\ref{exc:A.1.5}.}
+Yes. The two equivalences give $X\Rightarrow Y\Rightarrow Z$ and
+$Z\Rightarrow Y\Rightarrow X$. So each statement implies the others.
+
+\paragraph{Exercise~\ref{exc:A.1.6}.}
+Yes. The three implications form a cycle. From $X$ we get $Y$ and then
+$Z$. From $Y$ we get $Z$ and then $X$. From $Z$ we get $X$ and then $Y$.
+Thus all three statements have the same truth value.
+
+\paragraph{Exercise~\ref{exc:A.2.1}.}
+The contrapositive is ``if $x^2\ne4$, then $x\ne2$''. It is true.
+
+\paragraph{Exercise~\ref{exc:A.2.2}.}
+Take $x=-2$. Then $x^2=4$, but $x\ne2$.
+
+\paragraph{Exercise~\ref{exc:A.2.3}.}
+The product $n^3-n$ equals $(n-1)n(n+1)$. Among three consecutive
+integers, one is even. So the product is even.
+
+\paragraph{Exercise~\ref{exc:A.3.1}.}
+Let $x=0$. Then $x^3=0$, so $x^3+1=1$.
+
+\paragraph{Exercise~\ref{exc:A.3.2}.}
+If $n$ is even, then $n^2+n$ is even. If $n$ is odd, then $n+1$ is even,
+and $n^2+n=n(n+1)$ is even. One of the two cases holds.
+
+\paragraph{Exercise~\ref{exc:A.3.3}.}
+Suppose that $n$ is an integer with $0<n<1$. There is no such integer,
+because the natural numbers are $0,1,2,\ldots$ and $n$ would lie between
+$0$ and $1$.
+
+\paragraph{Exercise~\ref{exc:A.4.1}.}
+The negation is ``there exists a real number $x$ with $x^2<0$''.
+
+\paragraph{Exercise~\ref{exc:A.4.2}.}
+The statement is false. Squares of real numbers are non-negative.
+
+\paragraph{Exercise~\ref{exc:A.4.3}.}
+For every real $x$, the square $(x-1)^2$ is non-negative.
+
+\paragraph{Exercise~\ref{exc:A.4.4}.}
+Take $x=\sqrt2$. Then $x^2=2$.
+
+\paragraph{Exercise~\ref{exc:A.5.1}.}
+Part (a) says that every positive $y$ has square equal to every positive
+$x$. It is false. Part (b) says that one positive $x$ is the square of
+every positive $y$. It is false. Part (c) says that some positive $y$ is
+the square of some positive $x$. It is true, for example $x=1$, $y=1$.
+Part (d) says that every positive $y$ has a positive square root $x$. It is
+true. Part (e) says that some positive $y$ has square equal to every
+positive $x$. It is false.
+
+\paragraph{Exercise~\ref{exc:A.6.1}.}
+Given $\varepsilon>0$, take $\delta=\min(1,\varepsilon)/2$. Then
+$\delta^2<\delta\le\varepsilon$.
+
+\paragraph{Exercise~\ref{exc:A.6.2}.}
+Take $\delta=1/2$. If $0<x<1/2$, then $x^2<1/4<1/2$.
+
+\paragraph{Exercise~\ref{exc:A.7.1}.}
+By symmetry, $d=c$. By substitution in $a=b$, we get $a+d=b+d$. Then
+substitution with $d=c$ gives $b+d=b+c$. Transitivity gives $a+d=b+c$.

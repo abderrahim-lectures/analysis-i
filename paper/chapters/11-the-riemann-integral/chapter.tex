@@ -1,0 +1,3715 @@
+\chapter{The Riemann Integral}
+\label{chap:11}
+
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+Chapter 10 studied derivatives. This chapter studies the second main tool of
+calculus: the definite integral of a function on a fixed interval. For a
+bounded interval $I$ and a function $f\colon I\to\mathbb{R}$, we want to
+assign a number $\int_I f$. When $I$ has endpoints $a$ and $b$, we also write
+this number as $\int_a^b f$ or $\int_a^b f(x)\,dx$. Not every bounded
+function has an integral of this kind. We start with piecewise constant
+functions, whose integral is easy to define. Then we approximate a general
+bounded function by piecewise constant functions and obtain the Riemann
+integral. This chapter follows \cite[Chapter 11]{analysis-i}.
+
+\section{Partitions}
+\label{sec:11.1}
+\setcounter{exercise}{0}
+
+Consider the closed interval $[1,2]$. If $x<y$ are two points of $[1,2]$,
+then every real number between $x$ and $y$ also lies in $[1,2]$. The set
+$[1,2]\cup[3,4]$ does not have this property. The number $5/2$ lies between
+$2$ and $3$, but $5/2$ is not in the set. We give this property a name.
+
+\begin{definition}[Connected sets]
+\label{def:11.1.1}
+Let $X$ be a subset of $\mathbb{R}$. We say that $X$ is connected if $X$ is
+non-empty and the following property holds. Whenever $x,y\in X$ satisfy
+$x<y$, the closed interval $[x,y]$ is a subset of $X$. In other words, every
+number between $x$ and $y$ also lies in $X$.
+\end{definition}
+
+\begin{remark}
+\label{rem:11.1.2}
+A later course defines connectedness for every metric space. The definition
+above is the special case of the real line. We need only this case here.
+\end{remark}
+
+\begin{example}
+\label{ex:11.1.3}
+The set $[1,2]$ is connected. If $x<y$ both lie in $[1,2]$, then
+$1\le x<y\le 2$, so every number between $x$ and $y$ lies in $[1,2]$. The
+same argument shows that $(1,2)$ is connected. The set $[1,2]\cup[3,4]$ is
+not connected, because $5/2$ lies between $2$ and $3$ but is not in the set.
+The whole real line $\mathbb{R}$ is connected. Every singleton $\{3\}$ is
+connected, because it has no two elements $x<y$. The empty set is not
+connected, because it is empty.
+\end{example}
+
+We now identify connected bounded sets. We recall the interval notation of
+the book. A bounded interval is a set of one of the forms $[a,b]$, $(a,b)$,
+$[a,b)$, or $(a,b]$ for real numbers $a\le b$. A point $\{a\}=[a,a]$ and the
+empty set are also bounded intervals.
+
+\begin{lemma}
+\label{lem:11.1.4}
+Let $X$ be a non-empty subset of the real line. Then the following two
+statements are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $X$ is bounded and connected.
+\item $X$ is a bounded interval.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First suppose that $X$ is a bounded interval. Then $X$ is bounded by its two
+endpoints. If $X$ is non-empty, write $X$ in one of the four forms with
+$a\le b$. Let $x<y$ lie in $X$. Then $a\le x<y\le b$ in every case, so
+$[x,y]\subseteq X$. Thus $X$ is connected.
+
+Conversely, suppose that $X$ is non-empty, bounded, and connected. Let
+$a:=\inf X$ and $b:=\sup X$. Then $a$ and $b$ are real numbers, and
+$a\le b$. We split into four cases.
+\begin{enumerate}[label=(\arabic*)]
+\item Suppose that $a\in X$ and $b\in X$. Let $x\in X$. The definitions of
+  infimum and supremum give $a\le x\le b$, so $x\in[a,b]$. Conversely, if
+  $x\in[a,b]$, then $x$ lies between the two points $a,b\in X$. Since $X$ is
+  connected, $x\in X$. Thus $X=[a,b]$.
+\item Suppose that $a\in X$ and $b\notin X$. Let $x\in X$. Then $a\le x$,
+  and $x<b$, because $x=b$ would put $b$ in $X$. So $x\in[a,b)$.
+  Conversely, let $x\in[a,b)$. Since $x<b=\sup X$, there is $y\in X$ with
+  $x<y$. The points $a$ and $y$ belong to $X$, and $a\le x\le y$, so
+  $x\in X$ by connectedness. Thus $X=[a,b)$.
+\item Suppose that $a\notin X$ and $b\in X$. Let $x\in X$. Then $x\le b$,
+  and $a<x$, because $x=a$ would put $a$ in $X$. So $x\in(a,b]$.
+  Conversely, let $x\in(a,b]$. Since $a=\inf X<x$, there is $y\in X$ with
+  $y<x$. The points $y$ and $b$ belong to $X$, and $y\le x\le b$, so
+  $x\in X$. Thus $X=(a,b]$.
+\item Suppose that $a\notin X$ and $b\notin X$. Let $x\in X$. Then
+  $a<x<b$ by the same argument as in the previous cases, so $x\in(a,b)$.
+  Conversely, let $x\in(a,b)$. Choose $y,z\in X$ with $y<x<z$, using the
+  properties of $a=\inf X$ and $b=\sup X$. Then $y\le x\le z$, so $x\in X$
+  by connectedness. Thus $X=(a,b)$.
+\end{enumerate}
+In each case $X$ is a bounded interval.
+\end{proof}
+
+\begin{remark}
+\label{rem:11.1.5}
+An interval may be a singleton point, such as $[2,2]=\{2\}$. It may also be
+the empty set $(2,2)$.
+\end{remark}
+
+\begin{corollary}
+\label{cor:11.1.6}
+If $I$ and $J$ are bounded intervals, then the intersection $I\cap J$ is
+also a bounded interval.
+\end{corollary}
+
+\begin{proof}
+Each of $I$ and $J$ is bounded, so $I\cap J$ is bounded. Suppose that
+$I\cap J$ is non-empty. Let $x<y$ lie in $I\cap J$. Then $[x,y]\subseteq I$
+and $[x,y]\subseteq J$, because $I$ and $J$ are connected. Hence
+$[x,y]\subseteq I\cap J$, and $I\cap J$ is connected. By
+Lemma~\ref{lem:11.1.4}, $I\cap J$ is a bounded interval. If $I\cap J$ is
+empty, it is a bounded interval by definition.
+\end{proof}
+
+\begin{example}
+\label{ex:11.1.7}
+The intersection of $[2,4]$ and $[4,6]$ is $\{4\}$, which is a bounded
+interval. The intersection of $(2,4)$ and $(4,6)$ is empty.
+\end{example}
+
+We now give each bounded interval a length.
+
+\begin{definition}[Length of intervals]
+\label{def:11.1.8}
+Let $I$ be a bounded interval. We define the length $|I|$ of $I$ as
+follows. If $I$ has one of the forms $[a,b]$, $(a,b)$, $[a,b)$, or $(a,b]$
+with real numbers $a<b$, then $|I|:=b-a$. If $I$ is a point or the empty
+set, then $|I|:=0$.
+\end{definition}
+
+The next Lean definition gives the length of a set by its supremum and
+infimum. For a bounded interval this agrees with Definition~\ref{def:11.1.8}.
+
+\lean{AnalysisIBook.Chapter11.intervalLength}
+\leancaption{Lean definition: the length of a bounded interval (Definition 11.1.8)}
+\begin{leancode}
+-- Lean definition: the length of a bounded interval (Definition 11.1.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+
+\begin{example}
+\label{ex:11.1.9}
+The length of $[3,5]$ is $2$, and the length of $(3,5)$ is also $2$. The
+length of $\{5\}$ is $0$, and the length of the empty set is $0$.
+\end{example}
+
+The Lean companion proves the basic length formulas.
+
+\lean{AnalysisIBook.Chapter11.intervalLength_Icc}
+\leancaption{Lean proof: length of a closed interval (Definition 11.1.8)}
+\begin{leancode}
+-- Lean proof: length of a closed interval (Definition 11.1.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.8: the closed interval from `a` to `b` has length `b - a`. -/
+theorem intervalLength_Icc {a b : ℝ} (h : a ≤ b) :
+    intervalLength (Set.Icc a b) = b - a := by
+  have hne : (Set.Icc a b).Nonempty := ⟨a, le_rfl, h⟩
+  simp [intervalLength, hne, csSup_Icc h, csInf_Icc h]
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.intervalLength_Ioo}
+\leancaption{Lean proof: length of an open interval (Definition 11.1.8)}
+\begin{leancode}
+-- Lean proof: length of an open interval (Definition 11.1.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.8: the open interval from `a` to `b` has length `b - a`. -/
+theorem intervalLength_Ioo {a b : ℝ} (h : a < b) :
+    intervalLength (Set.Ioo a b) = b - a := by
+  have hne : (Set.Ioo a b).Nonempty := nonempty_Ioo.mpr h
+  simp [intervalLength, hne, csSup_Ioo h, csInf_Ioo h]
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.intervalLength_Ioc}
+\leancaption{Lean proof: length of a half-open interval (a, b] (Definition 11.1.8)}
+\begin{leancode}
+-- Lean proof: length of a half-open interval (a, b] (Definition 11.1.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.8: the half-open interval `(a, b]` has length `b - a`. -/
+theorem intervalLength_Ioc {a b : ℝ} (h : a < b) :
+    intervalLength (Set.Ioc a b) = b - a := by
+  have hne : (Set.Ioc a b).Nonempty := ⟨b, h, le_rfl⟩
+  simp [intervalLength, hne, csSup_Ioc h, csInf_Ioc h]
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.intervalLength_Ico}
+\leancaption{Lean proof: length of a half-open interval [a, b) (Definition 11.1.8)}
+\begin{leancode}
+-- Lean proof: length of a half-open interval [a, b) (Definition 11.1.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.8: the half-open interval `[a, b)` has length `b - a`. -/
+theorem intervalLength_Ico {a b : ℝ} (h : a < b) :
+    intervalLength (Set.Ico a b) = b - a := by
+  have hne : (Set.Ico a b).Nonempty := ⟨a, le_rfl, h⟩
+  simp [intervalLength, hne, csSup_Ico h, csInf_Ico h]
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.intervalLength_nonneg}
+\leancaption{Lean proof: the length of a bounded interval is nonnegative (Definition 11.1.8)}
+\begin{leancode}
+-- Lean proof: the length of a bounded interval is nonnegative (Definition 11.1.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.8: every bounded interval has nonnegative length. -/
+theorem intervalLength_nonneg {X : Set ℝ} (hX : IsBoundedInterval X) :
+    0 ≤ intervalLength X := by
+  classical
+  by_cases hne : X.Nonempty
+  · simp only [intervalLength, hne, ↓reduceIte]
+    obtain ⟨x, hx⟩ := hne
+    have h1 : sInf X ≤ x := csInf_le hX.2.bddBelow hx
+    have h2 : x ≤ sSup X := le_csSup hX.2.bddAbove hx
+    linarith
+  · simp [intervalLength, hne]
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+
+\begin{definition}[Partitions]
+\label{def:11.1.10}
+Let $I$ be a bounded interval. A partition of $I$ is a finite set $P$ of
+bounded intervals contained in $I$, such that every $x\in I$ lies in exactly
+one of the bounded intervals $J\in P$.
+\end{definition}
+
+\begin{remark}
+\label{rem:11.1.11}
+A partition is a set of intervals, and each interval is itself a set of real
+numbers. Thus a partition is a set whose elements are sets.
+\end{remark}
+
+\begin{example}
+\label{ex:11.1.12}
+The set
+\[
+  P=\{\{1\},(1,3),[3,5),\{5\},(5,8],\varnothing\}
+\]
+is a partition of $[1,8]$. Every interval in $P$ lies in $[1,8]$, and each
+element of $[1,8]$ lies in exactly one interval of $P$. We could remove the
+empty set and still have a partition. The set $\{[1,4],[3,5]\}$ is not a
+partition of $[1,5]$, because some elements lie in two intervals of the set.
+The set $\{(1,3),(3,5)\}$ is not a partition of $(1,5)$, because the point
+$3$ lies in no interval of the set. The set $\{(0,3),[3,5)\}$ is not a
+partition of $(1,5)$, because some intervals are not contained in $(1,5)$.
+\end{example}
+
+\begin{theorem}[Length is finitely additive]
+\label{thm:11.1.13}
+Let $I$ be a bounded interval, let $n$ be a natural number, and let $P$ be a
+partition of $I$ of cardinality $n$. Then
+\[
+  |I|=\sum_{J\in P}|J|.
+\]
+\end{theorem}
+
+\begin{proof}
+We prove the statement by induction on $n$. Let $P(n)$ be the following
+claim. For every bounded interval $I$ and every partition $P$ of $I$ with
+$n$ elements, we have $|I|=\sum_{J\in P}|J|$.
+
+The base case $P(0)$ is trivial. The only way to partition $I$ by an empty
+set is $I=\varnothing$, and both sides are $0$. The case $P(1)$ is also
+easy. If $P=\{J\}$, then every $x\in I$ lies in $J$ and $J\subseteq I$, so
+$J=I$. Thus the two sides are equal.
+
+Suppose now that $P(n)$ holds for some $n\ge 1$. We prove $P(n+1)$. Let $I$
+be a bounded interval and let $P$ be a partition of $I$ with $n+1$ elements.
+If $I$ is empty or a point, then every $J\in P$ is empty or a point, because
+$J\subseteq I$. Every piece then has length zero, and the claim is clear.
+
+So assume that $I$ is one of the four interval forms with endpoints $a<b$.
+First suppose that $b\in I$. Then one interval $K\in P$ contains $b$. Since
+$K$ is a bounded interval contained in $I$ and $b\in K$, the interval $K$
+has one of the forms $(c,b]$, $[c,b]$, or $\{b\}$ for some $a\le c\le b$.
+When $K=\{b\}$, we set $c:=b$. The difference $I\setminus K$ is then an
+interval of the form $[a,c]$, $(a,c)$, $(a,c]$, or $[a,c)$ when $c>a$, and
+it is a point or the empty set when $c=a$. In either case
+\[
+  |I|=|K|+|I\setminus K|.
+\]
+Since $P$ is a partition of $I$, the family $P\setminus\{K\}$ is a
+partition of $I\setminus K$. By the induction hypothesis,
+\[
+  |I\setminus K|=\sum_{J\in P\setminus\{K\}}|J|.
+\]
+Adding $|K|$ and using the addition law for finite sums
+(Proposition~\ref{prop:7.1.11}), we get
+\[
+  |I|=\sum_{J\in P}|J|.
+\]
+
+Now suppose that $b\notin I$. Then $I$ is either $(a,b)$ or $[a,b)$. One of
+the intervals $K\in P$ has the form $(c,b)$ or $[c,b)$ for some
+$a\le c\le b$; this is Exercise~\ref{exc:11.1.3}. Then $I\setminus K$ is
+again one of the four interval forms when $c>a$, or a point or the empty set
+when $c=a$, and the same argument applies. This completes the induction.
+\end{proof}
+
+\begin{definition}[Finer and coarser partitions]
+\label{def:11.1.14}
+Let $I$ be a bounded interval, and let $P$ and $P'$ be two partitions of
+$I$. We say that $P$ is finer than $P'$ if for every $J\in P$ there exists
+$K\in P'$ such that $J\subseteq K$. In this case we also say that $P'$ is
+less fine than $P$.
+\end{definition}
+
+\begin{example}
+\label{ex:11.1.15}
+The partition
+\[
+  \{[1,2),\{2\},(2,3),[3,4]\}
+\]
+is finer than $\{[1,2],(2,4]\}$. Both partitions are finer than
+$\{[1,4]\}$, which is the least fine partition of $[1,4]$. There is no
+finest partition of $[1,4]$, because every partition is finite. We do not
+compare partitions of different intervals. For instance, a partition of
+$[1,4]$ is not finer than a partition of $[2,5]$, and the reverse also
+fails.
+\end{example}
+
+\begin{definition}[Common refinement]
+\label{def:11.1.16}
+Let $I$ be a bounded interval, and let $P$ and $P'$ be two partitions of
+$I$. We define the common refinement $P\#P'$ of $P$ and $P'$ to be the set
+\[
+  P\#P':=\{K\cap J:K\in P\text{ and }J\in P'\}.
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:11.1.17}
+Let $P:=\{[1,3),[3,4]\}$ and $P':=\{[1,2],(2,4]\}$ be two partitions of
+$[1,4]$. Then $P\#P'$ is the set
+\[
+  \{[1,2],(2,3),[3,4],\varnothing\}.
+\]
+\end{example}
+
+\begin{lemma}
+\label{lem:11.1.18}
+Let $I$ be a bounded interval, and let $P$ and $P'$ be two partitions of
+$I$. Then $P\#P'$ is also a partition of $I$, and it is finer than $P$ and
+finer than $P'$.
+\end{lemma}
+
+\begin{proof}
+Every element of $P\#P'$ is an intersection $K\cap J$ of a bounded interval
+$K\in P$ with a bounded interval $J\in P'$. By Corollary~\ref{cor:11.1.6},
+this intersection is a bounded interval. It lies in $K$, and hence in $I$.
+Now let $x\in I$. There is exactly one $K\in P$ with $x\in K$, and exactly
+one $J\in P'$ with $x\in J$. Thus $x\in K\cap J$, and $K\cap J\in P\#P'$.
+If $L\in P\#P'$ also contains $x$, write $L=K'\cap J'$ with $K'\in P$ and
+$J'\in P'$. Then $x\in K'$ and $x\in J'$, so $K'=K$ and $J'=J$ by
+uniqueness. Thus $L=K\cap J$. Therefore every point of $I$ lies in exactly
+one element of $P\#P'$, and $P\#P'$ is a partition of $I$. Finally, every
+$K\cap J\in P\#P'$ is a subset of $K\in P$ and of $J\in P'$. So $P\#P'$ is
+finer than $P$ and finer than $P'$. This proves the lemma.
+\end{proof}
+
+The refinement relation has a simple picture. The common refinement is the
+greatest lower bound of $P$ and $P'$ in the order given by refinement.
+
+\begin{center}
+\begin{tikzcd}
+  P\#P' \arrow[r, "\text{refines}"] \arrow[d, "\text{refines}"'] & P
+  \arrow[d, "\text{refines}"] \\
+  P' \arrow[r, "\text{refines}"'] & \{[1,4]\}
+\end{tikzcd}
+\end{center}
+
+We record the Lean versions of these notions and lemmas.
+
+\lean{AnalysisIBook.Chapter11.IsConnectedSet}
+\leancaption{Lean definition: connected subsets of the real line (Definition 11.1.1)}
+\begin{leancode}
+-- Lean definition: connected subsets of the real line (Definition 11.1.1)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A subset of the real line is connected when it is nonempty and contains
+every point between any two of its points (Definition 11.1.1). -/
+def IsConnectedSet (X : Set ℝ) : Prop :=
+  X.Nonempty ∧ X.OrdConnected
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.IsBoundedInterval}
+\leancaption{Lean definition: bounded intervals (Definition 11.1.8)}
+\begin{leancode}
+-- Lean definition: bounded intervals (Definition 11.1.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.isBoundedInterval_iff_connected_bounded}
+\leancaption{Lean proof: bounded connected sets are bounded intervals (Lemma 11.1.4)}
+\begin{leancode}
+-- Lean proof: bounded connected sets are bounded intervals (Lemma 11.1.4)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A subset of the real line is connected when it is nonempty and contains
+every point between any two of its points (Definition 11.1.1). -/
+def IsConnectedSet (X : Set ℝ) : Prop :=
+  X.Nonempty ∧ X.OrdConnected
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Lemma 11.1.4: a nonempty subset of the real line is a bounded interval
+exactly when it is bounded and connected. -/
+theorem isBoundedInterval_iff_connected_bounded {X : Set ℝ} (hne : X.Nonempty) :
+    IsBoundedInterval X ↔ Bornology.IsBounded X ∧ IsConnectedSet X := by
+  constructor
+  · rintro ⟨hord, hbdd⟩
+    exact ⟨hbdd, hne, hord⟩
+  · rintro ⟨hbdd, _, hord⟩
+    exact ⟨hord, hbdd⟩
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.isBoundedInterval_iff_form}
+\leancaption{Lean proof: the explicit forms of a bounded interval (Lemma 11.1.4)}
+\begin{leancode}
+-- Lean proof: the explicit forms of a bounded interval (Lemma 11.1.4)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Lemma 11.1.4 in explicit form: a bounded interval is empty, a point, or
+one of the four interval forms with finite endpoints. -/
+theorem isBoundedInterval_iff_form (X : Set ℝ) :
+    IsBoundedInterval X ↔
+      X = ∅ ∨ ∃ a b : ℝ, a ≤ b ∧
+        (X = Set.Icc a b ∨ X = Set.Ioo a b ∨ X = Set.Ioc a b ∨ X = Set.Ico a b) := by
+  constructor
+  · rintro ⟨hord, hbdd⟩
+    by_cases hne : X.Nonempty
+    · have hbddA : BddAbove X := hbdd.bddAbove
+      have hbddB : BddBelow X := hbdd.bddBelow
+      set a := sInf X with ha_def
+      set b := sSup X with hb_def
+      obtain ⟨x₀, hx₀⟩ := hne
+      have hne' : X.Nonempty := ⟨x₀, hx₀⟩
+      have hab : a ≤ b := le_trans (csInf_le hbddB hx₀) (le_csSup hbddA hx₀)
+      by_cases ha : a ∈ X
+      · by_cases hb : b ∈ X
+        · refine Or.inr ⟨a, b, hab, Or.inl ?_⟩
+          ext x
+          constructor
+          · intro hx
+            exact ⟨csInf_le hbddB hx, le_csSup hbddA hx⟩
+          · intro hx
+            exact hord.out ha hb hx
+        · refine Or.inr ⟨a, b, hab, Or.inr (Or.inr (Or.inr ?_))⟩
+          ext x
+          constructor
+          · intro hx
+            refine ⟨csInf_le hbddB hx, lt_of_le_of_ne (le_csSup hbddA hx) ?_⟩
+            intro hxb
+            exact hb (hxb ▸ hx)
+          · intro hx
+            obtain ⟨y, hy, hxy⟩ := exists_lt_of_lt_csSup hne' hx.2
+            exact hord.out ha hy ⟨hx.1, le_of_lt hxy⟩
+      · by_cases hb : b ∈ X
+        · refine Or.inr ⟨a, b, hab, Or.inr (Or.inr (Or.inl ?_))⟩
+          ext x
+          constructor
+          · intro hx
+            refine ⟨lt_of_le_of_ne (csInf_le hbddB hx) ?_, le_csSup hbddA hx⟩
+            intro hxa
+            exact ha (hxa ▸ hx)
+          · intro hx
+            obtain ⟨y, hy, hyx⟩ := exists_lt_of_csInf_lt hne' hx.1
+            exact hord.out hy hb ⟨le_of_lt hyx, hx.2⟩
+        · refine Or.inr ⟨a, b, hab, Or.inr (Or.inl ?_)⟩
+          ext x
+          constructor
+          · intro hx
+            refine ⟨lt_of_le_of_ne (csInf_le hbddB hx) ?_,
+              lt_of_le_of_ne (le_csSup hbddA hx) ?_⟩
+            · intro hxa
+              exact ha (hxa ▸ hx)
+            · intro hxb
+              exact hb (hxb ▸ hx)
+          · intro hx
+            obtain ⟨y, hy, hyx⟩ := exists_lt_of_csInf_lt hne' hx.1
+            obtain ⟨z, hz, hxz⟩ := exists_lt_of_lt_csSup hne' hx.2
+            exact hord.out hy hz ⟨le_of_lt hyx, le_of_lt hxz⟩
+    · left
+      exact Set.not_nonempty_iff_eq_empty.mp hne
+  · rintro (rfl | ⟨a, b, hab, rfl | rfl | rfl | rfl⟩)
+    · exact ⟨ordConnected_empty, Bornology.isBounded_empty⟩
+    · exact ⟨ordConnected_Icc, Metric.isBounded_Icc a b⟩
+    · exact ⟨ordConnected_Ioo, Metric.isBounded_Ioo a b⟩
+    · exact ⟨ordConnected_Ioc, Metric.isBounded_Ioc a b⟩
+    · exact ⟨ordConnected_Ico, Metric.isBounded_Ico a b⟩
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.isBoundedInterval_inter}
+\leancaption{Lean proof: the intersection of bounded intervals is a bounded interval (Corollary 11.1.6)}
+\begin{leancode}
+-- Lean proof: the intersection of bounded intervals is a bounded
+-- interval (Corollary 11.1.6)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Corollary 11.1.6: the intersection of two bounded intervals is a bounded
+interval. -/
+theorem isBoundedInterval_inter {X Y : Set ℝ} (hX : IsBoundedInterval X)
+    (hY : IsBoundedInterval Y) : IsBoundedInterval (X ∩ Y) := by
+  refine ⟨hX.1.inter hY.1, ?_⟩
+  have h1 : BddBelow X ∧ BddAbove X := isBounded_iff_bddBelow_bddAbove.mp hX.2
+  have h2 : BddBelow Y ∧ BddAbove Y := isBounded_iff_bddBelow_bddAbove.mp hY.2
+  exact isBounded_iff_bddBelow_bddAbove.mpr
+    ⟨h1.1.mono inter_subset_left, h2.2.mono inter_subset_right⟩
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.IsPartition}
+\leancaption{Lean definition: partitions of a bounded interval (Definition 11.1.10)}
+\begin{leancode}
+-- Lean definition: partitions of a bounded interval (Definition 11.1.10)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.IsFiner}
+\leancaption{Lean definition: finer partitions (Definition 11.1.14)}
+\begin{leancode}
+-- Lean definition: finer partitions (Definition 11.1.14)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.1.14: a partition is finer than another when every piece of
+the first lies in a piece of the second. -/
+def IsFiner (P Q : Finset (Set ℝ)) : Prop :=
+  ∀ J ∈ P, ∃ K ∈ Q, J ⊆ K
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.commonRefinement}
+\leancaption{Lean definition: common refinement of two partitions (Definition 11.1.16)}
+\begin{leancode}
+-- Lean definition: common refinement of two partitions (Definition 11.1.16)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.1.16: the common refinement `P # Q` consists of all
+intersections of a piece of `P` with a piece of `Q`. -/
+noncomputable def commonRefinement (P Q : Finset (Set ℝ)) : Finset (Set ℝ) :=
+  (P.product Q).image (fun p => p.1 ∩ p.2)
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.commonRefinement_isPartition}
+\leancaption{Lean proof: the common refinement is a partition (Lemma 11.1.18)}
+\begin{leancode}
+-- Lean proof: the common refinement is a partition (Lemma 11.1.18)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Corollary 11.1.6: the intersection of two bounded intervals is a bounded
+interval. -/
+theorem isBoundedInterval_inter {X Y : Set ℝ} (hX : IsBoundedInterval X)
+    (hY : IsBoundedInterval Y) : IsBoundedInterval (X ∩ Y) := by
+  refine ⟨hX.1.inter hY.1, ?_⟩
+  have h1 : BddBelow X ∧ BddAbove X := isBounded_iff_bddBelow_bddAbove.mp hX.2
+  have h2 : BddBelow Y ∧ BddAbove Y := isBounded_iff_bddBelow_bddAbove.mp hY.2
+  exact isBounded_iff_bddBelow_bddAbove.mpr
+    ⟨h1.1.mono inter_subset_left, h2.2.mono inter_subset_right⟩
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.1.16: the common refinement `P # Q` consists of all
+intersections of a piece of `P` with a piece of `Q`. -/
+noncomputable def commonRefinement (P Q : Finset (Set ℝ)) : Finset (Set ℝ) :=
+  (P.product Q).image (fun p => p.1 ∩ p.2)
+
+/-- Membership in the common refinement: a set lies in `P # Q` exactly when it
+is an intersection of a piece of `P` and a piece of `Q`. -/
+theorem commonRefinement_mem {P Q : Finset (Set ℝ)} {L : Set ℝ} :
+    L ∈ commonRefinement P Q ↔ ∃ K ∈ P, ∃ J ∈ Q, L = K ∩ J := by
+  classical
+  rw [commonRefinement, Finset.mem_image]
+  constructor
+  · rintro ⟨⟨K, J⟩, hp, rfl⟩
+    have hp := Finset.mem_product.mp hp
+    exact ⟨K, hp.1, J, hp.2, rfl⟩
+  · rintro ⟨K, hK, J, hJ, rfl⟩
+    exact ⟨(K, J), by simp [hK, hJ], rfl⟩
+
+/-- Lemma 11.1.18: the common refinement of two partitions is a partition. -/
+theorem commonRefinement_isPartition {I : Set ℝ} {P Q : Finset (Set ℝ)}
+    (hP : IsPartition I P) (hQ : IsPartition I Q) :
+    IsPartition I (commonRefinement P Q) := by
+  classical
+  constructor
+  · intro L hL
+    obtain ⟨K, hKP, J, hJQ, rfl⟩ := commonRefinement_mem.mp hL
+    exact ⟨isBoundedInterval_inter (hP.1 K hKP).1 (hQ.1 J hJQ).1,
+      fun x hx => (hP.1 K hKP).2 hx.1⟩
+  · intro x hx
+    obtain ⟨K, ⟨hKP, hKx⟩, hKuniq⟩ := hP.2 x hx
+    obtain ⟨J, ⟨hJQ, hJx⟩, hJuniq⟩ := hQ.2 x hx
+    refine ⟨K ∩ J, ⟨?_, ⟨hKx, hJx⟩⟩, ?_⟩
+    · rw [commonRefinement_mem]
+      exact ⟨K, hKP, J, hJQ, rfl⟩
+    · intro L hL
+      obtain ⟨K', hK'P, J', hJ'Q, rfl⟩ := commonRefinement_mem.mp hL.1
+      have hK'x : x ∈ K' := hL.2.1
+      have hJ'x : x ∈ J' := hL.2.2
+      rw [hKuniq K' ⟨hK'P, hK'x⟩, hJuniq J' ⟨hJ'Q, hJ'x⟩]
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.commonRefinement_isFiner}
+\leancaption{Lean proof: the common refinement is finer than both partitions (Lemma 11.1.18)}
+\begin{leancode}
+-- Lean proof: the common refinement is finer than both partitions (Lemma 11.1.18)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.1.14: a partition is finer than another when every piece of
+the first lies in a piece of the second. -/
+def IsFiner (P Q : Finset (Set ℝ)) : Prop :=
+  ∀ J ∈ P, ∃ K ∈ Q, J ⊆ K
+
+/-- Definition 11.1.16: the common refinement `P # Q` consists of all
+intersections of a piece of `P` with a piece of `Q`. -/
+noncomputable def commonRefinement (P Q : Finset (Set ℝ)) : Finset (Set ℝ) :=
+  (P.product Q).image (fun p => p.1 ∩ p.2)
+
+/-- Membership in the common refinement: a set lies in `P # Q` exactly when it
+is an intersection of a piece of `P` and a piece of `Q`. -/
+theorem commonRefinement_mem {P Q : Finset (Set ℝ)} {L : Set ℝ} :
+    L ∈ commonRefinement P Q ↔ ∃ K ∈ P, ∃ J ∈ Q, L = K ∩ J := by
+  classical
+  rw [commonRefinement, Finset.mem_image]
+  constructor
+  · rintro ⟨⟨K, J⟩, hp, rfl⟩
+    have hp := Finset.mem_product.mp hp
+    exact ⟨K, hp.1, J, hp.2, rfl⟩
+  · rintro ⟨K, hK, J, hJ, rfl⟩
+    exact ⟨(K, J), by simp [hK, hJ], rfl⟩
+
+/-- Lemma 11.1.18: the common refinement is finer than both partitions. -/
+theorem commonRefinement_isFiner {P Q : Finset (Set ℝ)} :
+    IsFiner (commonRefinement P Q) P ∧ IsFiner (commonRefinement P Q) Q := by
+  constructor
+  · intro L hL
+    obtain ⟨K, hKP, J, hJQ, rfl⟩ := commonRefinement_mem.mp hL
+    exact ⟨K, hKP, inter_subset_left⟩
+  · intro L hL
+    obtain ⟨K, hKP, J, hJQ, rfl⟩ := commonRefinement_mem.mp hL
+    exact ⟨J, hJQ, inter_subset_right⟩
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+
+\begin{exercise}
+\label{exc:11.1.1}
+Prove Lemma~\ref{lem:11.1.4}. Hint: to show that (a) implies (b), consider
+the supremum and infimum of $X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.1.2}
+Prove Corollary~\ref{cor:11.1.6}. Hint: use Lemma~\ref{lem:11.1.4}. Show
+that the intersection of two bounded sets is bounded and that the
+intersection of two connected sets is connected.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.1.3}
+Let $I$ be a bounded interval of the form $I=(a,b)$ or $I=[a,b)$ for real
+numbers $a<b$. Let $I_1,\dots,I_n$ be a partition of $I$. Prove that some
+$I_j$ in this partition has the form $I_j=(c,b)$ or $I_j=[c,b)$ for some
+$a\le c\le b$. Hint: argue by contradiction. First show that if no $I_j$ has
+this form, then $\sup I_j<b$ for every $j$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.1.4}
+Prove Lemma~\ref{lem:11.1.18}.
+\end{exercise}
+
+\section{Piecewise Constant Functions}
+\label{sec:11.2}
+\setcounter{exercise}{0}
+
+We now describe a class of simple functions that we can integrate with
+ease. Before the formal definition, consider a function on $[1,6]$ that is
+$7$ on $[1,3)$, equals $4$ at $3$, equals $5$ on $(3,6)$, and equals $2$ at
+$6$. On each piece of the partition
+$([1,3),\{3\},(3,6),\{6\})$ the function takes one fixed value. Such
+functions are the building blocks of the Riemann integral.
+
+\begin{definition}[Constant functions]
+\label{def:11.2.1}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+function. We say that $f$ is constant if there exists a real number $c$ such
+that $f(x)=c$ for all $x\in X$. If $E$ is a subset of $X$, we say that $f$
+is constant on $E$ if the restriction $f|_E$ is constant. In other words,
+there exists a real number $c$ such that $f(x)=c$ for all $x\in E$. We call
+$c$ a constant value of $f$ on $E$.
+\end{definition}
+
+\begin{remark}
+\label{rem:11.2.2}
+If $E$ is non-empty, a function constant on $E$ has only one constant
+value. It cannot equal $3$ and also equal $4$ on $E$. If $E$ is empty, every
+real number $c$ is a constant value of $f$ on $E$.
+\end{remark}
+
+\begin{definition}[Piecewise constant functions I]
+\label{def:11.2.3}
+Let $I$ be a bounded interval, let $f\colon I\to\mathbb{R}$ be a function,
+and let $P$ be a partition of $I$. We say that $f$ is piecewise constant
+with respect to $P$ if $f$ is constant on $J$ for every $J\in P$.
+\end{definition}
+
+\begin{example}
+\label{ex:11.2.4}
+The function $f\colon[1,6]\to\mathbb{R}$ defined by
+\[
+  f(x)=
+  \begin{cases}
+    7 & \text{if } 1\le x<3,\\
+    4 & \text{if } x=3,\\
+    5 & \text{if } 3<x<6,\\
+    2 & \text{if } x=6
+  \end{cases}
+\]
+is piecewise constant with respect to the partition
+$\{[1,3),\{3\},(3,6),\{6\}\}$ of $[1,6]$. It is also piecewise constant
+with respect to
+\[
+  \{[1,2),\{2\},(2,3),\{3\},(3,5),[5,6),\{6\},\varnothing\}.
+\]
+\end{example}
+
+\begin{definition}[Piecewise constant functions II]
+\label{def:11.2.5}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be a
+function. We say that $f$ is piecewise constant on $I$ if there exists a
+partition $P$ of $I$ such that $f$ is piecewise constant with respect to
+$P$.
+\end{definition}
+
+\begin{example}
+\label{ex:11.2.6}
+The function in Example~\ref{ex:11.2.4} is piecewise constant on $[1,6]$.
+Every constant function on a bounded interval $I$ is also piecewise
+constant, using the partition $\{I\}$.
+\end{example}
+
+\begin{lemma}
+\label{lem:11.2.7}
+Let $I$ be a bounded interval, let $P$ be a partition of $I$, and let
+$f\colon I\to\mathbb{R}$ be piecewise constant with respect to $P$. Let
+$P'$ be a partition of $I$ that is finer than $P$. Then $f$ is also
+piecewise constant with respect to $P'$.
+\end{lemma}
+
+\begin{proof}
+Let $J'\in P'$. Since $P'$ is finer than $P$, there is $J\in P$ with
+$J'\subseteq J$. Since $f$ is constant on $J$, it takes one value on $J$.
+Hence it takes the same value on the subset $J'$. Thus $f$ is constant on
+every $J'\in P'$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:11.2.8}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ and
+$g\colon I\to\mathbb{R}$ be piecewise constant functions on $I$. Then
+$f+g$, $f-g$, $\max(f,g)$, and $fg$ are also piecewise constant functions
+on $I$. Here $\max(f,g)(x):=\max(f(x),g(x))$. If $g(x)\ne 0$ for all $x\in
+I$, then $f/g$ is also piecewise constant on $I$.
+\end{lemma}
+
+\begin{proof}
+Choose partitions $P$ and $Q$ on which $f$ and $g$ are piecewise constant.
+Let $R:=P\#Q$. By Lemma~\ref{lem:11.1.18}, $R$ is a partition finer than
+both $P$ and $Q$. By Lemma~\ref{lem:11.2.7}, both $f$ and $g$ are piecewise
+constant with respect to $R$. Every piece $J\in R$ lies in some piece of
+$P$ and in some piece of $Q$, so $f$ takes a constant value $c_J$ on $J$
+and $g$ takes a constant value $d_J$ on $J$. On $J$, the functions $f+g$,
+$f-g$, $\max(f,g)$, and $fg$ take the constant values $c_J+d_J$,
+$c_J-d_J$, $\max(c_J,d_J)$, and $c_Jd_J$. When $g$ never vanishes, $f/g$
+takes the constant value $c_J/d_J$ on $J$. Hence each function is
+piecewise constant with respect to $R$.
+\end{proof}
+
+We now integrate piecewise constant functions. We begin with an integral
+that depends on a chosen partition.
+
+\begin{definition}[Piecewise constant integral I]
+\label{def:11.2.9}
+Let $I$ be a bounded interval, and let $P$ be a partition of $I$. Let
+$f\colon I\to\mathbb{R}$ be piecewise constant with respect to $P$. We
+define the piecewise constant integral of $f$ with respect to $P$ by
+\[
+  \mathrm{p.c.}\int_{[P]}f:=\sum_{J\in P}c_J|J|,
+\]
+where $c_J$ is a constant value of $f$ on $J$.
+\end{definition}
+
+\begin{remark}
+\label{rem:11.2.10}
+This definition needs care, because every number is a constant value of $f$
+on the empty set. However, if $J=\varnothing$, then $|J|=0$, so the choice
+of $c_J$ does not change the sum. Since $P$ is finite, the sum
+$\sum_{J\in P}c_J|J|$ is always a real number.
+\end{remark}
+
+\begin{remark}
+\label{rem:11.2.11}
+The piecewise constant integral agrees with the intuition of area. The
+area of a rectangle is the product of its side lengths. If $f$ is negative
+on a piece, then the term $c_J|J|$ is negative.
+\end{remark}
+
+\begin{example}
+\label{ex:11.2.12}
+Let $f\colon[1,4]\to\mathbb{R}$ be the function
+\[
+  f(x)=
+  \begin{cases}
+    2 & \text{if } 1\le x<3,\\
+    4 & \text{if } x=3,\\
+    6 & \text{if } 3<x\le 4,
+  \end{cases}
+\]
+and let $P:=\{[1,3),\{3\},(3,4]\}$. Then
+\[
+  \mathrm{p.c.}\int_{[P]}f
+  =c_{[1,3)}|[1,3)|+c_{\{3\}}|\{3\}|+c_{(3,4]}|(3,4]|
+  =2\times2+4\times0+6\times1
+  =10.
+\]
+If we take $P':=\{[1,2),[2,3),\{3\},(3,4],\varnothing\}$ instead, then
+\[
+  \mathrm{p.c.}\int_{[P']}f
+  =2\times1+2\times1+4\times0+6\times1+c_\varnothing\times0
+  =10.
+\]
+\end{example}
+
+This example suggests that the integral does not depend on the partition,
+as long as the function is piecewise constant with respect to it. This is
+true.
+
+\begin{proposition}[The piecewise constant integral is independent of the
+partition]
+\label{prop:11.2.13}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be a
+function. Suppose that $P$ and $P'$ are partitions of $I$ such that $f$ is
+piecewise constant with respect to both $P$ and $P'$. Then
+\[
+  \mathrm{p.c.}\int_{[P]}f=\mathrm{p.c.}\int_{[P']}f.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $Q:=P\#P'$. By Lemma~\ref{lem:11.1.18}, $Q$ is a partition of $I$
+finer than both $P$ and $P'$. Each piece $K\in Q$ lies in some piece $J\in
+P$ and in some piece $J'\in P'$. Thus $f$ is constant on $K$, and its
+constant value is $c_J=c_{J'}$. Fix $J\in P$. The pieces of $Q$ that lie
+in $J$ form a partition of $J$. Every point of $J$ lies in a unique piece
+of $Q$. That piece lies in some piece of $P$, which must be $J$ by
+uniqueness. By Theorem~\ref{thm:11.1.13},
+\[
+  \sum_{K\in Q,\,K\subseteq J}|K|=|J|.
+\]
+Multiplying by $c_J$ gives
+\[
+  \sum_{K\in Q,\,K\subseteq J}c_K|K|=c_J|J|.
+\]
+Summing over $J\in P$ gives
+$\mathrm{p.c.}\int_{[Q]}f=\mathrm{p.c.}\int_{[P]}f$. The same argument with
+$P'$ gives $\mathrm{p.c.}\int_{[Q]}f=\mathrm{p.c.}\int_{[P']}f$. Hence the
+two integrals are equal.
+\end{proof}
+
+\begin{definition}[Piecewise constant integral II]
+\label{def:11.2.14}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be a
+piecewise constant function on $I$. We define the piecewise constant
+integral $\mathrm{p.c.}\int_I f$ by
+\[
+  \mathrm{p.c.}\int_I f:=\mathrm{p.c.}\int_{[P]}f,
+\]
+where $P$ is any partition of $I$ with respect to which $f$ is piecewise
+constant. Proposition~\ref{prop:11.2.13} shows that this does not depend on
+the choice of $P$.
+\end{definition}
+
+\begin{example}
+\label{ex:11.2.15}
+For the function $f$ of Example~\ref{ex:11.2.12}, we have
+$\mathrm{p.c.}\int_{[1,4]}f=10$.
+\end{example}
+
+The next theorem collects the basic laws of the piecewise constant integral.
+
+\begin{theorem}[Laws of integration]
+\label{thm:11.2.16}
+Let $I$ be a bounded interval, and let $f,g\colon I\to\mathbb{R}$ be
+piecewise constant functions on $I$.
+\begin{enumerate}[label=(\alph*)]
+\item We have
+  $\mathrm{p.c.}\int_I(f+g)=\mathrm{p.c.}\int_I f+\mathrm{p.c.}\int_I g$.
+\item For every real number $c$, we have
+  $\mathrm{p.c.}\int_I(cf)=c\,\mathrm{p.c.}\int_I f$.
+\item We have
+  $\mathrm{p.c.}\int_I(f-g)=\mathrm{p.c.}\int_I f-\mathrm{p.c.}\int_I g$.
+\item If $f(x)\ge0$ for all $x\in I$, then $\mathrm{p.c.}\int_I f\ge0$.
+\item If $f(x)\ge g(x)$ for all $x\in I$, then
+  $\mathrm{p.c.}\int_I f\ge\mathrm{p.c.}\int_I g$.
+\item If $f(x)=c$ for all $x\in I$, then
+  $\mathrm{p.c.}\int_I f=c|I|$.
+\item Let $J$ be a bounded interval containing $I$, and define $F\colon
+  J\to\mathbb{R}$ by $F(x):=f(x)$ for $x\in I$ and $F(x):=0$ for $x\notin
+  I$. Then $F$ is piecewise constant on $J$, and
+  $\mathrm{p.c.}\int_J F=\mathrm{p.c.}\int_I f$.
+\item Suppose that $\{J,K\}$ is a partition of $I$ into two intervals. Then
+  $f|_J$ and $f|_K$ are piecewise constant on $J$ and $K$, and
+  \[
+    \mathrm{p.c.}\int_I f=\mathrm{p.c.}\int_J f|_J+
+    \mathrm{p.c.}\int_K f|_K.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:11.1.18} and Lemma~\ref{lem:11.2.7}, we may refine the
+partitions so that $f$ and $g$ are piecewise constant with respect to one
+common partition $P$ of $I$. Write $c_J$ and $d_J$ for their constant
+values on $J\in P$.
+
+For (a), $f+g$ has constant value $c_J+d_J$ on $J$. Thus
+\[
+  \mathrm{p.c.}\int_I(f+g)
+  =\sum_{J\in P}(c_J+d_J)|J|
+  =\sum_{J\in P}c_J|J|+\sum_{J\in P}d_J|J|,
+\]
+which is the claim. Part (b) is similar, because $cf$ has value $cc_J$ on
+$J$ and constants move out of a finite sum. Part (c) follows from (a) and
+(b) applied to $-g$.
+
+For (d), every $c_J\ge0$, because $f\ge0$ on $I$ and $J\subseteq I$. Every
+length $|J|$ is nonnegative. Hence every term $c_J|J|$ is nonnegative, and
+the sum is nonnegative. For (e), apply (d) to $f-g$, using part (c).
+
+For (f), the constant function $c$ is piecewise constant with respect to
+the partition $\{I\}$ when $I\ne\varnothing$, and the integral is $c|I|$.
+When $I=\varnothing$, both sides are $0$.
+
+For (g), extend the partition $P$ of $I$ by the set $J\setminus I$ and by
+the empty set if needed. Since $J\setminus I$ is a bounded interval by
+Lemma~\ref{lem:11.1.4} and Corollary~\ref{cor:11.1.6}, this gives a
+partition of $J$ on which $F$ is constant. The piece $J\setminus I$ carries
+the value $0$, so its contribution is zero, and the sums coincide.
+
+For (h), the restriction $f|_J$ takes the constant value $c_K$ on each
+$K\in P$ with $K\subseteq J$. The pieces of $P$ contained in $J$ partition
+$J$, and similarly for $K$. Splitting the sum over $P$ into the two parts
+gives the identity.
+\end{proof}
+
+We record Lean definitions and basic lemmas for this section.
+
+\lean{AnalysisIBook.Chapter11.IsConstantOn}
+\leancaption{Lean definition: constant functions on a set (Definition 11.2.1)}
+\begin{leancode}
+-- Lean definition: constant functions on a set (Definition 11.2.1)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.IsPiecewiseConstant}
+\leancaption{Lean definition: piecewise constant with respect to a partition (Definition 11.2.3)}
+\begin{leancode}
+-- Lean definition: piecewise constant with respect to a partition (Definition 11.2.3)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.IsPiecewiseConstantOn}
+\leancaption{Lean definition: piecewise constant functions on an interval (Definition 11.2.5)}
+\begin{leancode}
+-- Lean definition: piecewise constant functions on an interval (Definition 11.2.5)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Definition 11.2.5: a function is piecewise constant on an interval when
+some partition makes it constant on every piece. -/
+def IsPiecewiseConstantOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.isPiecewiseConstant_of_finer}
+\leancaption{Lean proof: a finer partition preserves piecewise constancy (Lemma 11.2.7)}
+\begin{leancode}
+-- Lean proof: a finer partition preserves piecewise constancy (Lemma 11.2.7)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.1.14: a partition is finer than another when every piece of
+the first lies in a piece of the second. -/
+def IsFiner (P Q : Finset (Set ℝ)) : Prop :=
+  ∀ J ∈ P, ∃ K ∈ Q, J ⊆ K
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Lemma 11.2.7: a function piecewise constant for `P` is also piecewise
+constant for every partition finer than `P`. -/
+theorem isPiecewiseConstant_of_finer {f : ℝ → ℝ} {I : Set ℝ}
+    {P Q : Finset (Set ℝ)} (hP : IsPiecewiseConstant f I P)
+    (hQ : IsPartition I Q) (hQP : IsFiner Q P) :
+    IsPiecewiseConstant f I Q := by
+  refine ⟨hQ, fun J hJ => ?_⟩
+  obtain ⟨K, hKP, hJK⟩ := hQP J hJ
+  obtain ⟨c, hc⟩ := hP.2 K hKP
+  exact ⟨c, fun x hx => hc x (hJK hx)⟩
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.isPiecewiseConstantOn_add}
+\leancaption{Lean proof: the sum of piecewise constant functions is piecewise constant (Theorem 11.2.8)}
+\begin{leancode}
+-- Lean proof: the sum of piecewise constant functions is piecewise
+-- constant (Theorem 11.2.8)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Corollary 11.1.6: the intersection of two bounded intervals is a bounded
+interval. -/
+theorem isBoundedInterval_inter {X Y : Set ℝ} (hX : IsBoundedInterval X)
+    (hY : IsBoundedInterval Y) : IsBoundedInterval (X ∩ Y) := by
+  refine ⟨hX.1.inter hY.1, ?_⟩
+  have h1 : BddBelow X ∧ BddAbove X := isBounded_iff_bddBelow_bddAbove.mp hX.2
+  have h2 : BddBelow Y ∧ BddAbove Y := isBounded_iff_bddBelow_bddAbove.mp hY.2
+  exact isBounded_iff_bddBelow_bddAbove.mpr
+    ⟨h1.1.mono inter_subset_left, h2.2.mono inter_subset_right⟩
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.1.14: a partition is finer than another when every piece of
+the first lies in a piece of the second. -/
+def IsFiner (P Q : Finset (Set ℝ)) : Prop :=
+  ∀ J ∈ P, ∃ K ∈ Q, J ⊆ K
+
+/-- Definition 11.1.16: the common refinement `P # Q` consists of all
+intersections of a piece of `P` with a piece of `Q`. -/
+noncomputable def commonRefinement (P Q : Finset (Set ℝ)) : Finset (Set ℝ) :=
+  (P.product Q).image (fun p => p.1 ∩ p.2)
+
+/-- Membership in the common refinement: a set lies in `P # Q` exactly when it
+is an intersection of a piece of `P` and a piece of `Q`. -/
+theorem commonRefinement_mem {P Q : Finset (Set ℝ)} {L : Set ℝ} :
+    L ∈ commonRefinement P Q ↔ ∃ K ∈ P, ∃ J ∈ Q, L = K ∩ J := by
+  classical
+  rw [commonRefinement, Finset.mem_image]
+  constructor
+  · rintro ⟨⟨K, J⟩, hp, rfl⟩
+    have hp := Finset.mem_product.mp hp
+    exact ⟨K, hp.1, J, hp.2, rfl⟩
+  · rintro ⟨K, hK, J, hJ, rfl⟩
+    exact ⟨(K, J), by simp [hK, hJ], rfl⟩
+
+/-- Lemma 11.1.18: the common refinement of two partitions is a partition. -/
+theorem commonRefinement_isPartition {I : Set ℝ} {P Q : Finset (Set ℝ)}
+    (hP : IsPartition I P) (hQ : IsPartition I Q) :
+    IsPartition I (commonRefinement P Q) := by
+  classical
+  constructor
+  · intro L hL
+    obtain ⟨K, hKP, J, hJQ, rfl⟩ := commonRefinement_mem.mp hL
+    exact ⟨isBoundedInterval_inter (hP.1 K hKP).1 (hQ.1 J hJQ).1,
+      fun x hx => (hP.1 K hKP).2 hx.1⟩
+  · intro x hx
+    obtain ⟨K, ⟨hKP, hKx⟩, hKuniq⟩ := hP.2 x hx
+    obtain ⟨J, ⟨hJQ, hJx⟩, hJuniq⟩ := hQ.2 x hx
+    refine ⟨K ∩ J, ⟨?_, ⟨hKx, hJx⟩⟩, ?_⟩
+    · rw [commonRefinement_mem]
+      exact ⟨K, hKP, J, hJQ, rfl⟩
+    · intro L hL
+      obtain ⟨K', hK'P, J', hJ'Q, rfl⟩ := commonRefinement_mem.mp hL.1
+      have hK'x : x ∈ K' := hL.2.1
+      have hJ'x : x ∈ J' := hL.2.2
+      rw [hKuniq K' ⟨hK'P, hK'x⟩, hJuniq J' ⟨hJ'Q, hJ'x⟩]
+
+/-- Lemma 11.1.18: the common refinement is finer than both partitions. -/
+theorem commonRefinement_isFiner {P Q : Finset (Set ℝ)} :
+    IsFiner (commonRefinement P Q) P ∧ IsFiner (commonRefinement P Q) Q := by
+  constructor
+  · intro L hL
+    obtain ⟨K, hKP, J, hJQ, rfl⟩ := commonRefinement_mem.mp hL
+    exact ⟨K, hKP, inter_subset_left⟩
+  · intro L hL
+    obtain ⟨K, hKP, J, hJQ, rfl⟩ := commonRefinement_mem.mp hL
+    exact ⟨J, hJQ, inter_subset_right⟩
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Definition 11.2.5: a function is piecewise constant on an interval when
+some partition makes it constant on every piece. -/
+def IsPiecewiseConstantOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P
+
+/-- Lemma 11.2.7: a function piecewise constant for `P` is also piecewise
+constant for every partition finer than `P`. -/
+theorem isPiecewiseConstant_of_finer {f : ℝ → ℝ} {I : Set ℝ}
+    {P Q : Finset (Set ℝ)} (hP : IsPiecewiseConstant f I P)
+    (hQ : IsPartition I Q) (hQP : IsFiner Q P) :
+    IsPiecewiseConstant f I Q := by
+  refine ⟨hQ, fun J hJ => ?_⟩
+  obtain ⟨K, hKP, hJK⟩ := hQP J hJ
+  obtain ⟨c, hc⟩ := hP.2 K hKP
+  exact ⟨c, fun x hx => hc x (hJK hx)⟩
+
+/-- Theorem 11.2.8 (part): the sum of two piecewise constant functions is
+piecewise constant. -/
+theorem isPiecewiseConstantOn_add {f g : ℝ → ℝ} {I : Set ℝ}
+    (hf : IsPiecewiseConstantOn f I) (hg : IsPiecewiseConstantOn g I) :
+    IsPiecewiseConstantOn (fun x => f x + g x) I := by
+  obtain ⟨P, hP⟩ := hf
+  obtain ⟨Q, hQ⟩ := hg
+  have hPQ : IsPartition I (commonRefinement P Q) :=
+    commonRefinement_isPartition hP.1 hQ.1
+  refine ⟨commonRefinement P Q, hPQ, fun J hJ => ?_⟩
+  obtain ⟨c, hc⟩ :=
+    (isPiecewiseConstant_of_finer hP hPQ commonRefinement_isFiner.1).2 J hJ
+  obtain ⟨d, hd⟩ :=
+    (isPiecewiseConstant_of_finer hQ hPQ commonRefinement_isFiner.2).2 J hJ
+  exact ⟨c + d, fun x hx => by simp [hc x hx, hd x hx]⟩
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.pcIntegral}
+\leancaption{Lean definition: the piecewise constant integral with respect to a partition (Definition 11.2.9)}
+\begin{leancode}
+-- Lean definition: the piecewise constant integral with respect to a
+-- partition (Definition 11.2.9)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.2.9: the piecewise constant integral of a function with
+respect to a partition is the sum of value times length over the pieces. -/
+noncomputable def pcIntegral (f : ℝ → ℝ) (P : Finset (Set ℝ)) : ℝ :=
+  ∑ J ∈ P,
+    (if h : ∃ c : ℝ, ∀ x ∈ J, f x = c then Classical.choose h else 0) *
+      intervalLength J
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.piecewiseConstantIntegral}
+\leancaption{Lean definition: the piecewise constant integral on an interval (Definition 11.2.14)}
+\begin{leancode}
+-- Lean definition: the piecewise constant integral on an interval (Definition 11.2.14)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Definition 11.2.9: the piecewise constant integral of a function with
+respect to a partition is the sum of value times length over the pieces. -/
+noncomputable def pcIntegral (f : ℝ → ℝ) (P : Finset (Set ℝ)) : ℝ :=
+  ∑ J ∈ P,
+    (if h : ∃ c : ℝ, ∀ x ∈ J, f x = c then Classical.choose h else 0) *
+      intervalLength J
+
+/-- Definition 11.2.14: the piecewise constant integral over an interval uses
+any partition on which the function is piecewise constant. -/
+noncomputable def piecewiseConstantIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  if h : ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P then
+    pcIntegral f (Classical.choose h)
+  else 0
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+
+\begin{exercise}
+\label{exc:11.2.1}
+Prove Lemma~\ref{lem:11.2.7}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.2.2}
+Prove Lemma~\ref{lem:11.2.8}. Hint: use Lemma~\ref{lem:11.1.18} and
+Lemma~\ref{lem:11.2.7} to make $f$ and $g$ piecewise constant with respect
+to one partition of $I$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.2.3}
+Prove Proposition~\ref{prop:11.2.13}. Hint: first use
+Theorem~\ref{thm:11.1.13} to show that both integrals equal
+$\mathrm{p.c.}\int_{[P\#P']}f$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.2.4}
+Prove Theorem~\ref{thm:11.2.16}. Hint: use earlier parts of the theorem to
+prove later parts. See also the hint to Exercise~\ref{exc:11.2.2}.
+\end{exercise}
+
+\section{Upper and Lower Riemann Integrals}
+\label{sec:11.3}
+\setcounter{exercise}{0}
+
+Let $f\colon I\to\mathbb{R}$ be a bounded function on a bounded interval
+$I$. We want to define the Riemann integral $\int_I f$. As with sequences,
+we first define an upper value and a lower value. The upper value is formed by piecewise constant functions above $f$, and
+the lower value by piecewise constant functions below $f$. When the two
+values agree, the function is integrable.
+
+\begin{definition}[Majorization of functions]
+\label{def:11.3.1}
+Let $f\colon I\to\mathbb{R}$ and $g\colon I\to\mathbb{R}$ be functions. We
+say that $g$ dominates $f$ on $I$ if $g(x)\ge f(x)$ for all $x\in I$. We
+say that $g$ lies below $f$ on $I$ if $g(x)\le f(x)$ for all $x\in I$.
+\end{definition}
+
+\begin{definition}[Upper and lower Riemann integrals]
+\label{def:11.3.2}
+Let $f\colon I\to\mathbb{R}$ be a bounded function on a bounded interval
+$I$. We define the upper Riemann integral $\overline{\int_I}f$ by
+\[
+  \overline{\int_I}f
+  :=\inf\left\{\mathrm{p.c.}\int_I g:
+  g\text{ is piecewise constant on }I\text{ and dominates }f\right\}.
+\]
+We define the lower Riemann integral $\underline{\int_I}f$ by
+\[
+  \underline{\int_I}f
+  :=\sup\left\{\mathrm{p.c.}\int_I g:
+  g\text{ is piecewise constant on }I\text{ and lies below }f\right\}.
+\]
+\end{definition}
+
+We give a useful bound for the lower and upper integrals.
+
+\begin{lemma}
+\label{lem:11.3.3}
+Let $f\colon I\to\mathbb{R}$ be a function on a bounded interval $I$ that is
+bounded by a real number $M$. That is, $-M\le f(x)\le M$ for all $x\in I$.
+Then
+\[
+  -M|I|\le\underline{\int_I}f\le\overline{\int_I}f\le M|I|.
+\]
+In particular, both the lower and upper Riemann integrals are real numbers.
+\end{lemma}
+
+\begin{proof}
+The constant function $g(x)=M$ is piecewise constant and dominates $f$.
+Thus
+\[
+  \overline{\int_I}f\le\mathrm{p.c.}\int_I g=M|I|
+\]
+by Definition~\ref{def:11.3.2}. The constant function $h(x)=-M$ lies below
+$f$, so a similar argument gives $-M|I|\le\underline{\int_I}f$.
+
+It remains to show that $\underline{\int_I}f\le\overline{\int_I}f$. Let
+$g$ be a piecewise constant function that dominates $f$, and let $h$ be a
+piecewise constant function that lies below $f$. Then $g$ dominates $h$, so
+Theorem~\ref{thm:11.2.16}(e) gives
+\[
+  \mathrm{p.c.}\int_I h\le\mathrm{p.c.}\int_I g.
+\]
+Taking the supremum over all such $h$ gives
+$\underline{\int_I}f\le\mathrm{p.c.}\int_I g$. Taking the infimum over all
+such $g$ gives $\underline{\int_I}f\le\overline{\int_I}f$.
+\end{proof}
+
+\begin{definition}[Riemann integral]
+\label{def:11.3.4}
+Let $f\colon I\to\mathbb{R}$ be a bounded function on a bounded interval
+$I$. If $\underline{\int_I}f=\overline{\int_I}f$, we say that $f$ is
+Riemann integrable on $I$ and define
+\[
+  \int_I f:=\underline{\int_I}f=\overline{\int_I}f.
+\]
+If the upper and lower Riemann integrals are unequal, we say that $f$ is not
+Riemann integrable.
+\end{definition}
+
+\begin{remark}
+\label{rem:11.3.5}
+Compare Definition~\ref{def:11.3.4} with the relation between the limit
+superior, the limit inferior, and the limit of a sequence in
+Proposition~\ref{prop:6.4.12}(f). The limit superior is always at least the
+limit inferior. They are equal exactly when the sequence converges, and then
+both equal the limit. The definition here may differ from the one based on
+Riemann sums in a calculus course. The two definitions are equivalent; we
+prove this below.
+\end{remark}
+
+\begin{remark}
+\label{rem:11.3.6}
+We do not consider unbounded functions to be Riemann integrable. An integral
+of an unbounded function is called an improper integral. More advanced
+integration methods, such as the Lebesgue integral, can handle some
+unbounded functions.
+\end{remark}
+
+The Riemann integral agrees with the piecewise constant integral.
+
+\begin{lemma}
+\label{lem:11.3.7}
+Let $f\colon I\to\mathbb{R}$ be a piecewise constant function on a bounded
+interval $I$. Then $f$ is Riemann integrable, and
+\[
+  \int_I f=\mathrm{p.c.}\int_I f.
+\]
+\end{lemma}
+
+\begin{proof}
+The function $f$ is bounded, because it takes finitely many values. Also
+$f$ itself is a piecewise constant function that dominates $f$ and lies below
+$f$. Thus
+\[
+  \overline{\int_I}f\le\mathrm{p.c.}\int_I f\le\underline{\int_I}f.
+\]
+Lemma~\ref{lem:11.3.3} gives $\underline{\int_I}f\le\overline{\int_I}f$.
+Hence all three numbers are equal, and $f$ is Riemann integrable with the
+stated integral.
+\end{proof}
+
+\begin{remark}
+\label{rem:11.3.8}
+By Lemma~\ref{lem:11.3.7}, we need not use the notation
+$\mathrm{p.c.}\int_I$ again until the Riemann integral is replaced by a
+more general integral. In particular, if $I$ is a point or the empty set,
+then $\int_I f=0$ for every function $f\colon I\to\mathbb{R}$.
+\end{remark}
+
+We now connect the upper and lower integrals with Riemann sums.
+
+\begin{definition}[Riemann sums]
+\label{def:11.3.9}
+Let $f\colon I\to\mathbb{R}$ be a bounded function on a bounded interval
+$I$, and let $P$ be a partition of $I$. We define the upper Riemann sum
+$U(f,P)$ and the lower Riemann sum $L(f,P)$ by
+\[
+  U(f,P):=\sum_{J\in P:\,J\ne\varnothing}\left(\sup_{x\in J}f(x)\right)|J|,
+\]
+and
+\[
+  L(f,P):=\sum_{J\in P:\,J\ne\varnothing}\left(\inf_{x\in J}f(x)\right)|J|.
+\]
+\end{definition}
+
+\begin{remark}
+\label{rem:11.3.10}
+We leave out $J=\varnothing$, because the quantities $\inf_{x\in J}f(x)$
+and $\sup_{x\in J}f(x)$ are not finite when $J$ is empty.
+\end{remark}
+
+\begin{lemma}
+\label{lem:11.3.11}
+Let $f\colon I\to\mathbb{R}$ be a bounded function on a bounded interval
+$I$, and let $g$ be a function that dominates $f$ and is piecewise constant
+with respect to some partition $P$ of $I$. Then
+\[
+  \mathrm{p.c.}\int_I g\ge U(f,P).
+\]
+Similarly, if $h$ lies below $f$ and is piecewise constant with respect to
+$P$, then
+\[
+  \mathrm{p.c.}\int_I h\le L(f,P).
+\]
+\end{lemma}
+
+\begin{proof}
+On a piece $J\in P$, the function $g$ has a constant value $c_J$. Since $g$
+dominates $f$, we have $c_J\ge f(x)$ for all $x\in J$. Thus
+$c_J\ge\sup_{x\in J}f(x)$ when $J\ne\varnothing$. Multiplying by $|J|\ge0$
+and summing over the non-empty pieces gives
+\[
+  \mathrm{p.c.}\int_I g=\sum_{J\in P}c_J|J|
+  \ge\sum_{J\in P:\,J\ne\varnothing}
+  \left(\sup_{x\in J}f(x)\right)|J|=U(f,P).
+\]
+The empty pieces contribute zero to both sums. The proof for $h$ is the
+same, with the inequalities reversed.
+\end{proof}
+
+\begin{proposition}
+\label{prop:11.3.12}
+Let $f\colon I\to\mathbb{R}$ be a bounded function on a bounded interval
+$I$. Then
+\[
+  \overline{\int_I}f=\inf\{U(f,P):P\text{ is a partition of }I\}
+\]
+and
+\[
+  \underline{\int_I}f=\sup\{L(f,P):P\text{ is a partition of }I\}.
+\]
+\end{proposition}
+
+\begin{proof}
+For a partition $P$ of $I$, define a piecewise constant function $g_P$ on
+$I$ by $g_P(x):=\sup_{y\in J}f(y)$ for $x\in J$ and $J\in P$ non-empty,
+and $g_P(x):=0$ on empty pieces. Then $g_P$ dominates $f$, and
+$\mathrm{p.c.}\int_I g_P=U(f,P)$. Thus
+\[
+  \overline{\int_I}f\le\inf_P U(f,P),
+\]
+because the upper integral is an infimum over all piecewise constant
+upper bound functions. Conversely, let $g$ be any piecewise constant upper bound function of $f$,
+with respect to a partition $Q$. By Lemma~\ref{lem:11.3.11},
+\[
+  \mathrm{p.c.}\int_I g\ge U(f,Q)\ge\inf_P U(f,P).
+\]
+Taking the infimum over $g$ gives
+$\overline{\int_I}f\ge\inf_P U(f,P)$. Hence the two sides are equal.
+
+For the lower integral, the function $h_P$ defined by
+$h_P(x):=\inf_{y\in J}f(y)$ on non-empty $J\in P$ is piecewise constant,
+lies below $f$, and has integral $L(f,P)$. Thus
+$\underline{\int_I}f\ge\sup_P L(f,P)$. Conversely, Lemma~\ref{lem:11.3.11}
+shows that $\mathrm{p.c.}\int_I h\le L(f,P)\le\sup_Q L(f,Q)$ for every
+piecewise constant lower bound function $h$ with respect to $P$. Taking the supremum
+over $h$ gives the reverse inequality.
+\end{proof}
+
+We now state the Lean definitions of the comparison of functions and the two
+integrals.
+
+\lean{AnalysisIBook.Chapter11.Majorizes}
+\leancaption{Lean definition: pointwise comparison of functions (Definition 11.3.1)}
+\begin{leancode}
+-- Lean definition: majorization of functions (Definition 11.3.1)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.Minorizes}
+\leancaption{Lean definition: pointwise comparison of functions (Definition 11.3.1)}
+\begin{leancode}
+-- Lean definition: minorization of functions (Definition 11.3.1)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.3.1: `g` minorizes `f` on `I` when `g ≤ f` on `I`. -/
+def Minorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, g x ≤ f x
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.majorizes_trans}
+\leancaption{Lean proof: pointwise comparison is transitive (Exercise 11.3.1)}
+\begin{leancode}
+-- Lean proof: majorization is transitive (Exercise 11.3.1)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+/-- Exercise 11.3.1: majorization is transitive. -/
+theorem majorizes_trans {f g h : ℝ → ℝ} {I : Set ℝ}
+    (hfg : Majorizes g f I) (hgh : Majorizes h g I) : Majorizes h f I :=
+  fun x hx => le_trans (hfg x hx) (hgh x hx)
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.majorizes_antisymm}
+\leancaption{Lean proof: pointwise comparison is antisymmetric (Exercise 11.3.1)}
+\begin{leancode}
+-- Lean proof: majorization is antisymmetric (Exercise 11.3.1)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+/-- Exercise 11.3.1: two functions that majorize each other agree. -/
+theorem majorizes_antisymm {f g : ℝ → ℝ} {I : Set ℝ}
+    (hfg : Majorizes g f I) (hgf : Majorizes f g I) :
+    ∀ x ∈ I, f x = g x :=
+  fun x hx => le_antisymm (hfg x hx) (hgf x hx)
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.majorizes_add}
+\leancaption{Lean proof: adding a function preserves pointwise comparison (Exercise 11.3.2)}
+\begin{leancode}
+-- Lean proof: adding a function preserves majorization (Exercise 11.3.2)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+/-- Exercise 11.3.2: adding the same function preserves majorization. -/
+theorem majorizes_add {f g h : ℝ → ℝ} {I : Set ℝ}
+    (hfg : Majorizes g f I) :
+    Majorizes (fun x => g x + h x) (fun x => f x + h x) I :=
+  fun x hx => by linarith [hfg x hx]
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.majorizes_const_mul}
+\leancaption{Lean proof: a nonnegative scalar preserves pointwise comparison (Exercise 11.3.2)}
+\begin{leancode}
+-- Lean proof: a nonnegative scalar preserves majorization (Exercise 11.3.2)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+/-- Exercise 11.3.2: a nonnegative scalar multiple preserves majorization. -/
+theorem majorizes_const_mul {f g : ℝ → ℝ} {I : Set ℝ} {c : ℝ} (hc : 0 ≤ c)
+    (hfg : Majorizes g f I) :
+    Majorizes (fun x => c * g x) (fun x => c * f x) I :=
+  fun x hx => mul_le_mul_of_nonneg_left (hfg x hx) hc
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.upperIntegral}
+\leancaption{Lean definition: the upper Riemann integral (Definition 11.3.2)}
+\begin{leancode}
+-- Lean definition: the upper Riemann integral (Definition 11.3.2)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Definition 11.2.5: a function is piecewise constant on an interval when
+some partition makes it constant on every piece. -/
+def IsPiecewiseConstantOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P
+
+/-- Definition 11.2.9: the piecewise constant integral of a function with
+respect to a partition is the sum of value times length over the pieces. -/
+noncomputable def pcIntegral (f : ℝ → ℝ) (P : Finset (Set ℝ)) : ℝ :=
+  ∑ J ∈ P,
+    (if h : ∃ c : ℝ, ∀ x ∈ J, f x = c then Classical.choose h else 0) *
+      intervalLength J
+
+/-- Definition 11.2.14: the piecewise constant integral over an interval uses
+any partition on which the function is piecewise constant. -/
+noncomputable def piecewiseConstantIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  if h : ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P then
+    pcIntegral f (Classical.choose h)
+  else 0
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+/-- Definition 11.3.2: the upper Riemann integral is the infimum of the
+piecewise constant integrals of majorants. -/
+noncomputable def upperIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  sInf {r : ℝ | ∃ g : ℝ → ℝ, IsPiecewiseConstantOn g I ∧ Majorizes g f I ∧
+    r = piecewiseConstantIntegral g I}
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.lowerIntegral}
+\leancaption{Lean definition: the lower Riemann integral (Definition 11.3.2)}
+\begin{leancode}
+-- Lean definition: the lower Riemann integral (Definition 11.3.2)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Definition 11.2.5: a function is piecewise constant on an interval when
+some partition makes it constant on every piece. -/
+def IsPiecewiseConstantOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P
+
+/-- Definition 11.2.9: the piecewise constant integral of a function with
+respect to a partition is the sum of value times length over the pieces. -/
+noncomputable def pcIntegral (f : ℝ → ℝ) (P : Finset (Set ℝ)) : ℝ :=
+  ∑ J ∈ P,
+    (if h : ∃ c : ℝ, ∀ x ∈ J, f x = c then Classical.choose h else 0) *
+      intervalLength J
+
+/-- Definition 11.2.14: the piecewise constant integral over an interval uses
+any partition on which the function is piecewise constant. -/
+noncomputable def piecewiseConstantIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  if h : ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P then
+    pcIntegral f (Classical.choose h)
+  else 0
+
+/-- Definition 11.3.1: `g` minorizes `f` on `I` when `g ≤ f` on `I`. -/
+def Minorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, g x ≤ f x
+
+/-- Definition 11.3.2: the lower Riemann integral is the supremum of the
+piecewise constant integrals of minorants. -/
+noncomputable def lowerIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  sSup {r : ℝ | ∃ g : ℝ → ℝ, IsPiecewiseConstantOn g I ∧ Minorizes g f I ∧
+    r = piecewiseConstantIntegral g I}
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.RiemannIntegrable}
+\leancaption{Lean definition: Riemann integrable functions (Definition 11.3.4)}
+\begin{leancode}
+-- Lean definition: Riemann integrable functions (Definition 11.3.4)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Definition 11.2.5: a function is piecewise constant on an interval when
+some partition makes it constant on every piece. -/
+def IsPiecewiseConstantOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P
+
+/-- Definition 11.2.9: the piecewise constant integral of a function with
+respect to a partition is the sum of value times length over the pieces. -/
+noncomputable def pcIntegral (f : ℝ → ℝ) (P : Finset (Set ℝ)) : ℝ :=
+  ∑ J ∈ P,
+    (if h : ∃ c : ℝ, ∀ x ∈ J, f x = c then Classical.choose h else 0) *
+      intervalLength J
+
+/-- Definition 11.2.14: the piecewise constant integral over an interval uses
+any partition on which the function is piecewise constant. -/
+noncomputable def piecewiseConstantIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  if h : ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P then
+    pcIntegral f (Classical.choose h)
+  else 0
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+/-- Definition 11.3.1: `g` minorizes `f` on `I` when `g ≤ f` on `I`. -/
+def Minorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, g x ≤ f x
+
+/-- Definition 11.3.2: the upper Riemann integral is the infimum of the
+piecewise constant integrals of majorants. -/
+noncomputable def upperIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  sInf {r : ℝ | ∃ g : ℝ → ℝ, IsPiecewiseConstantOn g I ∧ Majorizes g f I ∧
+    r = piecewiseConstantIntegral g I}
+
+/-- Definition 11.3.2: the lower Riemann integral is the supremum of the
+piecewise constant integrals of minorants. -/
+noncomputable def lowerIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  sSup {r : ℝ | ∃ g : ℝ → ℝ, IsPiecewiseConstantOn g I ∧ Minorizes g f I ∧
+    r = piecewiseConstantIntegral g I}
+
+/-- Definition 11.3.4: a bounded function is Riemann integrable when its upper
+and lower Riemann integrals agree. -/
+def RiemannIntegrable (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  IsBoundedInterval I ∧ Bornology.IsBounded (f '' I) ∧
+    upperIntegral f I = lowerIntegral f I
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+\lean{AnalysisIBook.Chapter11.riemannIntegral}
+\leancaption{Lean definition: the Riemann integral (Definition 11.3.4)}
+\begin{leancode}
+-- Lean definition: the Riemann integral (Definition 11.3.4)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- The length of a set is the difference between its supremum and its
+infimum, with the empty set assigned length zero (Definition 11.1.8). -/
+noncomputable def intervalLength (X : Set ℝ) : ℝ :=
+  if X.Nonempty then sSup X - sInf X else 0
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.2.1: a function is constant on a set when it takes a single
+value on the whole set. -/
+def IsConstantOn (f : ℝ → ℝ) (E : Set ℝ) : Prop :=
+  ∃ c : ℝ, ∀ x ∈ E, f x = c
+
+/-- Definition 11.2.3: a function is piecewise constant with respect to a
+partition when it is constant on every piece. -/
+def IsPiecewiseConstant (f : ℝ → ℝ) (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  IsPartition I P ∧ ∀ J ∈ P, IsConstantOn f J
+
+/-- Definition 11.2.5: a function is piecewise constant on an interval when
+some partition makes it constant on every piece. -/
+def IsPiecewiseConstantOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P
+
+/-- Definition 11.2.9: the piecewise constant integral of a function with
+respect to a partition is the sum of value times length over the pieces. -/
+noncomputable def pcIntegral (f : ℝ → ℝ) (P : Finset (Set ℝ)) : ℝ :=
+  ∑ J ∈ P,
+    (if h : ∃ c : ℝ, ∀ x ∈ J, f x = c then Classical.choose h else 0) *
+      intervalLength J
+
+/-- Definition 11.2.14: the piecewise constant integral over an interval uses
+any partition on which the function is piecewise constant. -/
+noncomputable def piecewiseConstantIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  if h : ∃ P : Finset (Set ℝ), IsPiecewiseConstant f I P then
+    pcIntegral f (Classical.choose h)
+  else 0
+
+/-- Definition 11.3.1: `g` majorizes `f` on `I` when `g ≥ f` on `I`. -/
+def Majorizes (g f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, f x ≤ g x
+
+/-- Definition 11.3.2: the upper Riemann integral is the infimum of the
+piecewise constant integrals of majorants. -/
+noncomputable def upperIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  sInf {r : ℝ | ∃ g : ℝ → ℝ, IsPiecewiseConstantOn g I ∧ Majorizes g f I ∧
+    r = piecewiseConstantIntegral g I}
+
+/-- Definition 11.3.4: the Riemann integral is the common value of the upper
+and lower Riemann integrals. -/
+noncomputable def riemannIntegral (f : ℝ → ℝ) (I : Set ℝ) : ℝ :=
+  upperIntegral f I
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+
+\begin{exercise}
+\label{exc:11.3.1}
+Let $f,g,h\colon I\to\mathbb{R}$ be functions. Show that if $f$ dominates
+$g$ and $g$ dominates $h$, then $f$ dominates $h$. Show that if $f$ and $g$
+dominate each other, then they are equal.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.3.2}
+Let $f,g,h\colon I\to\mathbb{R}$ be functions. If $f$ dominates $g$, is it
+true that $f+h$ dominates $g+h$? Is it true that $f\cdot h$ dominates
+$g\cdot h$? If $c$ is a real number, is it true that $cf$ dominates $cg$?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.3.3}
+Prove Lemma~\ref{lem:11.3.7}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.3.4}
+Prove Lemma~\ref{lem:11.3.11}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.3.5}
+Prove Proposition~\ref{prop:11.3.12}. Hint: use Lemma~\ref{lem:11.3.11},
+even though it gives only one direction in each case.
+\end{exercise}
+
+\section{Basic Properties of the Riemann Integral}
+\label{sec:11.4}
+\setcounter{exercise}{0}
+
+As with limits, series, and derivatives, we now list the basic laws for
+computing Riemann integrals.
+
+\begin{theorem}[Laws of Riemann integration]
+\label{thm:11.4.1}
+Let $I$ be a bounded interval, and let $f,g\colon I\to\mathbb{R}$ be
+Riemann integrable functions on $I$.
+\begin{enumerate}[label=(\alph*)]
+\item The function $f+g$ is Riemann integrable, and
+  $\int_I(f+g)=\int_I f+\int_I g$.
+\item For every real number $c$, the function $cf$ is Riemann integrable,
+  and $\int_I(cf)=c\int_I f$.
+\item The function $f-g$ is Riemann integrable, and
+  $\int_I(f-g)=\int_I f-\int_I g$.
+\item If $f(x)\ge0$ for all $x\in I$, then $\int_I f\ge0$.
+\item If $f(x)\ge g(x)$ for all $x\in I$, then $\int_I f\ge\int_I g$.
+\item If $f(x)=c$ for all $x\in I$, then $\int_I f=c|I|$.
+\item Let $J$ be a bounded interval containing $I$, and define $F\colon
+  J\to\mathbb{R}$ by $F(x):=f(x)$ for $x\in I$ and $F(x):=0$ for $x\notin
+  I$. Then $F$ is Riemann integrable on $J$, and $\int_J F=\int_I f$.
+\item Suppose that $\{J,K\}$ is a partition of $I$ into two intervals. Then
+  $f|_J$ and $f|_K$ are Riemann integrable on $J$ and $K$, and
+  \[
+    \int_I f=\int_J f|_J+\int_K f|_K.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove (a); the other parts use similar approximation arguments. Let
+$\varepsilon>0$. Since $f$ is integrable, there is a piecewise constant
+upper bound function $\overline f$ of $f$ with
+$\mathrm{p.c.}\int_I\overline f<\int_I f+\varepsilon$. Similarly choose a
+piecewise constant upper bound function $\overline g$ of $g$ with
+$\mathrm{p.c.}\int_I\overline g<\int_I g+\varepsilon$. Then
+$\overline f+\overline g$ is piecewise constant and dominates $f+g$ by
+Lemma~\ref{lem:11.2.8}. Also
+\[
+  \overline{\int_I}(f+g)\le\mathrm{p.c.}\int_I(\overline f+\overline g)
+  =\mathrm{p.c.}\int_I\overline f+\mathrm{p.c.}\int_I\overline g
+  <\int_I f+\int_I g+2\varepsilon.
+\]
+Choosing piecewise constant lower bound functions in the same way gives
+\[
+  \underline{\int_I}(f+g)>\int_I f+\int_I g-2\varepsilon.
+\]
+Since $\varepsilon>0$ is arbitrary, the upper and lower integrals of $f+g$
+both equal $\int_I f+\int_I g$, and $f+g$ is integrable. This proves (a).
+
+For (b), first let $c\ge0$. Multiplying a upper bound function or lower bound function by $c$
+preserves the inequality, so the upper and lower integrals of $cf$ are
+$c$ times those of $f$. For $c<0$, the inequalities reverse. Write $c=-d$
+with $d>0$ and reduce to the sign change $x\mapsto-x$. Part (c) follows
+from (a) and (b) applied to $-g$.
+
+For (d), $0$ is a piecewise constant function that lies below $f$, so
+\[
+  \int_I f\ge\mathrm{p.c.}\int_I 0=0
+\]
+by Lemma~\ref{lem:11.3.7}. Part (e) follows from (d) and (c) applied to
+$f-g$. Part (f) follows from Lemma~\ref{lem:11.3.7}, because a constant
+function is piecewise constant. Parts (g) and (h) follow by extending the
+partition on which a upper bound function or lower bound function is constant, as in
+Theorem~\ref{thm:11.2.16}(g) and (h).
+\end{proof}
+
+\begin{remark}
+\label{rem:11.4.2}
+We often write $\int_J f$ instead of $\int_J f|_J$, although $f$ is defined
+on a larger domain than $J$. By Theorem~\ref{thm:11.4.1}(h) and
+Remark~\ref{rem:11.3.8}, if $f\colon[a,b]\to\mathbb{R}$ is Riemann
+integrable on $[a,b]$, then
+\[
+  \int_{[a,b]}f=\int_{(a,b]}f=\int_{[a,b)}f=\int_{(a,b)}f.
+\]
+\end{remark}
+
+Theorem~\ref{thm:11.4.1} shows that sums, differences, and scalar multiples
+of integrable functions are integrable. We now find more operations that
+keep a function integrable.
+
+\begin{theorem}[Max and min preserve integrability]
+\label{thm:11.4.3}
+Let $I$ be a bounded interval, and let $f,g\colon I\to\mathbb{R}$ be
+Riemann integrable functions. Then $\max(f,g)\colon I\to\mathbb{R}$ and
+$\min(f,g)\colon I\to\mathbb{R}$ are also Riemann integrable.
+\end{theorem}
+
+\begin{proof}
+We prove the claim for $\max(f,g)$; the case of $\min(f,g)$ is similar.
+Since $f$ and $g$ are integrable, they are bounded. Hence $\max(f,g)$ is
+also bounded.
+
+Let $\varepsilon>0$. Because $f$ is integrable, there is a piecewise
+constant lower bound function $\underline f$ of $f$ with
+\[
+  \mathrm{p.c.}\int_I\underline f\ge\int_I f-\varepsilon.
+\]
+Similarly, there are a piecewise constant lower bound function $\underline g$ of $g$
+and piecewise constant upper bound functions $\overline f$ of $f$ and $\overline g$ of
+$g$ such that
+\[
+  \mathrm{p.c.}\int_I\underline g\ge\int_I g-\varepsilon,\quad
+  \mathrm{p.c.}\int_I\overline f\le\int_I f+\varepsilon,\quad
+  \mathrm{p.c.}\int_I\overline g\le\int_I g+\varepsilon.
+\]
+Define $h:=(\overline f-\underline f)+(\overline g-\underline g)$. This
+function is piecewise constant and nonnegative, and
+\[
+  \int_I h\le4\varepsilon.
+\]
+The function $\max(\underline f,\underline g)$ is piecewise constant and
+lies below $\max(f,g)$. Similarly, $\max(\overline f,\overline g)$ is
+piecewise constant and dominates $\max(f,g)$. Thus
+\[
+  \int_I\max(\underline f,\underline g)
+  \le\underline{\int_I}\max(f,g)
+  \le\overline{\int_I}\max(f,g)
+  \le\int_I\max(\overline f,\overline g).
+\]
+For every $x\in I$,
+\[
+  \overline f(x)\le\underline f(x)+h(x),
+  \qquad
+  \overline g(x)\le\underline g(x)+h(x).
+\]
+Hence
+$\max(\overline f(x),\overline g(x))
+\le\max(\underline f(x),\underline g(x))+h(x)$.
+Integrating this inequality and using Theorem~\ref{thm:11.4.1} gives
+\[
+  0\le\overline{\int_I}\max(f,g)-\underline{\int_I}\max(f,g)
+  \le\int_I h\le4\varepsilon.
+\]
+The left side does not depend on $\varepsilon$. So it is zero, and
+$\max(f,g)$ is Riemann integrable.
+\end{proof}
+
+\begin{corollary}[Absolute values preserve Riemann integrability]
+\label{cor:11.4.4}
+Let $I$ be a bounded interval. If $f\colon I\to\mathbb{R}$ is Riemann
+integrable, then the positive part $f^+:=\max(f,0)$ and the negative part
+$f^-:=\min(f,0)$ are also Riemann integrable on $I$. The absolute value
+$|f|$ is also Riemann integrable on $I$.
+\end{corollary}
+
+\begin{proof}
+The constant function $0$ is integrable by Theorem~\ref{thm:11.4.1}(f).
+Thus Theorem~\ref{thm:11.4.3} applies to $f$ and $0$, and shows that
+$f^+$ and $f^-$ are integrable. Since $|f|=f^+-f^-$, part (c) of
+Theorem~\ref{thm:11.4.1} shows that $|f|$ is integrable.
+\end{proof}
+
+\begin{theorem}[Products preserve Riemann integrability]
+\label{thm:11.4.5}
+Let $I$ be a bounded interval. If $f\colon I\to\mathbb{R}$ and
+$g\colon I\to\mathbb{R}$ are Riemann integrable, then $fg\colon I\to
+\mathbb{R}$ is also Riemann integrable.
+\end{theorem}
+
+\begin{proof}
+Write $f=f^++f^-$ and $g=g^++g^-$ as in Corollary~\ref{cor:11.4.4}.
+By that corollary the four functions $f^+,f^-,g^+,g^-$ are integrable.
+Since
+\[
+  fg=f^+g^++f^+g^-+f^-g^++f^-g^-,
+\]
+it is enough, using Theorem~\ref{thm:11.4.1}(a), to show that each product
+of a positive part with a positive part, or with a negative part, is
+integrable. We show that $f^+g^+$ is integrable; the other cases are the
+same with signs.
+
+Since $f^+$ and $g^+$ are bounded and nonnegative, there are constants
+$M_1,M_2>0$ with
+\[
+  0\le f^+(x)\le M_1,\qquad 0\le g^+(x)\le M_2
+  \quad\text{for all }x\in I.
+\]
+Let $\varepsilon>0$. As in the proof of Theorem~\ref{thm:11.4.3}, choose
+piecewise constant functions $\underline f,\underline g$ that lie below
+$f^+,g^+$ and piecewise constant functions $\overline f,\overline g$ that
+dominate $f^+,g^+$, such that
+\[
+  \int_I\overline f\le\int_I f^++\varepsilon,\quad
+  \int_I\underline f\ge\int_I f^+-\varepsilon,
+\]
+\[
+  \int_I\overline g\le\int_I g^++\varepsilon,\quad
+  \int_I\underline g\ge\int_I g^+-\varepsilon.
+\]
+Replacing $\underline f$ by $\max(\underline f,0)$ and
+$\overline f$ by $\min(\overline f,M_1)$ does not spoil the bounds; so we
+may assume $0\le\underline f\le f^+\le\overline f\le M_1$. Do the same for
+$g^+$. Then $\underline f\underline g$ lies below $f^+g^+$, and
+$\overline f\overline g$ dominates it. Hence
+\[
+  0\le\overline{\int_I}f^+g^+-\underline{\int_I}f^+g^+
+  \le\int_I(\overline f\overline g-\underline f\underline g).
+\]
+For every $x\in I$,
+\[
+  \overline f(x)\overline g(x)-\underline f(x)\underline g(x)
+  =\overline f(x)(\overline g(x)-\underline g(x))
+  +\underline g(x)(\overline f(x)-\underline f(x)).
+\]
+Integrating and using the bounds gives
+\[
+  0\le\overline{\int_I}f^+g^+-\underline{\int_I}f^+g^+
+  \le M_1(2\varepsilon)+M_2(2\varepsilon).
+\]
+Since $\varepsilon>0$ is arbitrary, $f^+g^+$ is Riemann integrable. The
+other three products are handled in the same way. Adding them with
+Theorem~\ref{thm:11.4.1}(a) shows that $fg$ is integrable.
+\end{proof}
+
+\begin{exercise}
+\label{exc:11.4.1}
+Prove Theorem~\ref{thm:11.4.1}. Hint: use Theorem~\ref{thm:11.2.16}. For
+part (b), treat $c>0$, then $c=0$ and $c=-1$, and then $c<0$. Earlier
+parts may be used for later parts.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.4.2}
+Let $I$ be a bounded interval, let $f\colon I\to\mathbb{R}$ be a Riemann
+integrable function, and let $P$ be a partition of $I$. Show that
+\[
+  \int_I f=\sum_{J\in P}\int_J f.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.4.3}
+Without repeating all computations, explain why the remaining cases of
+Theorem~\ref{thm:11.4.3} and Theorem~\ref{thm:11.4.5} follow from the
+cases proved in the text. Hint: Theorem~\ref{thm:11.4.1} says that $-f$ is
+integrable when $f$ is integrable.
+\end{exercise}
+
+\section{Riemann Integrability of Continuous Functions}
+\label{sec:11.5}
+\setcounter{exercise}{0}
+
+So far we know that piecewise constant functions are Riemann integrable. We
+now show that a large class of useful functions is Riemann integrable. We
+begin with uniformly continuous functions.
+
+\begin{theorem}
+\label{thm:11.5.1}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be a
+function that is uniformly continuous on $I$. Then $f$ is Riemann
+integrable.
+\end{theorem}
+
+\begin{proof}
+A uniformly continuous function on a bounded interval is bounded (this was
+shown in Chapter 9). We must show that
+$\underline{\int_I}f=\overline{\int_I}f$. If $I$ is a point or the empty
+set, the claim is clear. So let $I$ be one of the forms $[a,b]$, $(a,b)$,
+$(a,b]$, or $[a,b)$ with $a<b$.
+
+Let $\varepsilon>0$. By uniform continuity, there is $\delta>0$ such that
+$|f(x)-f(y)|<\varepsilon$ whenever $x,y\in I$ and $|x-y|<\delta$. By the
+Archimedean principle, choose an integer $N>0$ such that
+$(b-a)/N<\delta$. Partition $I$ into $N$ intervals $J_1,\dots,J_N$ of
+length $(b-a)/N$; the four forms of $I$ require small changes at the
+endpoints. By Proposition~\ref{prop:11.3.12},
+\[
+  \overline{\int_I}f\le\sum_{k=1}^{N}
+  \left(\sup_{x\in J_k}f(x)\right)|J_k|
+\]
+and
+\[
+  \underline{\int_I}f\ge\sum_{k=1}^{N}
+  \left(\inf_{x\in J_k}f(x)\right)|J_k|.
+\]
+Hence
+\[
+  \overline{\int_I}f-\underline{\int_I}f
+  \le\sum_{k=1}^{N}
+  \left(\sup_{x\in J_k}f(x)-\inf_{x\in J_k}f(x)\right)|J_k|.
+\]
+If $x,y\in J_k$, then $|x-y|\le|J_k|=(b-a)/N<\delta$, so
+$|f(x)-f(y)|<\varepsilon$. Thus $f(x)<f(y)+\varepsilon$ for all
+$x,y\in J_k$. Taking the supremum in $x$ gives
+$\sup_{x\in J_k}f(x)\le f(y)+\varepsilon$ for every $y\in J_k$. Taking the
+infimum in $y$ gives
+\[
+  \sup_{x\in J_k}f(x)\le\inf_{y\in J_k}f(y)+\varepsilon.
+\]
+Inserting this bound into the sum and using Theorem~\ref{thm:11.1.13}
+gives
+\[
+  \overline{\int_I}f-\underline{\int_I}f
+  \le\sum_{k=1}^{N}\varepsilon|J_k|=\varepsilon(b-a).
+\]
+The number $b-a$ is fixed, while $\varepsilon>0$ is arbitrary. Hence
+$\overline{\int_I}f-\underline{\int_I}f\le0$. Lemma~\ref{lem:11.3.3}
+gives the reverse inequality, so $f$ is Riemann integrable.
+\end{proof}
+
+\begin{corollary}
+\label{cor:11.5.2}
+Let $[a,b]$ be a closed interval, and let $f\colon[a,b]\to\mathbb{R}$ be
+continuous. Then $f$ is Riemann integrable.
+\end{corollary}
+
+\begin{proof}
+A continuous function on the closed bounded interval $[a,b]$ is uniformly
+continuous, by the uniform continuity theorem of Chapter 9. Thus
+Theorem~\ref{thm:11.5.1} applies.
+\end{proof}
+
+The corollary fails for other kinds of intervals. A continuous function on
+an open interval need not be bounded. For example, the function
+$f\colon(0,1)\to\mathbb{R}$ given by $f(x):=1/x$ is continuous but not
+Riemann integrable. If we assume that the function is also bounded, we
+the function is again integrable.
+
+\begin{proposition}
+\label{prop:11.5.3}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be both
+continuous and bounded. Then $f$ is Riemann integrable on $I$.
+\end{proposition}
+
+\begin{proof}
+If $I$ is a point or the empty set, the claim is trivial. If $I$ is a
+closed interval, the claim is Corollary~\ref{cor:11.5.2}. So let $I$ be of
+the form $(a,b]$, $(a,b)$, or $[a,b)$ with $a<b$.
+
+Let $M$ be a bound for $f$, so that $-M\le f(x)\le M$ for all $x\in I$.
+Let $0<\varepsilon<(b-a)/2$. The restriction of $f$ to
+$[a+\varepsilon,b-\varepsilon]$ is continuous, so it is Riemann integrable
+by Corollary~\ref{cor:11.5.2}. Hence there is a piecewise constant
+function $h\colon[a+\varepsilon,b-\varepsilon]\to\mathbb{R}$ that
+dominates $f$ there and satisfies
+\[
+  \int_{[a+\varepsilon,b-\varepsilon]}h
+  \le\int_{[a+\varepsilon,b-\varepsilon]}f+\varepsilon.
+\]
+Define $\widetilde h\colon I\to\mathbb{R}$ by
+\[
+  \widetilde h(x):=
+  \begin{cases}
+    h(x) & \text{if } x\in[a+\varepsilon,b-\varepsilon],\\
+    M & \text{if } x\in I\setminus[a+\varepsilon,b-\varepsilon].
+  \end{cases}
+\]
+Then $\widetilde h$ is piecewise constant on $I$ and dominates $f$. By
+Theorem~\ref{thm:11.2.16}(g) and the fact that the two boundary intervals
+each have length $\varepsilon$,
+\[
+  \int_I\widetilde h
+  =\varepsilon M+\int_{[a+\varepsilon,b-\varepsilon]}h+\varepsilon M
+  \le\int_{[a+\varepsilon,b-\varepsilon]}f+(2M+1)\varepsilon.
+\]
+Therefore
+\[
+  \overline{\int_I}f\le
+  \int_{[a+\varepsilon,b-\varepsilon]}f+(2M+1)\varepsilon.
+\]
+A similar argument with a piecewise constant lower bound function gives
+\[
+  \underline{\int_I}f\ge
+  \int_{[a+\varepsilon,b-\varepsilon]}f-(2M+1)\varepsilon.
+\]
+Hence
+\[
+  \overline{\int_I}f-\underline{\int_I}f\le(4M+2)\varepsilon.
+\]
+Since $\varepsilon>0$ is arbitrary, the upper and lower integrals agree,
+and $f$ is Riemann integrable.
+\end{proof}
+
+We can include some bounded discontinuous functions as well.
+
+\begin{definition}
+\label{def:11.5.4}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$. We say
+that $f$ is piecewise continuous on $I$ if there exists a partition $P$ of
+$I$ such that $f|_J$ is continuous on $J$ for every $J\in P$.
+\end{definition}
+
+The Lean companion records this definition.
+
+\lean{AnalysisIBook.Chapter11.IsPiecewiseContinuous}
+\leancaption{Lean definition: piecewise continuous functions (Definition 11.5.4)}
+\begin{leancode}
+-- Lean definition: piecewise continuous functions (Definition 11.5.4)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- A bounded interval is an order-connected bounded subset of the real line
+(Lemma 11.1.4 and Definition 11.1.8). -/
+def IsBoundedInterval (X : Set ℝ) : Prop :=
+  X.OrdConnected ∧ Bornology.IsBounded X
+
+/-- Definition 11.1.10: a partition of a bounded interval is a finite set of
+bounded subintervals such that every point lies in exactly one piece. -/
+def IsPartition (I : Set ℝ) (P : Finset (Set ℝ)) : Prop :=
+  (∀ J ∈ P, IsBoundedInterval J ∧ J ⊆ I) ∧
+  ∀ x ∈ I, ∃! J, J ∈ P ∧ x ∈ J
+
+/-- Definition 11.5.4: a function is piecewise continuous on an interval when
+some partition makes its restriction continuous on every piece. -/
+def IsPiecewiseContinuous (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∃ P : Finset (Set ℝ), IsPartition I P ∧ ∀ J ∈ P, ContinuousOn f J
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+
+\begin{example}
+\label{ex:11.5.5}
+The function $f\colon[1,3]\to\mathbb{R}$ defined by
+\[
+  f(x)=
+  \begin{cases}
+    x^2 & \text{if } 1\le x<2,\\
+    7 & \text{if } x=2,\\
+    x^3 & \text{if } 2<x\le 3
+  \end{cases}
+\]
+is not continuous on $[1,3]$. It is piecewise continuous on $[1,3]$, because
+it is continuous on each of $[1,2)$, $\{2\}$, and $(2,3]$, and these three
+intervals partition $[1,3]$.
+\end{example}
+
+\begin{proposition}
+\label{prop:11.5.6}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be both
+piecewise continuous and bounded. Then $f$ is Riemann integrable.
+\end{proposition}
+
+\begin{proof}
+Let $P$ be a partition of $I$ such that $f|_J$ is continuous on every
+$J\in P$. Each $J\in P$ is a bounded interval, and $f|_J$ is continuous and
+bounded. By Proposition~\ref{prop:11.5.3}, each $f|_J$ is Riemann
+integrable on $J$. Extend $f|_J$ by zero to a function on the bounded
+interval $I$ that contains $J$; this extension is integrable by
+Theorem~\ref{thm:11.4.1}(g). The function $f$ is the sum of these finitely
+many extensions, because the pieces $J\in P$ partition $I$. Repeated use of
+Theorem~\ref{thm:11.4.1}(a) gives that $f$ is Riemann integrable.
+\end{proof}
+
+\begin{exercise}
+\label{exc:11.5.1}
+Prove Proposition~\ref{prop:11.5.6}. Hint: use
+Theorem~\ref{thm:11.4.1}(a) and (g).
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.5.2}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+continuous, non-negative function, so $f(x)\ge0$ for all $x\in[a,b]$.
+Suppose that $\int_{[a,b]}f=0$. Show that $f(x)=0$ for all $x\in[a,b]$.
+Hint: argue by contradiction.
+\end{exercise}
+
+\section{Riemann Integrability of Monotone Functions}
+\label{sec:11.6}
+\setcounter{exercise}{0}
+
+A second wide class of integrable functions is the class of monotone
+functions.
+
+\begin{proposition}
+\label{prop:11.6.1}
+Let $[a,b]$ be a closed and bounded interval, and let
+$f\colon[a,b]\to\mathbb{R}$ be a monotone function. Then $f$ is Riemann
+integrable on $[a,b]$.
+\end{proposition}
+
+\begin{remark}
+\label{rem:11.6.2}
+There exist monotone functions that are not piecewise continuous. Thus
+Proposition~\ref{prop:11.6.1} is not a consequence of
+Proposition~\ref{prop:11.5.6}.
+\end{remark}
+
+\begin{proof}
+Without loss of generality, take $f$ to be monotone increasing. Then $f$ is
+bounded. Let $N>0$ be an integer, and partition $[a,b]$ into the $N$
+half-open intervals
+\[
+  J_j:=\left[a+\frac{b-a}{N}j,\ a+\frac{b-a}{N}(j+1)\right),
+  \qquad 0\le j\le N-1,
+\]
+of length $(b-a)/N$, together with the point $\{b\}$. By
+Proposition~\ref{prop:11.3.12},
+\[
+  \overline{\int_{[a,b]}}f\le\sum_{j=0}^{N-1}
+  \left(\sup_{x\in J_j}f(x)\right)\frac{b-a}{N}.
+\]
+The point $\{b\}$ contributes zero. Since $f$ is increasing, the supremum
+over $J_j$ is at most $f(a+(b-a)(j+1)/N)$. Thus
+\[
+  \overline{\int_{[a,b]}}f\le\sum_{j=0}^{N-1}
+  f\!\left(a+\frac{b-a}{N}(j+1)\right)\frac{b-a}{N}.
+\]
+Similarly, the infimum over $J_j$ is at least $f(a+(b-a)j/N)$, so
+\[
+  \underline{\int_{[a,b]}}f\ge\sum_{j=0}^{N-1}
+  f\!\left(a+\frac{b-a}{N}j\right)\frac{b-a}{N}.
+\]
+Subtracting gives
+\[
+  \overline{\int_{[a,b]}}f-\underline{\int_{[a,b]}}f
+  \le\sum_{j=0}^{N-1}\left[
+  f\!\left(a+\frac{b-a}{N}(j+1)\right)
+  -f\!\left(a+\frac{b-a}{N}j\right)\right]\frac{b-a}{N}.
+\]
+The sum telescopes (Lemma~\ref{lem:7.2.14}), so
+\[
+  \overline{\int_{[a,b]}}f-\underline{\int_{[a,b]}}f
+  \le(f(b)-f(a))\frac{b-a}{N}.
+\]
+The integer $N>0$ is arbitrary, so the difference is at most $0$. Thus $f$
+is Riemann integrable.
+\end{proof}
+
+\begin{corollary}
+\label{cor:11.6.3}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be both
+monotone and bounded. Then $f$ is Riemann integrable on $I$.
+\end{corollary}
+
+\begin{proof}
+Adapt the proof of Proposition~\ref{prop:11.5.3}. On a closed interval the
+claim is Proposition~\ref{prop:11.6.1}. For an interval with open endpoints,
+restrict to $[a+\varepsilon,b-\varepsilon]$, where $f$ is integrable, and
+extend the lower bound function or upper bound function by $\pm M$ on the two boundary intervals.
+The same estimate shows that the upper and lower integrals differ by at
+most $(4M+2)\varepsilon$.
+\end{proof}
+
+We now give the integral test for convergence of a decreasing series.
+
+\begin{proposition}[Integral test]
+\label{prop:11.6.4}
+Let $f\colon[0,\infty)\to\mathbb{R}$ be a monotone decreasing, non-negative
+function, so $f(x)\ge0$ for all $x\ge0$. Then the series
+$\sum_{n=0}^{\infty}f(n)$ converges if and only if
+$\sup_{N>0}\int_{[0,N]}f$ is finite.
+\end{proposition}
+
+\begin{proof}
+For each integer $n\ge0$ and each $x\in[n,n+1]$, the fact that $f$ is
+monotone gives
+\[
+  f(n+1)\le f(x)\le f(n).
+\]
+Integrating over $[n,n+1]$, using Theorem~\ref{thm:11.4.1}(e) and the fact
+that constant functions are integrable, gives
+\[
+  f(n+1)\le\int_{[n,n+1]}f\le f(n).
+\]
+Summing from $n=0$ to $N-1$ and using
+Theorem~\ref{thm:11.4.1}(a) and Exercise~\ref{exc:11.4.2} gives
+\[
+  \sum_{n=1}^{N}f(n)\le\int_{[0,N]}f\le\sum_{n=0}^{N-1}f(n).
+\]
+The terms $f(n)$ are non-negative, so the partial sums increase. A series
+of non-negative terms converges exactly when its partial sums are bounded.
+The two inequalities above show that the partial sums are bounded exactly
+when the numbers $\int_{[0,N]}f$, for integers $N>0$, are bounded above.
+Since $f\ge0$, these integrals increase with $N$, so this is the same as
+their supremum being finite.
+\end{proof}
+
+\begin{corollary}
+\label{cor:11.6.5}
+Let $p$ be a real number. Then $\sum_{n=1}^{\infty}\frac{1}{n^p}$
+converges absolutely when $p>1$, and diverges when $p\le1$.
+\end{corollary}
+
+\begin{proof}
+For $p\le0$, the terms $1/n^p$ do not tend to zero, so the series diverges.
+For $p>0$, apply Proposition~\ref{prop:11.6.4} to
+$f(x):=(x+1)^{-p}$ on $[0,\infty)$. This function is monotone decreasing
+and non-negative, and
+$\sum_{n=0}^{\infty}f(n)=\sum_{n=1}^{\infty}n^{-p}$. By the second
+fundamental theorem of calculus (Theorem~\ref{thm:11.9.4}), the integral of
+$f$ over $[0,N]$ equals $((N+1)^{1-p}-1)/(1-p)$ when $p\ne1$, and equals
+$\log(N+1)$ when $p=1$. These quantities are bounded in $N$ exactly when
+$p>1$. Since all terms are positive, absolute convergence and convergence
+are the same.
+\end{proof}
+
+\begin{exercise}
+\label{exc:11.6.1}
+Use Proposition~\ref{prop:11.6.1} to prove Corollary~\ref{cor:11.6.3}.
+Hint: adapt the proof of Proposition~\ref{prop:11.5.3}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.6.2}
+Formulate a reasonable notion of a piecewise monotone function. Show that
+every bounded piecewise monotone function is Riemann integrable.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.6.3}
+Prove Proposition~\ref{prop:11.6.4}. Hint: relate $\sum_{n=1}^{N}f(n)$,
+$\sum_{n=0}^{N-1}f(n)$, and $\int_{[0,N]}f$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.6.4}
+Give examples to show that both directions of the integral test fail when
+$f$ is not assumed to be monotone decreasing.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.6.5}
+Use Proposition~\ref{prop:11.6.4} to prove Corollary~\ref{cor:11.6.5}. For
+this exercise, you may use the second fundamental theorem of calculus
+(Theorem~\ref{thm:11.9.4}). The argument is not circular, because
+Corollary~\ref{cor:11.6.5} is not used in the proof of that theorem.
+\end{exercise}
+
+\section{A Non-Riemann-Integrable Function}
+\label{sec:11.7}
+\setcounter{exercise}{0}
+
+We have shown that many bounded functions are Riemann integrable. Not every
+bounded function is Riemann integrable. The next function gives a counterexample.
+
+\begin{proposition}
+\label{prop:11.7.1}
+Let $f\colon[0,1]\to\mathbb{R}$ be the function
+\[
+  f(x):=
+  \begin{cases}
+    1 & \text{if } x\in\mathbb{Q},\\
+    0 & \text{if } x\notin\mathbb{Q}.
+  \end{cases}
+\]
+Then $f$ is bounded but not Riemann integrable.
+\end{proposition}
+
+\begin{proof}
+The function $f$ is bounded by $1$. Let $P$ be any partition of $[0,1]$.
+For a piece $J\in P$ that is neither a point nor the empty set, both
+rational and irrational numbers are dense in $\mathbb{R}$
+(Proposition~\ref{prop:5.4.14}). Hence $J$ contains a rational number and
+an irrational number, so
+\[
+  \sup_{x\in J}f(x)=1,\qquad \inf_{x\in J}f(x)=0.
+\]
+Thus
+\[
+  U(f,P)=\sum_{J\in P:\,J\ne\varnothing}|J|=|[0,1]|=1
+\]
+by Theorem~\ref{thm:11.1.13}. Empty pieces contribute zero. Similarly,
+\[
+  L(f,P)=\sum_{J\in P:\,J\ne\varnothing}0=0.
+\]
+By Proposition~\ref{prop:11.3.12}, $\overline{\int_{[0,1]}}f=1$ and
+$\underline{\int_{[0,1]}}f=0$. The upper and lower integrals are unequal,
+so $f$ is not Riemann integrable.
+\end{proof}
+
+\begin{remark}
+\label{rem:11.7.2}
+Only somewhat artificial bounded functions fail to be Riemann integrable.
+For this reason the Riemann integral is enough for most applications. There
+are ways to extend it. One is the Lebesgue integral, which works for a
+larger class of functions. Another is the Riemann--Stieltjes integral
+$\int_I f\,d\alpha$, where $\alpha\colon I\to\mathbb{R}$ is a monotone
+increasing function. We define it in the next section.
+\end{remark}
+
+\section{The Riemann--Stieltjes Integral}
+\label{sec:11.8}
+\setcounter{exercise}{0}
+
+Let $I$ be a bounded interval, let $\alpha\colon I\to\mathbb{R}$ be a
+monotone increasing function, and let $f\colon I\to\mathbb{R}$ be a
+function. There is a generalization of the Riemann integral, called the
+Riemann--Stieltjes integral. It is defined in the same way as the Riemann
+integral, with one change. Instead of the length $|J|$ of a piece $J$, we
+use a quantity $\alpha[J]$, called the $\alpha$-length of $J$.
+
+\begin{definition}[$\alpha$-length]
+\label{def:11.8.1}
+Let $I$ be a bounded interval, let $X$ be a closed interval containing $I$,
+and let $\alpha\colon X\to\mathbb{R}$ be a monotone increasing function.
+We define the $\alpha$-length $\alpha[I]$ by the following rules.
+\begin{enumerate}[label=(\roman*)]
+\item If $I$ is empty, then $\alpha[I]:=0$.
+\item If $I=\{a\}$ is a point, then
+  \[
+    \alpha[I]:=\lim_{x\to a+,\,x\in X}\alpha(x)
+    -\lim_{x\to a-,\,x\in X}\alpha(x).
+  \]
+  At an endpoint of $X$, we use the convention that the one-sided limit
+  equals $\alpha(a)$.
+\item If $I=(a,b)$, then
+  \[
+    \alpha[I]:=\lim_{x\to b-,\,x\in X}\alpha(x)
+    -\lim_{x\to a+,\,x\in X}\alpha(x).
+  \]
+\item If $I$ is $(a,b]$, $[a,b)$, or $[a,b]$, then we set $\alpha[I]$ equal
+  to $\alpha((a,b))+\alpha(\{b\})$, or $\alpha(\{a\})+\alpha((a,b))$, or
+  $\alpha(\{a\})+\alpha((a,b))+\alpha(\{b\})$, respectively.
+\end{enumerate}
+\end{definition}
+
+The definition is complicated. In the special case where $\alpha$ is
+continuous, there is a simpler formula:
+\begin{equation}
+\label{eq:11.8.1}
+  \alpha[I]=\alpha(b)-\alpha(a)
+\end{equation}
+whenever $a\le b$ and $I$ is one of $(a,b)$, $(a,b]$, $[a,b)$, or $[a,b]$.
+Using this formula, one can extend the definition of $\alpha[I]$ to
+continuous functions $\alpha$ that are not monotone increasing.
+
+\begin{example}
+\label{ex:11.8.2}
+Let $\alpha\colon[0,\infty)\to\mathbb{R}$ be the function
+$\alpha(x):=x^2$. Then
+\[
+  \alpha[[2,3]]=\alpha(3)-\alpha(2)=9-4=5,
+  \qquad
+  \alpha[\{2\}]=0,
+  \qquad
+  \alpha[\varnothing]=0.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:11.8.3}
+Let $\alpha\colon\mathbb{R}\to\mathbb{R}$ be the identity function
+$\alpha(x):=x$. Then $\alpha[I]=|I|$ for every bounded interval $I$. Thus
+the usual length is a special case of the $\alpha$-length.
+\end{example}
+
+We sometimes write $\alpha|_a^b$ or $\alpha(x)|_{x=a}^{x=b}$ instead of
+$\alpha[[a,b]]$. The analogue of Theorem~\ref{thm:11.1.13} is the next
+lemma.
+
+\begin{lemma}
+\label{lem:11.8.4}
+Let $I$ be a bounded interval, let $\alpha\colon X\to\mathbb{R}$ be a
+monotone increasing or continuous function on some closed interval $X$
+containing $I$, and let $P$ be a partition of $I$. Then
+\[
+  \alpha[I]=\sum_{J\in P}\alpha[J].
+\]
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:11.8.1}. The proof is the same as the proof of
+Theorem~\ref{thm:11.1.13}, with lengths replaced by $\alpha$-lengths. The
+only new point is the rule that $\alpha$-length adds at a split point,
+which follows from Definition~\ref{def:11.8.1}.
+\end{proof}
+
+\begin{definition}[Piecewise constant Riemann--Stieltjes integral]
+\label{def:11.8.5}
+Let $I$ be a bounded interval, and let $P$ be a partition of $I$. Let
+$\alpha\colon X\to\mathbb{R}$ be a monotone increasing or continuous
+function on some closed interval $X$ containing $I$, and let
+$f\colon I\to\mathbb{R}$ be piecewise constant with respect to $P$. We
+define
+\[
+  \mathrm{p.c.}\int_{[P]}f\,d\alpha:=\sum_{J\in P}c_J\alpha[J],
+\]
+where $c_J$ is a constant value of $f$ on $J$.
+\end{definition}
+
+\begin{example}
+\label{ex:11.8.6}
+Let $f\colon[1,3]\to\mathbb{R}$ be the function $f(x)=4$ for $x\in[1,2)$
+and $f(x)=2$ for $x\in[2,3]$. Let $\alpha\colon[0,\infty)\to\mathbb{R}$
+be $\alpha(x):=x^2$, and let $P:=\{[1,2),[2,3]\}$. Then
+\[
+  \mathrm{p.c.}\int_{[P]}f\,d\alpha
+  =c_{[1,2)}\alpha[[1,2)]+c_{[2,3]}\alpha[[2,3]]
+  =4(\alpha(2)-\alpha(1))+2(\alpha(3)-\alpha(2))
+  =4\cdot3+2\cdot5=22.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:11.8.7}
+Let $\alpha\colon\mathbb{R}\to\mathbb{R}$ be the identity function
+$\alpha(x):=x$. Then for every bounded interval $I$, every partition $P$ of
+$I$, and every function $f$ piecewise constant with respect to $P$, we have
+\[
+  \mathrm{p.c.}\int_{[P]}f\,d\alpha=\mathrm{p.c.}\int_{[P]}f.
+\]
+\end{example}
+
+Proposition~\ref{prop:11.2.13} has an exact analogue, with every integral
+$\mathrm{p.c.}\int_{[P]}f$ replaced by
+$\mathrm{p.c.}\int_{[P]}f\,d\alpha$ (Exercise~\ref{exc:11.8.2}). Thus we
+can define
+\[
+  \mathrm{p.c.}\int_I f\,d\alpha:=\mathrm{p.c.}\int_{[P]}f\,d\alpha
+\]
+for any piecewise constant function $f\colon I\to\mathbb{R}$ and any
+$\alpha\colon X\to\mathbb{R}$ on a closed interval containing $I$, using a
+partition $P$ on which $f$ is piecewise constant.
+
+Now assume that $\alpha$ is monotone increasing. Then $\alpha[I]\ge0$ for
+every interval $I\subseteq X$. All the laws of Theorem~\ref{thm:11.2.16}
+continue to hold when the integrals $\mathrm{p.c.}\int_I f$ are replaced by
+$\mathrm{p.c.}\int_I f\,d\alpha$ and lengths $|I|$ by $\alpha$-lengths
+$\alpha[I]$ (Exercise~\ref{exc:11.8.3}). We can then define the upper and
+lower Riemann--Stieltjes integrals for a bounded function $f\colon
+I\to\mathbb{R}$ and a monotone increasing $\alpha$ on a closed interval
+containing $I$:
+\[
+  \overline{\int_I}f\,d\alpha
+  :=\inf\left\{\mathrm{p.c.}\int_I g\,d\alpha:
+  g\text{ is piecewise constant on }I\text{ and dominates }f\right\},
+\]
+\[
+  \underline{\int_I}f\,d\alpha
+  :=\sup\left\{\mathrm{p.c.}\int_I g\,d\alpha:
+  g\text{ is piecewise constant on }I\text{ and lies below }f\right\}.
+\]
+We say that $f$ is Riemann--Stieltjes integrable on $I$ with respect to
+$\alpha$ if the upper and lower integrals match. In that case we set
+\[
+  \int_I f\,d\alpha:=\overline{\int_I}f\,d\alpha
+  =\underline{\int_I}f\,d\alpha.
+\]
+When $\alpha(x)=x$, this integral is the Riemann integral. Thus the
+Riemann--Stieltjes integral extends the Riemann integral. For this
+reason we sometimes write $\int_I f$ as $\int_I f\,dx$ or
+$\int_I f(x)\,dx$.
+
+Most of the remaining theory of the Riemann integral carries over without
+difficulty, with lengths replaced by $\alpha$-lengths. Some results do not
+always hold. Theorem~\ref{thm:11.4.1}(g),
+Proposition~\ref{prop:11.5.3}, and Proposition~\ref{prop:11.5.6} may fail
+when $\alpha$ is discontinuous at key points. For example, if $f$ and
+$\alpha$ are both discontinuous at the same point, then $\int_I f\,d\alpha$
+may be undefined. However, Theorem~\ref{thm:11.5.1} remains true
+(Exercise~\ref{exc:11.8.4}).
+
+\begin{exercise}
+\label{exc:11.8.1}
+Prove Lemma~\ref{lem:11.8.4}. Hint: modify the proof of
+Theorem~\ref{thm:11.1.13}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.8.2}
+State and prove a version of Proposition~\ref{prop:11.2.13} for the
+Riemann--Stieltjes integral.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.8.3}
+State and prove a version of Theorem~\ref{thm:11.2.16} for the
+Riemann--Stieltjes integral.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.8.4}
+State and prove a version of Theorem~\ref{thm:11.5.1} for the
+Riemann--Stieltjes integral.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.8.5}
+Let $\operatorname{sgn}\colon\mathbb{R}\to\mathbb{R}$ be the sign function
+\[
+  \operatorname{sgn}(x):=
+  \begin{cases}
+    1 & \text{when } x>0,\\
+    0 & \text{when } x=0,\\
+    -1 & \text{when } x<0.
+  \end{cases}
+\]
+Let $f\colon[-1,1]\to\mathbb{R}$ be a continuous function. Show that $f$ is
+Riemann--Stieltjes integrable with respect to $\operatorname{sgn}$, and that
+\[
+  \int_{[-1,1]}f\,d\operatorname{sgn}=2f(0).
+\]
+Hint: for every $\varepsilon>0$, find piecewise constant functions
+lying above and lying below $f$ whose Riemann--Stieltjes integrals are
+$\varepsilon$-close to $2f(0)$.
+\end{exercise}
+
+\section{The Two Fundamental Theorems of Calculus}
+\label{sec:11.9}
+\setcounter{exercise}{0}
+
+We now connect integration and differentiation. There are two theorems.
+The first studies the derivative of the integral. The second studies the
+integral of a derivative.
+
+\begin{theorem}[First Fundamental Theorem of Calculus]
+\label{thm:11.9.1}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a Riemann
+integrable function. Define $F\colon[a,b]\to\mathbb{R}$ by
+\[
+  F(x):=\int_{[a,x]}f.
+\]
+Then $F$ is continuous. Also, if $x_0\in[a,b]$ and $f$ is
+continuous at $x_0$, then $F$ is differentiable at $x_0$, and
+$F'(x_0)=f(x_0)$.
+\end{theorem}
+
+\begin{proof}
+Since $f$ is Riemann integrable, it is bounded. Choose $M$ such that
+$-M\le f(x)\le M$ for all $x\in[a,b]$. Let $x<y$ lie in $[a,b]$. By
+Theorem~\ref{thm:11.4.1}(h),
+\[
+  F(y)-F(x)=\int_{[a,y]}f-\int_{[a,x]}f=\int_{[x,y]}f.
+\]
+By Theorem~\ref{thm:11.4.1}(e),
+\[
+  \int_{[x,y]}f\le\int_{[x,y]}M=M(y-x)
+\]
+and
+\[
+  \int_{[x,y]}f\ge\int_{[x,y]}(-M)=-M(y-x).
+\]
+Thus $|F(y)-F(x)|\le M(y-x)$ when $y>x$. Exchanging $x$ and $y$ gives
+$|F(y)-F(x)|\le M|x-y|$ in every case. Hence $F$ is uniformly continuous,
+and in particular continuous.
+
+Now suppose that $x_0\in[a,b]$ and $f$ is continuous at $x_0$. Let
+$\varepsilon>0$. By continuity, there is $\delta>0$ such that
+$|f(x)-f(x_0)|\le\varepsilon$ for all $x$ in the interval
+$I:=[x_0-\delta,x_0+\delta]\cap[a,b]$. In other words,
+\[
+  f(x_0)-\varepsilon\le f(x)\le f(x_0)+\varepsilon
+  \quad\text{for all }x\in I.
+\]
+We claim that
+\begin{equation}
+\label{eq:11.9.1}
+  |F(y)-F(x_0)-f(x_0)(y-x_0)|\le\varepsilon|y-x_0|
+\end{equation}
+for all $y\in I$. Fix $y\in I$. If $y=x_0$, both sides are zero. Suppose
+that $y>x_0$. By Theorem~\ref{thm:11.4.1}(h),
+\[
+  F(y)-F(x_0)=\int_{[x_0,y]}f.
+\]
+Since $[x_0,y]\subseteq I$, we have
+\[
+  (f(x_0)-\varepsilon)(y-x_0)
+  \le\int_{[x_0,y]}f
+  \le(f(x_0)+\varepsilon)(y-x_0).
+\]
+This gives \eqref{eq:11.9.1}. The case $y<x_0$ is similar. The criterion
+for a derivative from Chapter 10 says the following. A function $G$ is
+differentiable at $x_0$ with derivative $L$ if for every $\varepsilon>0$
+there is $\delta>0$ such that
+$|G(y)-G(x_0)-L(y-x_0)|\le\varepsilon|y-x_0|$ whenever
+$|y-x_0|<\delta$. By \eqref{eq:11.9.1}, the function $F$ is
+differentiable at $x_0$ with derivative $f(x_0)$.
+\end{proof}
+
+\begin{example}
+\label{ex:11.9.2}
+In Chapter 9 we constructed a monotone function
+$f\colon\mathbb{R}\to\mathbb{R}$ that is discontinuous at every rational
+number and continuous at every irrational number. By
+Proposition~\ref{prop:11.6.1}, this function is Riemann integrable on
+$[0,1]$. Define $F\colon[0,1]\to\mathbb{R}$ by
+$F(x):=\int_{[0,x]}f$. Then $F$ is continuous and differentiable at every
+irrational number. By contrast, $F$ is not differentiable at any rational
+number; this follows from Exercise~\ref{exc:11.9.1}.
+\end{example}
+
+Informally, the first fundamental theorem says that
+\[
+  \left(\int_{[a,x]}f\right)'(x)=f(x)
+\]
+under suitable assumptions on $f$. The derivative of the integral recovers
+the original function. We now prove the reverse statement: the integral of
+a derivative recovers the original function up to a constant.
+
+\begin{definition}[Antiderivatives]
+\label{def:11.9.3}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be a
+function. We say that a function $F\colon I\to\mathbb{R}$ is an
+antiderivative of $f$ if $F$ is differentiable on $I$ and $F'(x)=f(x)$ for
+every limit point $x$ of $I$.
+\end{definition}
+
+The Lean companion records this definition as follows.
+
+\lean{AnalysisIBook.Chapter11.IsAntiderivative}
+\leancaption{Lean definition: antiderivatives (Definition 11.9.3)}
+\begin{leancode}
+-- Lean definition: antiderivatives (Definition 11.9.3)
+import Mathlib
+
+open Set
+open scoped Classical
+
+namespace AnalysisIBook.Chapter11
+
+/-- Definition 11.9.3: `F` is an antiderivative of `f` on `I` when its
+derivative on `I` is `f`. -/
+def IsAntiderivative (F f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ x ∈ I, HasDerivWithinAt F (f x) I x
+
+end AnalysisIBook.Chapter11
+\end{leancode}
+
+\begin{theorem}[Second Fundamental Theorem of Calculus]
+\label{thm:11.9.4}
+Let $a\le b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+Riemann integrable function. If $F\colon[a,b]\to\mathbb{R}$ is an
+antiderivative of $f$, then
+\[
+  \int_{[a,b]}f=F(b)-F(a).
+\]
+\end{theorem}
+
+\begin{proof}
+The claim is clear when $a=b$, so suppose that $a<b$. Then every point of
+$[a,b]$ is a limit point, so $F'(x)=f(x)$ for all $x\in[a,b]$. We show that
+\[
+  U(f,P)\ge F(b)-F(a)\ge L(f,P)
+\]
+for every partition $P$ of $[a,b]$. By Proposition~\ref{prop:11.3.12}, this
+will show that
+\[
+  \overline{\int_{[a,b]}}f\ge F(b)-F(a)\ge\underline{\int_{[a,b]}}f.
+\]
+Since $f$ is Riemann integrable, both sides equal $\int_{[a,b]}f$, and the
+claim follows.
+
+We prove the first inequality; the second is similar. Let $P$ be a
+partition of $[a,b]$. Since $F$ is differentiable, it is continuous. By
+Lemma~\ref{lem:11.8.4} applied with $\alpha:=F$,
+\[
+  F(b)-F(a)=\sum_{J\in P}F[J]=\sum_{J\in P:\,J\ne\varnothing}F[J].
+\]
+Also
+\[
+  U(f,P)=\sum_{J\in P:\,J\ne\varnothing}
+  \left(\sup_{x\in J}f(x)\right)|J|.
+\]
+So it is enough to show that
+\[
+  F[J]\le\left(\sup_{x\in J}f(x)\right)|J|
+\]
+for every non-empty piece $J\in P$. If $J$ is a point, both sides are zero.
+Otherwise $J$ has the form $[c,d]$, $(c,d]$, $[c,d)$, or $(c,d)$ with
+$c<d$, and $F[J]=F(d)-F(c)$ by \eqref{eq:11.8.1}. By the mean value
+theorem, $F(d)-F(c)=(d-c)F'(e)$ for some $e\in J$. Since $F'(e)=f(e)$,
+\[
+  F[J]=(d-c)f(e)=f(e)|J|
+  \le\left(\sup_{x\in J}f(x)\right)|J|.
+\]
+This proves the first inequality. The proof of the second inequality uses
+the infimum in place of the supremum. Hence the theorem holds.
+\end{proof}
+
+One can use the second fundamental theorem to compute an integral when an
+antiderivative of the integrand is known. The first fundamental theorem
+shows that every continuous function on a closed bounded interval has an
+antiderivative. For discontinuous functions the situation is more
+complicated. Also, not every function with an antiderivative is Riemann
+integrable. For example, consider the function
+$F(x):=x^2\sin(1/x^3)$ for $x\ne0$ and $F(0):=0$ on $[-1,1]$. This
+function is differentiable everywhere, so $F$ is an antiderivative of its
+derivative $F'$. But $F$ is unbounded, so $F$ is not Riemann integrable.
+
+We now discuss the constant of integration.
+
+\begin{lemma}
+\label{lem:11.9.5}
+Let $I$ be a bounded interval, and let $f\colon I\to\mathbb{R}$ be a
+function. Let $F\colon I\to\mathbb{R}$ and $G\colon I\to\mathbb{R}$ be two
+antiderivatives of $f$. Then there exists a real number $C$ such that
+$F(x)=G(x)+C$ for all $x\in I$.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:11.9.2}. Apply the mean value theorem to $F-G$. The
+difference $F-G$ has derivative zero at every limit point of $I$, so it is
+constant on $I$.
+\end{proof}
+
+\begin{exercise}
+\label{exc:11.9.1}
+Let $f\colon[0,1]\to\mathbb{R}$ be the function from Exercise 9.8.5. Show
+that for every rational number $q\in\mathbb{Q}\cap(0,1)$, the function
+$F\colon[0,1]\to\mathbb{R}$ defined by $F(x):=\int_0^x f(y)\,dy$ is not
+differentiable at $q$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.9.2}
+Prove Lemma~\ref{lem:11.9.5}. Hint: apply the mean value theorem to
+$F-G$. One can also use the second fundamental theorem of calculus, but
+then one must be careful, because $f$ is not assumed to be Riemann
+integrable.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.9.3}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+monotone increasing function. Define $F\colon[a,b]\to\mathbb{R}$ by
+$F(x):=\int_{[a,x]}f$. Let $x_0\in(a,b)$. Show that $F$ is differentiable
+at $x_0$ if and only if $f$ is continuous at $x_0$. Hint: one direction is
+given by a fundamental theorem of calculus. For the other, consider the
+left and right limits of $f$ and argue by contradiction.
+\end{exercise}
+
+\section{Consequences of the Fundamental Theorems}
+\label{sec:11.10}
+\setcounter{exercise}{0}
+
+We now give several useful consequences of the fundamental theorems of
+calculus.
+
+\begin{proposition}[Integration by parts formula]
+\label{prop:11.10.1}
+Let $I=[a,b]$, and let $F\colon[a,b]\to\mathbb{R}$ and
+$G\colon[a,b]\to\mathbb{R}$ be differentiable functions on $[a,b]$ such
+that $F'$ and $G'$ are Riemann integrable on $I$. Then
+\[
+  \int_{[a,b]}FG'=F(b)G(b)-F(a)G(a)-\int_{[a,b]}F'G.
+\]
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:11.5.2} and Theorem~\ref{thm:11.4.5}, the products
+$F'G$ and $FG'$ are Riemann integrable. The product rule from Chapter 10
+says that $(FG)'=F'G+FG'$. Thus $FG$ is an antiderivative of $F'G+FG'$.
+By the second fundamental theorem (Theorem~\ref{thm:11.9.4}) and
+Theorem~\ref{thm:11.4.1}(a),
+\[
+  F(b)G(b)-F(a)G(a)
+  =\int_{[a,b]}(F'G+FG')
+  =\int_{[a,b]}F'G+\int_{[a,b]}FG'.
+\]
+Rearranging gives the formula.
+\end{proof}
+
+Next, we show that under certain conditions a Riemann--Stieltjes integral
+is a Riemann integral. We begin with piecewise constant functions.
+
+\begin{theorem}
+\label{thm:11.10.2}
+Let $\alpha\colon[a,b]\to\mathbb{R}$ be a monotone increasing function
+that is differentiable on $[a,b]$, and suppose that $\alpha'$ is Riemann
+integrable. Let $f\colon[a,b]\to\mathbb{R}$ be a piecewise constant
+function on $[a,b]$. Then $f\alpha'$ is Riemann integrable on $[a,b]$, and
+\[
+  \int_{[a,b]}f\,d\alpha=\int_{[a,b]}f\alpha'.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $f$ is piecewise constant, it is Riemann integrable. Since $\alpha'$
+is also Riemann integrable, $f\alpha'$ is Riemann integrable by
+Theorem~\ref{thm:11.4.5}. Let $P$ be a partition of $[a,b]$ such that $f$
+is piecewise constant with respect to $P$; we may assume that $P$ contains
+no empty set. Then
+\[
+  \int_{[a,b]}f\,d\alpha
+  =\mathrm{p.c.}\int_{[P]}f\,d\alpha
+  =\sum_{J\in P}c_J\alpha[J],
+\]
+where $c_J$ is the constant value of $f$ on $J$. On the other hand,
+using Theorem~\ref{thm:11.4.1}(h) (extended to partitions with finitely
+many pieces, as in Exercise~\ref{exc:11.4.2}),
+\[
+  \int_{[a,b]}f\alpha'
+  =\sum_{J\in P}\int_J c_J\alpha'
+  =\sum_{J\in P}c_J\int_J\alpha'.
+\]
+By the second fundamental theorem (Theorem~\ref{thm:11.9.4}),
+$\int_J\alpha'=\alpha[J]$, because $\alpha$ is an antiderivative of
+$\alpha'$. The two sums are equal, so the claim follows.
+\end{proof}
+
+\begin{corollary}
+\label{cor:11.10.3}
+Let $\alpha\colon[a,b]\to\mathbb{R}$ be a monotone increasing function
+that is differentiable on $[a,b]$, with $\alpha'$ Riemann integrable. Let
+$f\colon[a,b]\to\mathbb{R}$ be Riemann--Stieltjes integrable with respect
+to $\alpha$ on $[a,b]$. Then $f\alpha'$ is Riemann integrable on $[a,b]$,
+and
+\[
+  \int_{[a,b]}f\,d\alpha=\int_{[a,b]}f\alpha'.
+\]
+\end{corollary}
+
+\begin{proof}
+Since $f$ and $\alpha'$ are bounded, $f\alpha'$ is bounded. Also
+$\alpha'\ge0$, because $\alpha$ is monotone increasing and differentiable.
+Let $\varepsilon>0$. Choose piecewise constant functions $\overline f$
+lying above $f$ and $\underline f$ lying below $f$ with respect to $\alpha$
+such that
+\[
+  \int_{[a,b]}f\,d\alpha-\varepsilon
+  \le\int_{[a,b]}\underline f\,d\alpha
+  \le\int_{[a,b]}\overline f\,d\alpha
+  \le\int_{[a,b]}f\,d\alpha+\varepsilon.
+\]
+By Theorem~\ref{thm:11.10.2},
+\[
+  \int_{[a,b]}\underline f\,d\alpha=\int_{[a,b]}\underline f\alpha',
+  \qquad
+  \int_{[a,b]}\overline f\,d\alpha=\int_{[a,b]}\overline f\alpha'.
+\]
+Since $\alpha'\ge0$ and $\underline f\le f\le\overline f$, the function
+$\underline f\alpha'$ lies below $f\alpha'$, and
+$\overline f\alpha'$ dominates $f\alpha'$. Thus
+\[
+  \int_{[a,b]}f\,d\alpha-\varepsilon
+  \le\underline{\int_{[a,b]}}f\alpha'
+  \le\overline{\int_{[a,b]}}f\alpha'
+  \le\int_{[a,b]}f\,d\alpha+\varepsilon.
+\]
+Since $\varepsilon>0$ is arbitrary, the upper and lower Riemann integrals
+of $f\alpha'$ are equal, and both equal $\int_{[a,b]}f\,d\alpha$.
+\end{proof}
+
+\begin{remark}
+\label{rem:11.10.4}
+Informally, Corollary~\ref{cor:11.10.3} says that
+$\int f\,d\alpha$ is essentially equivalent to
+$\int f\alpha'\,dx$ when $\alpha$ is differentiable. The advantage of the
+Riemann--Stieltjes integral is that it still makes sense when $\alpha$ is
+not differentiable.
+\end{remark}
+
+We now work toward the change of variables formula.
+
+\begin{lemma}[Change of variables formula I]
+\label{lem:11.10.5}
+Let $[a,b]$ be a closed interval, and let
+$\varphi\colon[a,b]\to[\varphi(a),\varphi(b)]$ be a continuous monotone
+increasing function. Let $f\colon[\varphi(a),\varphi(b)]\to\mathbb{R}$ be
+a piecewise constant function on $[\varphi(a),\varphi(b)]$. Then
+$f\circ\varphi\colon[a,b]\to\mathbb{R}$ is also piecewise constant on
+$[a,b]$, and
+\[
+  \int_{[a,b]}f\circ\varphi\,d\varphi
+  =\int_{[\varphi(a),\varphi(b)]}f.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $P$ be a partition of $[\varphi(a),\varphi(b)]$ such that $f$ is
+piecewise constant with respect to $P$; we may assume that $P$ contains no
+empty set. For each $J\in P$, let $c_J$ be the constant value of $f$ on
+$J$. Then
+\[
+  \int_{[\varphi(a),\varphi(b)]}f=\sum_{J\in P}c_J|J|.
+\]
+For each $J\in P$, define the set
+$\varphi^{-1}(J):=\{x\in[a,b]:\varphi(x)\in J\}$. Since $\varphi$ is
+continuous and monotone increasing, the inverse image $\varphi^{-1}(J)$ is
+connected, and it is a bounded interval. Also $c_J$ is the constant value
+of $f\circ\varphi$ on $\varphi^{-1}(J)$. Thus the family
+$Q:=\{\varphi^{-1}(J):J\in P\}$ partitions $[a,b]$, and $f\circ\varphi$
+is piecewise constant with respect to $Q$. Hence
+\[
+  \int_{[a,b]}f\circ\varphi\,d\varphi
+  =\mathrm{p.c.}\int_{[Q]}f\circ\varphi\,d\varphi
+  =\sum_{J\in P}c_J\varphi[\varphi^{-1}(J)].
+\]
+Because $\varphi$ is continuous and monotone increasing,
+$\varphi[\varphi^{-1}(J)]=|J|$. So the last sum equals
+$\sum_{J\in P}c_J|J|$, which proves the formula.
+\end{proof}
+
+\begin{proposition}[Change of variables formula II]
+\label{prop:11.10.6}
+Let $[a,b]$ be a closed interval, and let
+$\varphi\colon[a,b]\to[\varphi(a),\varphi(b)]$ be a continuous monotone
+increasing function. Let $f\colon[\varphi(a),\varphi(b)]\to\mathbb{R}$ be
+a Riemann integrable function on $[\varphi(a),\varphi(b)]$. Then
+$f\circ\varphi\colon[a,b]\to\mathbb{R}$ is Riemann--Stieltjes integrable
+with respect to $\varphi$ on $[a,b]$, and
+\[
+  \int_{[a,b]}f\circ\varphi\,d\varphi
+  =\int_{[\varphi(a),\varphi(b)]}f.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $f$ is Riemann integrable, it is bounded; hence $f\circ\varphi$ is
+also bounded. Let $\varepsilon>0$. Choose piecewise constant functions
+$\overline f$ lying above $f$ and $\underline f$ lying below $f$ on
+$[\varphi(a),\varphi(b)]$ such that
+\[
+  \int_{[\varphi(a),\varphi(b)]}f-\varepsilon
+  \le\int_{[\varphi(a),\varphi(b)]}\underline f
+  \le\int_{[\varphi(a),\varphi(b)]}\overline f
+  \le\int_{[\varphi(a),\varphi(b)]}f+\varepsilon.
+\]
+By Lemma~\ref{lem:11.10.5},
+\[
+  \int_{[\varphi(a),\varphi(b)]}\underline f
+  =\int_{[a,b]}\underline f\circ\varphi\,d\varphi,
+\]
+and similarly for $\overline f$. Since $\underline f\circ\varphi$
+lies below $f\circ\varphi$ and $\overline f\circ\varphi$ dominates it,
+\[
+  \int_{[\varphi(a),\varphi(b)]}f-\varepsilon
+  \le\underline{\int_{[a,b]}}f\circ\varphi\,d\varphi
+  \le\overline{\int_{[a,b]}}f\circ\varphi\,d\varphi
+  \le\int_{[\varphi(a),\varphi(b)]}f+\varepsilon.
+\]
+Letting $\varepsilon>0$ tend to zero shows that $f\circ\varphi$ is
+Riemann--Stieltjes integrable and that the two integrals are equal.
+\end{proof}
+
+\begin{proposition}[Change of variables formula III]
+\label{prop:11.10.7}
+Let $[a,b]$ be a closed interval, and let
+$\varphi\colon[a,b]\to[\varphi(a),\varphi(b)]$ be a differentiable
+monotone increasing function such that $\varphi'$ is Riemann integrable.
+Let $f\colon[\varphi(a),\varphi(b)]\to\mathbb{R}$ be a Riemann integrable
+function on $[\varphi(a),\varphi(b)]$. Then
+$(f\circ\varphi)\varphi'$ is Riemann integrable on $[a,b]$, and
+\[
+  \int_{[a,b]}(f\circ\varphi)\varphi'
+  =\int_{[\varphi(a),\varphi(b)]}f.
+\]
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:11.10.6}, $f\circ\varphi$ is
+Riemann--Stieltjes integrable with respect to $\varphi$ on $[a,b]$. By
+Corollary~\ref{cor:11.10.3}, the product
+$(f\circ\varphi)\varphi'$ is Riemann integrable on $[a,b]$, and its
+Riemann integral equals the Riemann--Stieltjes integral
+$\int_{[a,b]}f\circ\varphi\,d\varphi$. Proposition~\ref{prop:11.10.6}
+identifies this value with
+$\int_{[\varphi(a),\varphi(b)]}f$.
+\end{proof}
+
+\begin{exercise}
+\label{exc:11.10.1}
+Prove Proposition~\ref{prop:11.10.1}. Hint: first use
+Corollary~\ref{cor:11.5.2} and Theorem~\ref{thm:11.4.5} to show that
+$F'G$ and $FG'$ are Riemann integrable. Then use the product rule.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.10.2}
+Fill in the gaps marked in the proof of Lemma~\ref{lem:11.10.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.10.3}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+Riemann integrable function. Let $g\colon[-b,-a]\to\mathbb{R}$ be defined
+by $g(x):=f(-x)$. Show that $g$ is also Riemann integrable, and that
+$\int_{[-b,-a]}g=\int_{[a,b]}f$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:11.10.4}
+What is the analogue of Proposition~\ref{prop:11.10.7} when $\varphi$ is
+monotone decreasing instead of monotone increasing? When $\varphi$ is
+neither monotone increasing nor monotone decreasing, the situation becomes
+much more complicated.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\paragraph{Exercise~\ref{exc:11.1.1}.}
+If $X$ is a bounded interval, it is bounded and connected as in the proof
+of Lemma~\ref{lem:11.1.4}. Conversely, let $X$ be non-empty, bounded, and
+connected. Put $a:=\inf X$ and $b:=\sup X$. Then $a\le b$. Split into four
+cases according to whether $a\in X$ and whether $b\in X$. The connectedness
+of $X$ gives $X=[a,b]$, $[a,b)$, $(a,b]$, or $(a,b)$ in the four cases.
+Thus $X$ is a bounded interval.
+
+\paragraph{Exercise~\ref{exc:11.1.2}.}
+Intersections of bounded sets are bounded. If $X,Y$ are connected and
+non-empty and $x<y$ lie in $X\cap Y$, then $[x,y]\subseteq X$ and
+$[x,y]\subseteq Y$, so $[x,y]\subseteq X\cap Y$. Thus $X\cap Y$ is
+connected when it is non-empty. Lemma~\ref{lem:11.1.4} now gives the
+claim.
+
+\paragraph{Exercise~\ref{exc:11.1.4}.}
+Every element of $P\#P'$ is $K\cap J$, hence bounded and contained in $I$.
+For $x\in I$, there are unique $K\in P$ and $J\in P'$ containing $x$, so
+$K\cap J$ is the unique element of $P\#P'$ containing $x$. Thus $P\#P'$ is
+a partition. Since $K\cap J\subseteq K$ and $K\cap J\subseteq J$, it is
+finer than both.
+
+\paragraph{Exercise~\ref{exc:11.2.1}.}
+Let $J'\in P'$. Since $P'$ is finer than $P$, choose $J\in P$ with
+$J'\subseteq J$. The function $f$ is constant on $J$, so it is constant on
+the subset $J'$.
+
+\paragraph{Exercise~\ref{exc:11.2.3}.}
+Let $Q:=P\#P'$. For each $J\in P$, the pieces of $Q$ inside $J$ partition
+$J$, so Theorem~\ref{thm:11.1.13} gives
+$\sum_{K\subseteq J}|K|=|J|$. On each such $K$, the constant value of $f$
+is the value on $J$. Hence $\mathrm{p.c.}\int_{[Q]}f=\mathrm{p.c.}\int_{[P]}f$.
+The same argument gives $\mathrm{p.c.}\int_{[Q]}f=\mathrm{p.c.}\int_{[P']}f$.
+
+\paragraph{Exercise~\ref{exc:11.3.1}.}
+If $f$ dominates $g$ and $g$ dominates $h$, then
+$f(x)\ge g(x)\ge h(x)$ for all $x\in I$, so $f$ dominates $h$. If $f$
+dominates $g$ and $g$ dominates $f$, then $f(x)\ge g(x)$ and
+$g(x)\ge f(x)$, so $f(x)=g(x)$ for all $x\in I$.
+
+\paragraph{Exercise~\ref{exc:11.3.2}.}
+The sum $f+h$ dominates $g+h$: add $h(x)$ to $f(x)\ge g(x)$. The product
+$f\cdot h$ need not dominate $g\cdot h$. Take $f(x)=1$, $g(x)=0$, and
+$h(x)=-1$ on $[0,1]$; then $fh=-1<0=gh$. If $c\ge0$, then $cf$ dominates
+$cg$. If $c<0$, the inequality reverses, so the statement is false.
+
+\paragraph{Exercise~\ref{exc:11.3.3}.}
+The piecewise constant function $f$ is bounded. It is a piecewise constant
+upper bound function and a piecewise constant lower bound function of itself, so
+\[
+  \overline{\int_I}f\le\mathrm{p.c.}\int_I f
+  \le\underline{\int_I}f.
+\]
+Lemma~\ref{lem:11.3.3} gives the reverse inequality between the upper and
+lower integrals. Hence all three numbers are equal.
+
+\paragraph{Exercise~\ref{exc:11.4.2}.}
+Write $P=\{J_1,\dots,J_n\}$. For $n=1$ the claim is trivial. For the step,
+apply Theorem~\ref{thm:11.4.1}(h) to the partition $\{J_1,\dots,J_{n-1}\}$
+and $J_n$ of the union of the first $n-1$ pieces, and use induction.
+
+\paragraph{Exercise~\ref{exc:11.5.1}.}
+Let $P$ be a partition of $I$ such that $f|_J$ is continuous for each
+$J\in P$. Each $f|_J$ is bounded and continuous, so it is integrable by
+Proposition~\ref{prop:11.5.3}. Extend $f|_J$ by zero on $I\setminus J$;
+Theorem~\ref{thm:11.4.1}(g) keeps it integrable. Since the pieces partition
+$I$, the sum of these extensions is $f$. Theorem~\ref{thm:11.4.1}(a) gives
+the claim.
+
+\paragraph{Exercise~\ref{exc:11.5.2}.}
+Suppose that $f(x_0)>0$ for some $x_0\in[a,b]$. By continuity, there is an
+interval $J$ around $x_0$ of positive length and a number $\delta>0$ such
+that $f(x)\ge\delta$ on $J$. Then
+$\int_{[a,b]}f\ge\int_J f\ge\delta|J|>0$ by
+Theorem~\ref{thm:11.4.1}(e). This contradicts $\int_{[a,b]}f=0$. So
+$f(x_0)=0$ for every $x_0$.
+
+\paragraph{Exercise~\ref{exc:11.6.3}.}
+For each integer $n\ge0$ and $x\in[n,n+1]$, we have
+$f(n+1)\le f(x)\le f(n)$. Integrating over $[n,n+1]$ and summing gives
+\[
+  \sum_{n=1}^{N}f(n)\le\int_{[0,N]}f\le\sum_{n=0}^{N-1}f(n).
+\]
+The terms are non-negative, so the partial sums increase. Hence the series
+converges exactly when the integrals $\int_{[0,N]}f$ are bounded in $N$.
+Since $f\ge0$, the integrals increase with $N$, so their supremum is finite
+exactly when they are bounded.
+
+\paragraph{Exercise~\ref{exc:11.8.1}.}
+Proceed by induction on the number of pieces of $P$, exactly as in
+Theorem~\ref{thm:11.1.13}. The only new step is at the split point $c$:
+\[
+  \alpha[[a,b]]=\alpha[[a,c]]+\alpha[[c,b]]
+\]
+for continuous monotone increasing $\alpha$. This follows from
+$\alpha[[a,c]]=\alpha(c)-\alpha(a)$ and similar formulas. For a point
+piece, one uses the one-sided limits in Definition~\ref{def:11.8.1}.
+
+\paragraph{Exercise~\ref{exc:11.8.5}.}
+Let $\varepsilon>0$, and let $M$ be a bound for $f$ on $[-1,1]$. Use the
+partition $P:=\{[-1,0),\{0\},(0,1]\}$ of $[-1,1]$. For the sign
+function, the $\alpha$-length of $[-1,0)$ and the $\alpha$-length of
+$(0,1]$ are both zero, and $\operatorname{sgn}[\{0\}]=2$. Define a
+piecewise constant function $g$ by $g(x):=M$ for $x\ne0$ and
+$g(0):=f(0)+\varepsilon$. Then $g$ dominates $f$ on $[-1,1]$, and
+\[
+  \mathrm{p.c.}\int_{[P]}g\,d\operatorname{sgn}
+  =M\cdot0+(f(0)+\varepsilon)\cdot2+2M\cdot0
+  =2f(0)+2\varepsilon.
+\]
+Similarly, the function $h(x):=-M$ for $x\ne0$ and $h(0):=f(0)-\varepsilon$
+ is below $f$ and has integral $2f(0)-2\varepsilon$. Hence
+\[
+  2f(0)-2\varepsilon\le\underline{\int_{[-1,1]}}f\,d\operatorname{sgn}
+  \le\overline{\int_{[-1,1]}}f\,d\operatorname{sgn}\le2f(0)+2\varepsilon.
+\]
+Since $\varepsilon>0$ is arbitrary, $f$ is Riemann--Stieltjes integrable with
+respect to $\operatorname{sgn}$, and the integral equals $2f(0)$.
+
+\paragraph{Exercise~\ref{exc:11.9.2}.}
+Let $H:=F-G$. Then $H$ is differentiable on $I$ and $H'(x)=0$ at every
+limit point of $I$. Let $x<y$ lie in $I$. By the mean value theorem,
+$H(y)-H(x)=H'(e)(y-x)$ for some $e\in(x,y)$. Thus $H(y)=H(x)$. So $H$ is
+constant on $I$, and $F(x)=G(x)+C$ for a fixed real number $C$.
+
+\paragraph{Exercise~\ref{exc:11.9.3}.}
+If $f$ is continuous at $x_0$, then Theorem~\ref{thm:11.9.1} shows that
+$F$ is differentiable at $x_0$. Conversely, suppose that $f$ is not
+continuous at $x_0$. Since $f$ is monotone increasing, the left limit
+$f(x_0-)$ and the right limit $f(x_0+)$ exist, and
+$f(x_0-)\le f(x_0)\le f(x_0+)$, with at least one inequality strict. Then
+the difference quotients $(F(x_0+h)-F(x_0))/h$ have different limits as
+$h\to0+$ and $h\to0-$, so $F$ is not differentiable at $x_0$.
+
+\paragraph{Exercise~\ref{exc:11.10.1}.}
+Since $F$ and $G$ are differentiable, they are continuous. Thus $F$ and
+$G$ are Riemann integrable by Corollary~\ref{cor:11.5.2}. The derivatives
+$F'$ and $G'$ are integrable by hypothesis. By Theorem~\ref{thm:11.4.5},
+$F'G$ and $FG'$ are integrable. The product rule
+gives $(FG)'=F'G+FG'$. The second fundamental theorem
+(Theorem~\ref{thm:11.9.4}) gives
+\[
+  F(b)G(b)-F(a)G(a)=\int_{[a,b]}(F'G+FG').
+\]
+Splitting the integral with Theorem~\ref{thm:11.4.1}(a) and rearranging
+gives the integration by parts formula.
+
+\paragraph{Exercise~\ref{exc:11.10.3}.}
+The map $x\mapsto -x$ sends $[a,b]$ to $[-b,-a]$ and reverses order. If
+$J$ is a piece of a partition of $[a,b]$, then $-J$ is a piece of a
+partition of $[-b,-a]$, with the same length. A piecewise constant
+upper bound function of $f$ pulls back to a piecewise constant upper bound function of $g$, so the
+upper integrals agree; the same holds for lower integrals. Hence $g$ is
+integrable and the two integrals are equal.

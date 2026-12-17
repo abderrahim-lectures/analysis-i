@@ -1,0 +1,32 @@
+\chapter{How to read this book}
+
+\section*{Prerequisites}
+You should know high school algebra and the first steps of calculus. You
+should be able to read and write short proofs. We do not assume a previous
+course in real analysis. Chapter~1 explains the questions of the book, and
+Chapter~2 starts from the axioms of the natural numbers.
+
+\section*{A note on the notation}
+The Notation chapter lists the symbols used in the book. A real number is
+written $x$, and a sequence of real numbers is written
+$(a_n)_{n=0}^{\infty}$. We write $a_n \to L$ when the sequence $(a_n)$
+converges to $L$. We write $\varepsilon$ for a positive real number and $N$
+for an index. For a function $f\colon A \to \mathbb{R}$ and a point $c$, we
+write $\lim_{x\to c} f(x)$ for the limit of $f$ at $c$.
+
+\section*{The Lean companion}
+After each definition, example and proposition, the book prints a line of the
+form
+\begin{center}
+  \texttt{Lean: AnalysisIBook.Chapter2.add\_comm},
+\end{center}
+printed in gray. That identifier names a declaration in the Lean~4 companion
+of this book. The declaration is a precise version of the item above it. When
+the Lean statement is weaker or more general than the text, the line says so.
+
+Each Lean code block has a caption line above it. The caption says whether the
+block is a Lean definition, example or proof, and it names the statement that
+the block proves. The first line inside the block repeats this label in a
+comment, so the reader can see the kind of block at a glance. A block repeats
+any helper definition that it uses, so that every block compiles on its own.
+The Notation chapter has a table of the Lean symbols and their meanings.

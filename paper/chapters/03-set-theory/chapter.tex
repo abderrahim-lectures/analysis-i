@@ -1,0 +1,2117 @@
+\chapter{Set Theory}
+\label{chap:3}
+
+We now introduce the language of sets. Chapter~2 built the natural numbers
+from five axioms. Almost every later chapter uses sets and functions between
+sets. This chapter gives the axioms of set theory and the basic operations
+on sets. It also defines functions, images, inverse images, products and
+finite size. We follow Tao \cite[Chapter 3]{analysis-i}. The last section
+on size of sets needs only finite sets. Infinite sets wait until Chapter~8.
+
+\section{The Basic Axioms of Sets}
+\label{sec:3.1}
+
+A set is a collection of objects with no order and no repetition. For
+example, the collection $\{3,8,5,2\}$ is the same set as $\{2,3,5,8\}$.
+We begin with an informal description and then state the axioms.
+
+\begin{definition}[Informal notion of a set]\label{def:3.1.1}
+A \emph{set} $A$ is any unordered collection of objects. If $x$ is an
+object, we say that $x$ is an \emph{element} of $A$, or $x \in A$, if $x$
+lies in the collection. Otherwise we write $x \notin A$. For instance,
+$3 \in \{1,2,3,4,5\}$ but $7 \notin \{1,2,3,4,5\}$.
+\end{definition}
+
+This description leaves several questions open. It does not say which
+collections are sets, when two sets are equal, or how to build new sets.
+The axioms below answer these questions.
+
+\begin{definition}[Axiom 3.1: sets are objects]\label{ax:3.1}
+If $A$ is a set, then $A$ is also an object. In particular, given two sets
+$A$ and $B$, it is meaningful to ask whether $A$ is an element of $B$.
+\end{definition}
+
+\begin{example}\label{ex:3.1.2}
+The set $\{3,\{3,4\},4\}$ has three distinct elements. One of them is the
+set $\{3,4\}$.
+\end{example}
+
+\begin{remark}\label{rem:3.1.3}
+There is a special case of set theory, called \emph{pure set theory}, in
+which all objects are sets. For instance, one may identify the number $0$
+with the empty set $\emptyset$, the number $1$ with $\{0\}=\{\{\}\}$, and
+the number $2$ with $\{0,1\}$. In impure set theory some objects are not
+sets. We take no position on whether every object is a set. In particular,
+we do not identify the natural number $3$ with a set.
+\end{remark}
+
+For a set $A$ and an object $x$, the statement $x \in A$ is either true or
+false. If $A$ is not a set, we leave $x \in A$ undefined. For example, the
+expression $3 \in 4$ has no meaning.
+
+\begin{definition}[Axiom 3.2: equality of sets]\label{ax:3.2}
+Two sets $A$ and $B$ are equal, written $A=B$, if and only if every element
+of $A$ is an element of $B$ and every element of $B$ is an element of $A$.
+In other words, $A=B$ if and only if for every object $x$,
+\[
+  x \in A \iff x \in B.
+\]
+\end{definition}
+
+\begin{example}\label{ex:3.1.4}
+The sets $\{1,2,3,4,5\}$ and $\{3,4,2,1,5\}$ are equal. They contain the
+same elements. The set $\{3,3,1,5,2,4,2\}$ is also equal to
+$\{1,2,3,4,5\}$. A repeated element does not change the set.
+\end{example}
+
+The relation $\in$ obeys the axiom of substitution. Every operation we
+define from $\in$ alone also obeys it. For this reason, the ``first''
+element of a set is not well-defined. The sets $\{1,2,3,4,5\}$ and
+$\{3,4,2,1,5\}$ are equal, but their first elements differ.
+
+We now say which objects are sets. We start with one set, the empty set,
+and build more sets from it.
+
+\begin{definition}[Axiom 3.3: empty set]\label{ax:3.3}
+There exists a set $\emptyset$, called the \emph{empty set}, which contains
+no elements. That is, for every object $x$ we have $x \notin \emptyset$.
+\end{definition}
+
+The empty set is also written $\{\}$. There is only one empty set. If
+$\emptyset$ and $\emptyset'$ are both empty, then Axiom~\ref{ax:3.2}
+gives $\emptyset=\emptyset'$. A set $A$ with $A \neq \emptyset$ is called
+\emph{non-empty}.
+
+\begin{lemma}[Single choice]\label{lem:3.1.5}
+Let $A$ be a non-empty set. Then there exists an object $x$ such that
+$x \in A$.
+\end{lemma}
+
+\begin{proof}
+Suppose that no object $x$ belongs to $A$. Then $x \notin A$ for every
+object $x$. By Axiom~\ref{ax:3.3} we also have $x \notin \emptyset$ for
+every $x$. Thus $x \in A \iff x \in \emptyset$ for every $x$. By
+Axiom~\ref{ax:3.2} this gives $A=\emptyset$, which is a contradiction.
+\end{proof}
+
+\begin{remark}\label{rem:3.1.6}
+Lemma~\ref{lem:3.1.5} says that from a non-empty set $A$ we may choose one
+element $x$ of $A$. Later, Lemma~\ref{lem:3.5.11} extends this to finitely
+many non-empty sets. Choosing one element from each of infinitely many sets
+needs the axiom of choice, which appears in Section~8.4.
+\end{remark}
+
+\begin{remark}\label{rem:3.1.7}
+The empty set and the natural number $0$ are different objects. One is a
+set and the other is a number. However, the empty set has size $0$; see
+Section~\ref{sec:3.6}.
+\end{remark}
+
+We add more axioms to build a rich collection of sets.
+
+\begin{definition}[Axiom 3.4: singleton and pair sets]\label{ax:3.4}
+If $a$ is an object, then there exists a set $\{a\}$ whose only element is
+$a$. That is, for every object $y$, we have $y \in \{a\}$ if and only if
+$y=a$. We call $\{a\}$ the \emph{singleton set} of $a$. If $a$ and $b$ are
+objects, then there exists a set $\{a,b\}$ whose only elements are $a$ and
+$b$. That is, $y \in \{a,b\}$ if and only if $y=a$ or $y=b$. We call
+$\{a,b\}$ the \emph{pair set} formed by $a$ and $b$.
+\end{definition}
+
+\begin{remark}\label{rem:3.1.8}
+Axiom~\ref{ax:3.2} makes the singleton and pair sets unique. It also gives
+$\{a,b\}=\{b,a\}$ and $\{a,a\}=\{a\}$. Thus the singleton axiom follows
+from the pair axiom. Conversely, the pair axiom follows from the singleton
+axiom and the union axiom for two sets below; see Lemma~\ref{lem:3.1.12}.
+\end{remark}
+
+\begin{example}\label{ex:3.1.9}
+Since $\emptyset$ is a set, it is also an object. Hence $\{\emptyset\}$,
+$\{\{\emptyset\}\}$ and $\{\emptyset,\{\emptyset\}\}$ are sets. These four
+sets are all different.
+\end{example}
+
+So far, every set we can build has at most two elements. The next axiom
+builds larger sets.
+
+\begin{definition}[Axiom 3.5: pairwise union]\label{ax:3.5}
+Given any two sets $A$ and $B$, there exists a set $A \cup B$, called the
+\emph{union} of $A$ and $B$, whose elements are all objects that belong to
+$A$ or to $B$ or to both. In other words, for every object $x$,
+\[
+  x \in A \cup B \iff (x \in A \text{ or } x \in B).
+\]
+\end{definition}
+
+In mathematics, ``or'' is inclusive by default. The statement ``$X$ or
+$Y$'' means that $X$ is true, or $Y$ is true, or both are true.
+
+\begin{example}\label{ex:3.1.10}
+The union $\{1,2\} \cup \{2,3\}$ has elements $1$, $2$ and $3$. Thus
+$\{1,2\} \cup \{2,3\} = \{1,2,3\}$.
+\end{example}
+
+\begin{remark}\label{rem:3.1.11}
+Union obeys substitution. If $A=A'$ and $A,B$ are sets, then
+$A \cup B = A' \cup B$ by Axioms~\ref{ax:3.5} and~\ref{ax:3.2}. The same
+holds when $B$ is replaced by an equal set.
+\end{remark}
+
+\begin{lemma}\label{lem:3.1.12}
+If $a$ and $b$ are objects, then $\{a,b\}=\{a\}\cup\{b\}$. If $A,B,C$ are
+sets, then union is commutative, $A\cup B=B\cup A$, and associative,
+$(A\cup B)\cup C=A\cup(B\cup C)$. Also,
+$A\cup A=A\cup\emptyset=\emptyset\cup A=A$.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter3.union_laws}
+\leancaption{Lean proof of Lemma 3.1.12 (laws of union)}
+\begin{leancode}
+-- Lean proof of Lemma 3.1.12 (laws of union).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- Union is idempotent, has `∅` as identity, and is commutative
+and associative. -/
+theorem union_laws {α : Type*} (A B C : Set α) :
+    A ∪ A = A ∧ A ∪ ∅ = A ∧ ∅ ∪ A = A ∧
+      A ∪ B = B ∪ A ∧ (A ∪ B) ∪ C = A ∪ (B ∪ C) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact Set.union_self A
+  · exact Set.union_empty A
+  · exact Set.empty_union A
+  · exact Set.union_comm A B
+  · exact Set.union_assoc A B C
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{proof}
+We prove associativity and leave the other claims to
+Exercise~3.1.3. By Axiom~\ref{ax:3.2} it is enough to show that every
+element of $(A \cup B) \cup C$ lies in $A \cup (B \cup C)$, and conversely.
+
+Take $x \in (A \cup B) \cup C$. By Axiom~\ref{ax:3.5}, either
+$x \in A \cup B$ or $x \in C$. If $x \in C$, then $x \in B \cup C$, and
+then $x \in A \cup (B \cup C)$. If $x \in A \cup B$, then $x \in A$ or
+$x \in B$. In the first case $x \in A \cup (B \cup C)$ directly. In the
+second case $x \in B \cup C$, and hence $x \in A \cup (B \cup C)$.
+
+The reverse inclusion is similar. This proves
+$(A\cup B)\cup C=A\cup(B\cup C)$.
+\end{proof}
+
+By Lemma~\ref{lem:3.1.12}, we may write $A \cup B \cup C$ without
+parentheses. We define $\{a,b,c\}:=\{a\}\cup\{b\}\cup\{c\}$, and similar
+sets for four objects. We cannot yet form a set of $n$ objects for a
+general natural number $n$. That step needs a careful definition of
+iteration.
+
+\begin{remark}\label{rem:3.1.13}
+Union is not addition. For example, $\{2\} \cup \{3\}=\{2,3\}$ and
+$2+3=5$. The expression $\{2\}+\{3\}$ has no meaning, and so does
+$2 \cup 3$.
+\end{remark}
+
+\begin{definition}[Subsets]\label{def:3.1.14}
+Let $A$ and $B$ be sets. We say that $A$ is a \emph{subset} of $B$, and
+write $A \subseteq B$, if every element of $A$ is an element of $B$. Thus
+\[
+  x \in A \implies x \in B
+\]
+for every object $x$. We say that $A$ is a \emph{proper subset} of $B$,
+and write $A \subsetneq B$, if $A \subseteq B$ and $A \neq B$.
+\end{definition}
+
+\begin{remark}\label{rem:3.1.15}
+This definition uses only equality and membership. Both obey substitution,
+so the subset relation also obeys it. For instance, if $A \subseteq B$ and
+$A=A'$, then $A' \subseteq B$.
+\end{remark}
+
+\begin{example}\label{ex:3.1.16}
+We have $\{1,2,4\} \subseteq \{1,2,3,4,5\}$. The inclusion is proper,
+because the two sets are not equal. Every set $A$ satisfies $A \subseteq A$
+and $\emptyset \subseteq A$.
+\end{example}
+
+\begin{proposition}[Sets are partially ordered by subset]\label{prop:3.1.17}
+Let $A$, $B$ and $C$ be sets. If $A \subseteq B$ and $B \subseteq C$, then
+$A \subseteq C$. If $A \subseteq B$ and $B \subseteq A$, then $A=B$.
+Finally, if $A \subsetneq B$ and $B \subsetneq C$, then
+$A \subsetneq C$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter3.subset_trans}
+\leancaption{Lean proof of Proposition 3.1.17 (subset is transitive)}
+\begin{leancode}
+-- Lean proof of Proposition 3.1.17 (subset is transitive).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- If `A ⊆ B` and `B ⊆ C`, then `A ⊆ C`. -/
+theorem subset_trans {α : Type*} {A B C : Set α}
+    (hAB : A ⊆ B) (hBC : B ⊆ C) : A ⊆ C := by
+  intro x hx
+  exact hBC (hAB hx)
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter3.subset_antisymm}
+\leancaption{Lean proof of Proposition 3.1.17 (subset is antisymmetric)}
+\begin{leancode}
+-- Lean proof of Proposition 3.1.17 (subset is antisymmetric).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- If `A ⊆ B` and `B ⊆ A`, then `A = B`. -/
+theorem subset_antisymm {α : Type*} {A B : Set α}
+    (hAB : A ⊆ B) (hBA : B ⊆ A) : A = B :=
+  Set.Subset.antisymm hAB hBA
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{proof}
+Suppose that $A \subseteq B$ and $B \subseteq C$. Take any $x \in A$. Since
+$A \subseteq B$, we have $x \in B$. Since $B \subseteq C$, we have $x \in C$.
+Thus every element of $A$ lies in $C$, so $A \subseteq C$.
+
+If $A \subseteq B$ and $B \subseteq A$, then Axiom~\ref{ax:3.2} gives
+$A=B$. The last claim follows from the first two claims.
+\end{proof}
+
+\begin{remark}\label{rem:3.1.18}
+The subset relation and the union operation are related. See
+Exercise~3.1.7 for examples.
+\end{remark}
+
+\begin{remark}\label{rem:3.1.19}
+The subset relation differs from the usual order on numbers. Given two
+distinct natural numbers, one is smaller than the other. Given two distinct
+sets, this need not hold. For example, let $A$ be the set of even natural
+numbers and $B$ the set of odd natural numbers. Neither set contains the
+other. So sets are only partially ordered.
+\end{remark}
+
+\begin{remark}\label{rem:3.1.20}
+The subset relation $\subseteq$ is not the membership relation $\in$. The
+number $2$ belongs to $\{1,2,3\}$, but $2$ is not a subset of this set.
+Also $2$ is not a set. On the other hand, $\{2\} \subseteq \{1,2,3\}$, but
+$\{2\} \notin \{1,2,3\}$. The number $2$ and the set $\{2\}$ are different
+objects.
+\end{remark}
+
+\begin{definition}[Axiom 3.6: axiom of specification]\label{ax:3.6}
+Let $A$ be a set. For each $x \in A$, let $P(x)$ be a property about $x$.
+Thus $P(x)$ is either true or false for each $x \in A$. Then there exists
+a set, written $\{x \in A : P(x) \text{ is true}\}$ or $\{x \in A : P(x)\}$,
+whose elements are exactly the elements $x$ of $A$ for which $P(x)$ is
+true. In other words, for every object $y$,
+\[
+  y \in \{x \in A : P(x)\} \iff (y \in A \text{ and } P(y) \text{ is true}).
+\]
+\end{definition}
+
+This axiom is also called the \emph{axiom of separation}. The set
+$\{x \in A : P(x)\}$ is always a subset of $A$. It may equal $A$ or
+$\emptyset$.
+
+\begin{example}\label{ex:3.1.21}
+Let $S := \{1,2,3,4,5\}$. Then $\{n \in S : n < 4\}=\{1,2,3\}$. Also
+$\{n \in S : n < 7\}=S$, and $\{n \in S : n < 1\}=\emptyset$.
+\end{example}
+
+We sometimes write $\{x \in A \mid P(x)\}$ instead of
+$\{x \in A : P(x)\}$. This is useful when the colon has another role, as in
+a function $f \colon X \to Y$.
+
+\begin{definition}[Intersections]\label{def:3.1.22}
+The \emph{intersection} $S_1 \cap S_2$ of two sets is the set
+\[
+  S_1 \cap S_2 := \{x \in S_1 : x \in S_2\}.
+\]
+Thus $x \in S_1 \cap S_2$ if and only if $x \in S_1$ and $x \in S_2$.
+\end{definition}
+
+\begin{remark}\label{rem:3.1.23}
+This definition uses only primitive operations that obey substitution.
+Thus the intersection is well-defined.
+\end{remark}
+
+\begin{example}\label{ex:3.1.24}
+We have $\{1,2,4\} \cap \{2,3,4\} = \{2,4\}$ and
+$\{1,2\} \cap \{3,4\} = \emptyset$. Also
+$\{2,3\} \cup \emptyset = \{2,3\}$ and
+$\{2,3\} \cap \emptyset = \emptyset$.
+\end{example}
+
+\begin{remark}\label{rem:3.1.25}
+The English word ``and'' can mean union or intersection. The phrase
+``boys and girls'' names a union of two sets. The phrase ``single and
+male'' names an intersection of two sets. The context decides the meaning.
+Mathematical symbols avoid this ambiguity.
+\end{remark}
+
+\begin{definition}[Disjoint sets]\label{def:3.1.25b}
+Two sets $A$ and $B$ are called \emph{disjoint} if $A \cap B = \emptyset$.
+\end{definition}
+
+Disjointness is different from inequality $A \neq B$. For example,
+$\{1,2,3\}$ and $\{2,3,4\}$ are distinct, and their intersection is
+$\{2,3\}$. The sets $\emptyset$ and $\emptyset$ have empty intersection,
+but they are not distinct.
+
+\begin{definition}[Difference sets]\label{def:3.1.26}
+Given two sets $A$ and $B$, we define the set $A-B$, also written $A \setminus B$,
+to be the set $A$ with all elements of $B$ removed:
+\[
+  A \setminus B := \{x \in A : x \notin B\}.
+\]
+For instance, $\{1,2,3,4\} \setminus \{2,4,6\}=\{1,3\}$.
+\end{definition}
+
+\begin{proposition}[Sets form a Boolean algebra]\label{prop:3.1.27}
+Let $A$, $B$ and $C$ be sets, and let $X$ be a set that contains $A$, $B$
+and $C$ as subsets.
+\begin{enumerate}
+  \item (Minimal element) $A \cup \emptyset = A$ and
+        $A \cap \emptyset = \emptyset$.
+  \item (Maximal element) $A \cup X = X$ and $A \cap X = A$.
+  \item (Identity) $A \cap A = A$ and $A \cup A = A$.
+  \item (Commutativity) $A \cup B = B \cup A$ and $A \cap B = B \cap A$.
+  \item (Associativity) $(A \cup B) \cup C = A \cup (B \cup C)$ and
+        $(A \cap B) \cap C = A \cap (B \cap C)$.
+  \item (Distributivity) $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$
+        and $A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$.
+  \item (Partition) $A \cup (X \setminus A)=X$ and
+        $A \cap (X \setminus A)=\emptyset$.
+  \item (De Morgan laws) $X \setminus (A \cup B) = (X \setminus A) \cap (X \setminus B)$
+        and $X \setminus (A \cap B) = (X \setminus A) \cup (X \setminus B)$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter3.de_morgan_laws}
+\leancaption{Lean proof of Proposition 3.1.27 (De Morgan laws)}
+\begin{leancode}
+-- Lean proof of Proposition 3.1.27 (De Morgan laws).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For sets `X`, `A` and `B`, the complement in `X` of a union is the
+intersection of the complements, and dually for intersections. -/
+theorem de_morgan_laws {α : Type*} (X A B : Set α) :
+    X \ (A ∪ B) = (X \ A) ∩ (X \ B) ∧
+      X \ (A ∩ B) = (X \ A) ∪ (X \ B) := by
+  classical
+  constructor
+  · ext x
+    constructor
+    · intro hx
+      exact ⟨⟨hx.1, fun hA => hx.2 (Or.inl hA)⟩,
+        ⟨hx.1, fun hB => hx.2 (Or.inr hB)⟩⟩
+    · intro hx
+      exact ⟨hx.1.1, fun h => h.elim hx.1.2 hx.2.2⟩
+  · ext x
+    constructor
+    · intro hx
+      by_cases hA : x ∈ A
+      · exact Or.inr ⟨hx.1, fun hB => hx.2 ⟨hA, hB⟩⟩
+      · exact Or.inl ⟨hx.1, hA⟩
+    · intro hx
+      rcases hx with ⟨hx, hA⟩ | ⟨hx, hB⟩
+      · exact ⟨hx, fun hAB => hA hAB.1⟩
+      · exact ⟨hx, fun hAB => hB hAB.2⟩
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~3.1.6. The two De Morgan laws are proved in the Lean block
+above.
+\end{proof}
+
+\begin{remark}\label{rem:3.1.28}
+The De Morgan laws are named after Augustus De Morgan (1806--1871). He
+listed them among the basic laws of set theory.
+\end{remark}
+
+\begin{remark}\label{rem:3.1.29}
+There is a symmetry in Proposition~\ref{prop:3.1.27} between $\cup$ and
+$\cap$, and between $X$ and $\emptyset$. Complementation
+$A \mapsto X \setminus A$ swaps unions and intersections. These laws are
+called the laws of Boolean algebra, after George Boole (1815--1864). They
+apply to many structures besides sets.
+\end{remark}
+
+We want to transform each element of a set into a new object. For example,
+from $\{3,5,9\}$ we want the set $\{4,6,10\}$ of successors. The next axiom
+allows this.
+
+\begin{definition}[Axiom 3.7: replacement]\label{ax:3.7}
+Let $A$ be a set. Let $P(x,y)$ be a statement about an object $x \in A$ and
+an object $y$. Suppose that for each $x \in A$ there is at most one $y$ for
+which $P(x,y)$ is true. Then there exists a set
+\[
+  \{y : P(x,y) \text{ is true for some } x \in A\}
+\]
+such that for every object $z$,
+\[
+  z \in \{y : P(x,y) \text{ is true for some } x \in A\}
+  \iff P(x,z) \text{ is true for some } x \in A.
+\]
+\end{definition}
+
+\begin{example}\label{ex:3.1.30}
+Let $A := \{3,5,9\}$. Let $P(x,y)$ say that $y=x{++}$. For each $x \in A$
+there is exactly one such $y$, namely the successor of $x$. The axiom of
+replacement gives the set $\{4,6,10\}$.
+\end{example}
+
+\begin{example}\label{ex:3.1.31}
+Let $A=\{3,5,9\}$ and let $P(x,y)$ say that $y=1$. For each $x \in A$ there
+is exactly one such $y$. Replacement gives the singleton set $\{1\}$. So
+the new set can be smaller than $A$.
+\end{example}
+
+We write $\{f(x) : x \in A\}$ or $\{f(x) \mid x \in A\}$ for the set
+$\{y : y=f(x) \text{ for some } x \in A\}$. Replacement and specification
+give sets of the form $\{f(x) : x \in A;\ P(x) \text{ is true}\}$.
+
+\begin{definition}[Axiom 3.8: infinity]\label{ax:3.8}
+There exists a set $\mathbb{N}$, whose elements are called \emph{natural
+numbers}, an object $0 \in \mathbb{N}$, and an object $n{++}$ assigned to
+every $n \in \mathbb{N}$, such that the Peano axioms (Axioms 2.1--2.5)
+hold.
+\end{definition}
+
+This axiom states that the natural numbers form a set. It is called the
+axiom of infinity because $\mathbb{N}$ is the first example of an infinite
+set. It also makes numbers such as $3$, $5$ and $7$ into objects. So sets
+such as $\{3,5,9\}$ are legitimate.
+
+\begin{example}\label{ex:3.1.32}
+This example uses subtraction, which we define in Chapter~4. The two sets
+\[
+  \{n+3 : n \in \mathbb{N},\ 0 \le n \le 5\}
+  = \{8-n : n \in \mathbb{N},\ 0 \le n \le 5\}
+\]
+are equal. Yet the expressions $n+3$ and $8-n$ are never equal for a
+natural number $n$. The letter $n$ plays different roles on the two sides.
+To see the equality, rename $n$ to $m$ on the right. Then each $n+3$ equals
+$8-m$ with $m:=5-n$, and each $8-m$ equals $n+3$ with $n:=5-m$.
+\end{example}
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:3.1.1}
+Let $a,b,c,d$ be objects such that $\{a,b\}=\{c,d\}$. Show that either
+$a=c$ and $b=d$, or $a=d$ and $b=c$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.2}
+Using only Axioms~\ref{ax:3.1}, \ref{ax:3.2}, \ref{ax:3.3} and
+\ref{ax:3.4}, prove that the four sets $\emptyset$, $\{\emptyset\}$,
+$\{\{\emptyset\}\}$ and $\{\emptyset,\{\emptyset\}\}$ are all
+different.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.3}
+Prove the remaining claims in Lemma~\ref{lem:3.1.12}.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.4}
+Prove the remaining claims in Proposition~\ref{prop:3.1.17}.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.5}
+Let $A$ and $B$ be sets. Show that the three statements $A \subseteq B$,
+$A \cup B=B$ and $A \cap B=A$ are logically equivalent.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.6}
+Prove Proposition~\ref{prop:3.1.27}. Some claims help prove others.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.7}
+Let $A,B,C$ be sets. Show that $A \cap B \subseteq A$ and
+$A \cap B \subseteq B$. Also show that $C \subseteq A$ and $C \subseteq B$
+if and only if $C \subseteq A \cap B$. Similarly, show that
+$A \subseteq A \cup B$ and $B \subseteq A \cup B$, and that
+$A \subseteq C$ and $B \subseteq C$ if and only if $A \cup B \subseteq C$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.8}
+Let $A$ and $B$ be sets. Prove the absorption laws
+$A \cap (A \cup B)=A$ and $A \cup (A \cap B)=A$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.9}
+Let $A,B,X$ be sets with $A \cup B=X$ and $A \cap B=\emptyset$. Show that
+$A=X \setminus B$ and $B=X \setminus A$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.10}
+Let $A$ and $B$ be sets. Show that $A \setminus B$, $A \cap B$ and
+$B \setminus A$ have no common elements in pairs, and that their union
+is $A \cup B$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.11}
+Show that the axiom of replacement implies the axiom of specification.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.12}
+Suppose $A' \subseteq A$ and $B' \subseteq B$. Show that
+$A' \cup B' \subseteq A \cup B$ and $A' \cap B' \subseteq A \cap B$. Give a
+counterexample to $A' \setminus B' \subseteq A \setminus B$. Find a true
+statement about set difference under the same hypotheses.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.1.13}
+Let $A$ be a non-empty set. Show that $A$ has no non-empty proper subsets
+if and only if $A=\{x\}$ for some object $x$.
+\end{exercise}
+
+\section{Russell's Paradox}
+\label{sec:3.2}
+
+Several axioms above build a set from a property. One may ask for a single
+axiom that builds a set from any property. The next axiom is too strong,
+and it leads to a contradiction.
+
+\begin{definition}[Axiom 3.9: universal specification (dangerous)]
+\label{ax:3.9}
+Suppose that for every object $x$ we have a property $P(x)$ about $x$.
+Then there exists a set $\{x : P(x) \text{ is true}\}$ such that for every
+object $y$,
+\[
+  y \in \{x : P(x)\} \iff P(y) \text{ is true}.
+\]
+\end{definition}
+
+This axiom is also called the \emph{axiom of comprehension}. It would give
+the set of all blue objects, the set of all natural numbers, and the set of
+all sets. It also implies most axioms of Section~\ref{sec:3.1}; see
+Exercise~3.2.1. However, it creates a contradiction.
+
+\begin{theorem}[Russell's paradox]\label{thm:3.2.1}
+Axiom~\ref{ax:3.9} is contradictory.
+\end{theorem}
+
+\begin{proof}
+Assume Axiom~\ref{ax:3.9}. Let $P(x)$ be the statement ``$x$ is a set and
+$x \notin x$''. Form the set
+\[
+  \Omega := \{x : P(x) \text{ is true}\}
+  = \{x : x \text{ is a set and } x \notin x\}.
+\]
+Ask whether $\Omega \in \Omega$. If $\Omega \in \Omega$, then $P(\Omega)$
+is true, so $\Omega \notin \Omega$. If $\Omega \notin \Omega$, then
+$P(\Omega)$ is true, so $\Omega \in \Omega$. Both cases give a
+contradiction.
+\end{proof}
+
+The problem is that Axiom~\ref{ax:3.9} allows sets that are too large. For
+instance, it gives a set of all objects. Since sets are objects, such a set
+would contain itself. One may picture the objects of set theory in a
+hierarchy. At the bottom are the primitive objects, which are not sets,
+such as the number $37$. The next level consists of sets of primitive
+objects, such as $\{3,4,7\}$ or $\emptyset$. The next level consists of
+sets whose elements come from the levels below. At no level does a set
+contain itself.
+
+\begin{definition}[Axiom 3.10: regularity]\label{ax:3.10}
+If $A$ is a non-empty set, then there is at least one element $x$ of $A$
+which is either not a set, or has empty intersection with $A$.
+\end{definition}
+
+This axiom is also called the \emph{axiom of foundation}. It says that
+some element of $A$ lies low enough in the hierarchy that it shares no
+element with $A$. For example, let
+$A=\{\{3,4\},\{3,4,\{3,4\}\}\}$. The element $\{3,4\}$ shares no element
+with $A$, because neither $3$ nor $4$ lies in $A$. The element
+$\{3,4,\{3,4\}\}$ does share the element $\{3,4\}$ with $A$. Regularity
+forbids a set from containing itself; see Exercise~3.2.2. Analysis never
+needs this axiom, but advanced set theory uses it.
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:3.2.1}
+Show that Axiom~\ref{ax:3.9}, if assumed, implies
+Axioms~\ref{ax:3.3}, \ref{ax:3.4}, \ref{ax:3.5}, \ref{ax:3.6} and
+\ref{ax:3.7}.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.2.2}
+Use regularity and the singleton axiom to show that $A \notin A$ for every
+set $A$. Also show that for any two sets $A$ and $B$, either
+$A \notin B$ or $B \notin A$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.2.3}
+Assuming the other axioms, show that Axiom~\ref{ax:3.9} is equivalent to
+the existence of a set $\Omega$ of all objects, that is, a set with
+$x \in \Omega$ for every object $x$.
+\end{exercise}
+
+\section{Functions}
+\label{sec:3.3}
+
+A function sends each input to exactly one output. Informally, a function
+$f \colon X \to Y$ assigns to each $x \in X$ a single element $f(x) \in Y$.
+For example, the successor operation sends $n \in \mathbb{N}$ to $n{++}$
+and is a function on $\mathbb{N}$. We now state the formal definition.
+
+\begin{definition}[Functions]\label{def:3.3.1}
+Let $X$ and $Y$ be sets. Let $P(x,y)$ be a property about an object
+$x \in X$ and an object $y \in Y$. Suppose that for every $x \in X$ there
+is exactly one $y \in Y$ for which $P(x,y)$ is true. This condition is
+also called the \emph{vertical line test}. Then we define the
+\emph{function} $f \colon X \to Y$ given by $P$ on the \emph{domain} $X$
+and \emph{codomain} $Y$ as the object which assigns to each input $x \in X$
+the output $f(x) \in Y$ that is the unique $y \in Y$ with $P(x,y)$ true.
+Thus, for any $x \in X$ and $y \in Y$,
+\[
+  y=f(x) \iff P(x,y) \text{ is true}.
+\]
+\end{definition}
+
+Functions are also called maps or transformations. Some texts call them
+morphisms. A morphism is a more general notion in category theory.
+
+\begin{remark}\label{rem:3.3.2}
+The definition assumes that a function object exists whenever a property
+passes the vertical line test. One may state this as an axiom. Instead,
+Exercise~3.5.10 encodes a function as the triple $(X,Y,\{(x,f(x)):x\in X\})$.
+Every function comes with its domain, target set and defining property.
+\end{remark}
+
+\begin{example}\label{ex:3.3.3}
+Let $X=\mathbb{N}$, $Y=\mathbb{N}$, and let $P(x,y)$ say that
+$y=x{++}$. For each $x \in \mathbb{N}$ there is exactly one such $y$. This
+gives the increment function $f \colon \mathbb{N} \to \mathbb{N}$ with
+$f(x)=x{++}$. For example, $f(4)=5$ and $f(2n+3)=2n+4$.
+
+The property $y{++}=x$ does not define a function $g \colon \mathbb{N} \to
+\mathbb{N}$. When $x=0$ there is no such $y$, by Axiom~2.3. However, the
+same property defines a function $h \colon \mathbb{N} \setminus \{0\} \to
+\mathbb{N}$ on the domain $\mathbb{N} \setminus \{0\}$. By Lemma~2.2.10,
+each nonzero $x$ has exactly one predecessor. Thus $h(4)=3$, but $h(0)$
+is undefined.
+\end{example}
+
+\begin{example}\label{ex:3.3.4}
+We write $\mathbb{R}$ for the real numbers, which we construct in
+Chapter~5. One may try to define a square root map $\sqrt{\phantom{x}}
+\colon \mathbb{R} \to \mathbb{R}$ by the property $y^2=x$. This fails for
+two reasons. First, when $x=-1$ there is no real $y$ with $y^2=-1$. This
+problem goes away after restricting the domain to $[0,+\infty)$. Second,
+when $x=4$, both $y=2$ and $y=-2$ satisfy $y^2=x$. This problem goes away
+after restricting the target set to $[0,+\infty)$. With both restrictions,
+the square root function $\sqrt{\phantom{x}} \colon [0,+\infty) \to
+[0,+\infty)$ is well-defined.
+\end{example}
+
+A function may be given by an explicit formula, as in Example~\ref{ex:3.3.3}.
+In other cases we only give a property that links input and output. Such an
+implicit definition is valid only when every input has exactly one output
+satisfying the relation. We often omit the domain and target set and write
+``the function $x \mapsto x{++}$''. This is safe only when the sets are
+clear.
+
+Functions obey substitution: if $x=x'$, then $f(x)=f(x')$. Equal inputs
+have equal outputs. Different inputs may have equal outputs.
+
+\begin{example}\label{ex:3.3.5}
+Let $X=\mathbb{N}$ and $Y=\mathbb{N}$. Let $P(x,y)$ say that $y=7$. For
+each $x \in \mathbb{N}$ there is exactly one such $y$. This defines the
+constant function $f \colon \mathbb{N} \to \mathbb{N}$ with $f(x)=7$ for
+all $x$. Thus different inputs can give the same output.
+\end{example}
+
+\begin{remark}\label{rem:3.3.6}
+Parentheses have several uses in mathematics. They show the order of
+arithmetic operations, as in $2+(3\cdot 4)=14$ and
+$(2+3)\cdot 4=20$. They also enclose the argument of a function or the
+argument of a property. Context usually makes clear which use is meant. A
+sequence $a_0,a_1,a_2,\ldots$ is a function $\mathbb{N} \to \mathbb{N}$
+written with small lower indices.
+\end{remark}
+
+\begin{remark}\label{rem:3.3.7}
+Functions need not be sets, and sets need not be functions. Thus it may
+make no sense to write $x \in f$ for a function $f$. It may also make no
+sense to apply a set $A$ to an input $x$. However, one may form the graph
+$\{(x,f(x)) : x \in X\}$ of a function $f \colon X \to Y$; see
+Section~\ref{sec:3.5}.
+\end{remark}
+
+\begin{definition}[Equality of functions]\label{def:3.3.8}
+Two functions $f \colon X \to Y$ and $g \colon X' \to Y'$ are
+\emph{equal} if their domains and codomains agree, that is, $X=X'$ and
+$Y=Y'$, and if $f(x)=g(x)$ for all $x \in X$. If $f(x)$ and $g(x)$ agree
+for some inputs but not for others, then $f$ and $g$ are not equal.
+Functions with different domains or different codomains are not equal.
+\end{definition}
+
+\begin{remark}\label{rem:3.3.9}
+Strictly, two functions with different domains or target sets are different.
+In practice one sometimes identifies functions that agree on their common
+domain of definition. This is analogous to overloading an operator in
+software. See the discussion after Definition~9.4.1 for one example.
+\end{remark}
+
+\begin{example}\label{ex:3.3.10}
+The functions $x \mapsto x^2+2x+1$ and $x \mapsto (x+1)^2$ are equal on
+$\mathbb{R}$. The functions $x \mapsto x$ and $x \mapsto |x|$ are equal on
+$[0,+\infty)$ but not on $\mathbb{R}$. So equality of functions can depend
+on the domain.
+\end{example}
+
+\begin{example}\label{ex:3.3.11}
+For any set $X$ there is an empty function $f \colon \emptyset \to X$.
+Since $\emptyset$ has no elements, there is nothing to specify. For a
+fixed $X$, there is only one such function. Any two functions
+$\emptyset \to X$ agree on every element of the empty domain.
+\end{example}
+
+\lean{AnalysisIBook.Chapter3.empty_function_unique}
+\leancaption{Lean proof of Example 3.3.11 (there is one empty function)}
+\begin{leancode}
+-- Lean proof of Example 3.3.11 (there is one empty function).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- Any two functions `Empty → α` are equal. -/
+theorem empty_function_unique {α : Type*} (f g : Empty → α) : f = g := by
+  funext x
+  exact x.elim
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{remark}\label{rem:3.3.12}
+Definition~\ref{def:3.3.8} raises a question about the axioms of equality.
+Exercise~3.3.1 shows that these axioms hold for functions defined this way.
+One may also define a function as an ordered triple $(X,Y,G)$, where $G$
+obeys the vertical line test; see Exercise~3.5.10.
+\end{remark}
+
+\begin{definition}[Composition]\label{def:3.3.13}
+Let $f \colon X \to Y$ and $g \colon Y \to Z$ be functions. Suppose that
+the codomain of $f$ equals the domain of $g$. Then the
+\emph{composition} $g \circ f \colon X \to Z$ is the function defined by
+\[
+  (g \circ f)(x) := g(f(x)).
+\]
+If the codomain of $f$ does not equal the domain of $g$, we leave
+$g \circ f$ undefined.
+\end{definition}
+
+\begin{example}\label{ex:3.3.14}
+Let $f \colon \mathbb{N} \to \mathbb{N}$ be $f(n):=2n$, and let
+$g \colon \mathbb{N} \to \mathbb{N}$ be $g(n):=n+3$. Then
+$g \circ f(n)=g(2n)=2n+3$, so $g \circ f(1)=5$ and $g \circ f(2)=7$. Also
+$f \circ g(n)=f(n+3)=2(n+3)=2n+6$, so $f \circ g(1)=8$ and
+$f \circ g(2)=10$.
+\end{example}
+
+Composition is not commutative. Yet it is associative.
+
+\begin{lemma}[Composition is associative]\label{lem:3.3.15}
+Let $f \colon Z \to W$, $g \colon Y \to Z$ and $h \colon X \to Y$ be
+functions. Then $f \circ (g \circ h)=(f \circ g) \circ h$.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter3.comp_assoc}
+\leancaption{Lean proof of Lemma 3.3.15 (composition is associative)}
+\begin{leancode}
+-- Lean proof of Lemma 3.3.15 (composition is associative).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For functions `f`, `g` and `h` with matching domains, we have
+`(f ∘ g) ∘ h = f ∘ (g ∘ h)`. -/
+theorem comp_assoc {α β γ δ : Type*} (f : γ → δ) (g : β → γ)
+    (h : α → β) : (f ∘ g) ∘ h = f ∘ (g ∘ h) := by
+  funext x
+  rfl
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{proof}
+The function $g \circ h$ maps $X$ to $Z$, so $f \circ (g \circ h)$ maps
+$X$ to $W$. Likewise, $f \circ g$ maps $Y$ to $W$, so $(f \circ g) \circ h$
+maps $X$ to $W$. Thus both sides have the same domain and target set. For
+each $x \in X$,
+\[
+  (f \circ (g \circ h))(x)=f((g \circ h)(x))=f(g(h(x)))
+  =(f \circ g)(h(x))=((f \circ g) \circ h)(x).
+\]
+Definition~\ref{def:3.3.8} now gives the result.
+\end{proof}
+
+\begin{remark}\label{rem:3.3.16}
+In $g \circ f$, the function $f$ acts first. This follows from the usual
+notation $f(x)$, which places the function to the left of its input.
+\end{remark}
+
+\begin{definition}[One-to-one functions]\label{def:3.3.17}
+A function $f$ is \emph{one-to-one}, or \emph{injective}, if different
+elements map to different elements:
+\[
+  x \neq x' \implies f(x) \neq f(x').
+\]
+Equivalently, $f(x)=f(x') \implies x=x'$.
+\end{definition}
+
+\begin{example}\label{ex:3.3.18}
+The function $f \colon \mathbb{Z} \to \mathbb{Z}$ with $f(n):=n^2$ is not
+one-to-one, because $f(-1)=f(1)=1$. The function $g \colon \mathbb{N} \to
+\mathbb{Z}$ with $g(n):=n^2$ is one-to-one. The property depends on the
+domain.
+\end{example}
+
+\begin{remark}\label{rem:3.3.19}
+If $f \colon X \to Y$ is not one-to-one, then two distinct elements of $X$
+have the same output. One then calls $f$ two-to-one.
+\end{remark}
+
+\begin{definition}[Onto functions]\label{def:3.3.20}
+A function $f \colon X \to Y$ is \emph{onto}, or \emph{surjective}, if
+every element of $Y$ comes from some element of $X$:
+\[
+  \text{for every } y \in Y \text{ there exists } x \in X
+  \text{ with } f(x)=y.
+\]
+\end{definition}
+
+\begin{example}\label{ex:3.3.21}
+The function $f \colon \mathbb{Z} \to \mathbb{Z}$ with $f(n):=n^2$ is not
+onto, because negative numbers are not outputs. If we take the target set
+$A:=\{n^2 : n \in \mathbb{Z}\}$, then $g \colon \mathbb{Z} \to A$ with
+$g(n):=n^2$ is onto. The property depends on the target set.
+\end{example}
+
+\begin{remark}\label{rem:3.3.22}
+Being one-to-one and being onto are dual in many ways; see
+Exercises~3.3.2, 3.3.4 and 3.3.5.
+\end{remark}
+
+\begin{definition}[Bijective functions]\label{def:3.3.23}
+A function $f \colon X \to Y$ that is both one-to-one and onto is called
+\emph{bijective} or \emph{invertible}.
+\end{definition}
+
+\begin{example}\label{ex:3.3.24}
+Let $f \colon \{0,1,2\} \to \{3,4\}$ be given by $f(0)=3$, $f(1)=3$ and
+$f(2)=4$. This function is not bijective. For $y=3$ there are two inputs
+with output $3$, so $f$ is not one-to-one. Let $g \colon \{0,1\} \to
+\{2,3,4\}$ be given by $g(0)=2$ and $g(1)=3$. This function is not
+bijective. For $y=4$ there is no input, so $g$ is not onto. Let
+$h \colon \{0,1,2\} \to \{3,4,5\}$ be given by $h(0)=3$, $h(1)=4$ and
+$h(2)=5$. This function is bijective. Each output comes from exactly one
+input.
+\end{example}
+
+\begin{example}\label{ex:3.3.25}
+The function $f \colon \mathbb{N} \to \mathbb{N} \setminus \{0\}$ with
+$f(n):=n{++}$ is a bijection; this is the same statement as Lemma~2.2.10. The function
+$g \colon \mathbb{N} \to \mathbb{N}$ with $g(n):=n{++}$ is not a
+bijection, because $0$ is not an output. The domain and target set matter.
+\end{example}
+
+\begin{remark}\label{rem:3.3.26}
+A bijection $x \mapsto f(x)$ is sometimes called a one-to-one
+correspondence. One writes $x \leftrightarrow f(x)$ instead of
+$x \mapsto f(x)$. For example, the bijection $h$ above matches $0$ with
+$3$, $1$ with $4$, and $2$ with $5$.
+\end{remark}
+
+\begin{remark}\label{rem:3.3.27}
+It is wrong to say that $f \colon X \to Y$ is bijective if for every
+$x \in X$ there is exactly one $y \in Y$ with $y=f(x)$. That condition only
+says that $f$ is a function. A function cannot send one input to two
+outputs. For instance, the functions $f$ and $g$ in Example~\ref{ex:3.3.25}
+are not bijective, but each input still has exactly one output.
+\end{remark}
+
+If $f \colon X \to Y$ is bijective, then for each $y \in Y$ there is
+exactly one $x \in X$ with $f(x)=y$. We write this $x$ as $f^{-1}(y)$.
+The map $f^{-1} \colon Y \to X$ is called the \emph{inverse} of $f$.
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:3.3.1}
+Show that equality of functions in Definition~\ref{def:3.3.8} is
+reflexive, symmetric and transitive. Also show that if $f=\tilde{f}$ and
+$g=\tilde{g}$, then $g \circ f=\tilde{g} \circ \tilde{f}$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.3.2}
+Let $f \colon X \to Y$ and $g \colon Y \to Z$ be functions. Show that if
+$f$ and $g$ are both one-to-one, then so is $g \circ f$. Show that if $f$
+and $g$ are both onto, then so is $g \circ f$.
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter3.injective_comp}
+\leancaption{Lean proof of Exercise 3.3.2 (composition of one-to-one maps)}
+\begin{leancode}
+-- Lean proof of Exercise 3.3.2 (composition of one-to-one maps).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- If `f : α → β` and `g : β → γ` are injective, then `g ∘ f` is
+injective. -/
+theorem injective_comp {α β γ : Type*} {f : α → β} {g : β → γ}
+    (hf : Function.Injective f) (hg : Function.Injective g) :
+    Function.Injective (g ∘ f) :=
+  Function.Injective.comp hg hf
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter3.surjective_comp}
+\leancaption{Lean proof of Exercise 3.3.2 (composition of onto maps)}
+\begin{leancode}
+-- Lean proof of Exercise 3.3.2 (composition of onto maps).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- If `f : α → β` and `g : β → γ` are surjective, then `g ∘ f` is
+surjective. -/
+theorem surjective_comp {α β γ : Type*} {f : α → β} {g : β → γ}
+    (hf : Function.Surjective f) (hg : Function.Surjective g) :
+    Function.Surjective (g ∘ f) :=
+  Function.Surjective.comp hg hf
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{exercise}\label{exr:3.3.3}
+When is the empty function into a given set $X$ one-to-one? onto?
+bijective?
+\end{exercise}
+
+\begin{exercise}\label{exr:3.3.4}
+Let $f,\tilde{f} \colon X \to Y$ and $g,\tilde{g} \colon Y \to Z$ be
+functions. Show that if $g \circ f=g \circ \tilde{f}$ and $g$ is
+one-to-one, then $f=\tilde{f}$. Is the statement still true when $g$ is
+not one-to-one? Show that if $g \circ f=\tilde{g} \circ f$ and $f$ is
+onto, then $g=\tilde{g}$. Is the statement still true when $f$ is not
+onto?
+\end{exercise}
+
+\begin{exercise}\label{exr:3.3.5}
+Let $f \colon X \to Y$ and $g \colon Y \to Z$ be functions. Show that if
+$g \circ f$ is one-to-one, then $f$ is one-to-one. Must $g$ also be
+one-to-one? Show that if $g \circ f$ is onto, then $g$ is onto. Must $f$
+also be onto?
+\end{exercise}
+
+\begin{exercise}\label{exr:3.3.6}
+Let $f \colon X \to Y$ be bijective, with inverse $f^{-1}$. Verify that
+$f^{-1}(f(x))=x$ for all $x \in X$, and $f(f^{-1}(y))=y$ for all
+$y \in Y$. Conclude that $f^{-1}$ is invertible with inverse $f$.
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter3.bijective_has_inverse}
+\leancaption{Lean proof of Exercise 3.3.6 (a bijection has an inverse)}
+\begin{leancode}
+-- Lean proof of Exercise 3.3.6 (a bijection has an inverse).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- Every bijective function `f : α → β` has a map `g : β → α` with
+`g (f x) = x` and `f (g y) = y`. -/
+theorem bijective_has_inverse {α β : Type*} {f : α → β}
+    (hf : Function.Bijective f) :
+    ∃ g : β → α, (∀ x, g (f x) = x) ∧ (∀ y, f (g y) = y) := by
+  rcases Function.bijective_iff_has_inverse.mp hf with ⟨g, hg⟩
+  exact ⟨g, hg.1, hg.2⟩
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{exercise}\label{exr:3.3.7}
+Let $f \colon X \to Y$ and $g \colon Y \to Z$ be bijective functions.
+Show that $g \circ f$ is bijective and that
+$(g \circ f)^{-1}=f^{-1} \circ g^{-1}$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.3.8}
+For $X \subseteq Y$, let $\iota_{X \to Y} \colon X \to Y$ be the
+inclusion map, $\iota_{X \to Y}(x):=x$. The map $\iota_{X \to X}$ is the
+identity map on $X$.
+\begin{enumerate}
+  \item Show that if $X \subseteq Y \subseteq Z$, then
+        $\iota_{Y \to Z} \circ \iota_{X \to Y} = \iota_{X \to Z}$.
+  \item Show that $f=f \circ \iota_{A \to A}=\iota_{B \to B} \circ f$
+        for every function $f \colon A \to B$.
+  \item Show that if $f \colon A \to B$ is bijective, then
+        $f \circ f^{-1}=\iota_{B \to B}$ and
+        $f^{-1} \circ f=\iota_{A \to A}$.
+  \item Let $X$ and $Y$ be sets with empty intersection, and let $f \colon X \to Z$ and
+        $g \colon Y \to Z$ be functions. Show that there is exactly one
+        function $h \colon X \cup Y \to Z$ with
+        $h \circ \iota_{X \to X \cup Y}=f$ and
+        $h \circ \iota_{Y \to X \cup Y}=g$.
+  \item Show that the empty-intersection assumption in (d) may be dropped if
+        one also assumes $f(x)=g(x)$ for all $x \in X \cap Y$.
+\end{enumerate}
+\end{exercise}
+
+\section{Images and Inverse Images}
+\label{sec:3.4}
+
+A function $f \colon X \to Y$ sends elements of $X$ to elements of $Y$.
+Functions also send subsets of $X$ to subsets of $Y$.
+
+\begin{definition}[Images of sets]\label{def:3.4.1}
+Let $f \colon X \to Y$ be a function, and let $S$ be a subset of $X$. We
+define $f(S)$ to be the set
+\[
+  f(S) := \{f(x) : x \in S\}.
+\]
+This set is a subset of $Y$, and it is called the \emph{image} of $S$
+under $f$. We also call it the forward image of $S$.
+\end{definition}
+
+The set $f(S)$ is well-defined by the axiom of replacement
+(Axiom~\ref{ax:3.7}). The image $f(X)$ of the domain is the \emph{range}
+of $f$.
+
+\begin{example}\label{ex:3.4.2}
+Let $f \colon \mathbb{N} \to \mathbb{N}$ be $f(x)=2x$. The forward image
+of $\{1,2,3\}$ is $\{2,4,6\}$. To compute $f(S)$, apply $f$ to each
+element of $S$ and collect the results into a set.
+\end{example}
+
+\begin{example}\label{ex:3.4.3}
+Let $\mathbb{Z}$ be the integers, constructed in Section~4.1. Let
+$f \colon \mathbb{Z} \to \mathbb{Z}$ be $f(x)=x^2$. Then
+$f(\{-1,0,1,2\})=\{0,1,4\}$. The map $f$ is not one-to-one, because
+$f(-1)=f(1)$.
+\end{example}
+
+Note that $x \in S$ implies $f(x) \in f(S)$. The converse can fail: in the
+last example, $f(-2)$ lies in $f(\{-1,0,1,2\})$, but $-2$ does not lie in
+$\{-1,0,1,2\}$. The correct statement is
+\[
+  y \in f(S) \iff y=f(x) \text{ for some } x \in S.
+\]
+
+\begin{example}\label{ex:3.4.4}
+By Definition~\ref{def:3.3.20}, a function $f \colon X \to Y$ is onto if
+and only if $f(X)=Y$.
+\end{example}
+
+\lean{AnalysisIBook.Chapter3.range_eq_univ_iff}
+\leancaption{Lean proof of Example 3.4.4 (onto maps and range)}
+\begin{leancode}
+-- Lean proof of Example 3.4.4 (onto maps and range).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- A function `f : α → β` is surjective if and only if its range is
+`Set.univ`. -/
+theorem range_eq_univ_iff {α β : Type*} (f : α → β) :
+    Set.range f = Set.univ ↔ Function.Surjective f :=
+  Set.range_eq_univ
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{definition}[Inverse images]\label{def:3.4.5}
+Let $f \colon X \to Y$ be a function and let $U$ be a subset of $Y$. We
+define the \emph{inverse image} $f^{-1}(U)$ to be the set
+\[
+  f^{-1}(U) := \{x \in X : f(x) \in U\}.
+\]
+In other words, $f^{-1}(U)$ consists of all elements of $X$ that map
+into $U$, so $f(x) \in U \iff x \in f^{-1}(U)$.
+\end{definition}
+
+\begin{example}\label{ex:3.4.6}
+Let $f \colon \mathbb{N} \to \mathbb{N}$ be $f(x)=2x$. Then
+$f(\{1,2,3\})=\{2,4,6\}$, while $f^{-1}(\{1,2,3\})=\{1\}$. The forward
+image and the inverse image differ. Also
+$f(f^{-1}(\{1,2,3\}))=\{1,2,3\}$.
+\end{example}
+
+\begin{example}\label{ex:3.4.7}
+Let $f \colon \mathbb{Z} \to \mathbb{Z}$ be $f(x)=x^2$. Then
+$f^{-1}(\{0,1,4\})=\{-2,-1,0,1,2\}$. The map $f$ need not be invertible
+for $f^{-1}(U)$ to make sense. Images and inverse images need not undo
+each other. Here
+$f^{-1}(f(\{-1,0,1,2\}))=\{-1,0,1,2\}$.
+\end{example}
+
+\begin{remark}\label{rem:3.4.8}
+For a bijective function $f$, we have defined $f^{-1}$ in two ways. The
+two definitions agree; see Exercise~3.4.1.
+\end{remark}
+
+\begin{definition}[Axiom 3.11: power set axiom]\label{ax:3.11}
+Let $X$ and $Y$ be sets. Then there exists a set, written $Y^X$, that
+consists of all functions from $X$ to $Y$. Thus
+\[
+  f \in Y^X \iff (f \text{ is a function with domain } X
+  \text{ and codomain } Y).
+\]
+\end{definition}
+
+\begin{example}\label{ex:3.4.9}
+Let $X=\{4,7\}$ and $Y=\{0,1\}$. Then $Y^X$ has four functions. They send
+$(4,7)$ to $(0,0)$, $(0,1)$, $(1,0)$ and $(1,1)$, respectively. If $Y$ has
+$n$ elements and $X$ has $m$ elements, then $Y^X$ has $n^m$ elements; see
+Proposition~\ref{prop:3.6.14}(f).
+\end{example}
+
+\begin{lemma}\label{lem:3.4.10}
+Let $X$ be a set. Then the set $\{Y : Y \text{ is a subset of } X\}$ is a
+set. That is, there is a set $Z$ such that $Y \in Z \iff Y \subseteq X$
+for every object $Y$.
+\end{lemma}
+
+\begin{proof}
+See Exercise~3.4.6.
+\end{proof}
+
+\begin{remark}\label{rem:3.4.11}
+The set $\{Y : Y \subseteq X\}$ is the \emph{power set} of $X$, written
+$2^X$. For distinct objects $a,b,c$,
+\[
+  2^{\{a,b,c\}} = \{\emptyset,\{a\},\{b\},\{c\},
+    \{a,b\},\{a,c\},\{b,c\},\{a,b,c\}\}.
+\]
+The set $\{a,b,c\}$ has $3$ elements and its power set has $2^3=8$ elements.
+\end{remark}
+
+\lean{AnalysisIBook.Chapter3.card_power_set}
+\leancaption{Lean proof of Remark 3.4.11 (size of the power set)}
+\begin{leancode}
+-- Lean proof of Remark 3.4.11 (size of the power set).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For a finite type `α`, the power set of `α` has `2 ^ #(α)`
+elements. -/
+theorem card_power_set (α : Type*) [Fintype α] :
+    Fintype.card (Set α) = 2 ^ Fintype.card α :=
+  Fintype.card_set
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{definition}[Axiom 3.12: union]\label{ax:3.12}
+Let $A$ be a set whose elements are themselves sets. Then there exists a
+set $\bigcup A$ whose elements are exactly those objects that belong to
+some element of $A$:
+\[
+  x \in \bigcup A \iff (x \in S \text{ for some } S \in A).
+\]
+\end{definition}
+
+\begin{example}\label{ex:3.4.12}
+If $A=\{\{2,3\},\{3,4\},\{4,5\}\}$, then
+$\bigcup A=\{2,3,4,5\}$.
+\end{example}
+
+The axiom of union and the pair set axiom imply the union axiom for two sets
+(Exercise~3.4.8). Given a set $I$ and a set $A_\alpha$ for each
+$\alpha \in I$, we form the union
+\[
+  \bigcup_{\alpha \in I} A_\alpha := \bigcup \{A_\alpha : \alpha \in I\}.
+\]
+This is a set by replacement and union. For any object $y$,
+\[
+  y \in \bigcup_{\alpha \in I} A_\alpha
+  \iff (y \in A_\alpha \text{ for some } \alpha \in I).
+\]
+We call $I$ an \emph{index set}, its elements \emph{labels}, and the
+family $(A_\alpha)_{\alpha \in I}$ an indexed family of sets. If $I$ is
+empty, then the union is empty.
+
+We also form intersections of an indexed family, provided $I$ is
+non-empty. Pick some $\beta \in I$ and set
+\[
+  \bigcap_{\alpha \in I} A_\alpha
+  := \{x \in A_\beta : x \in A_\alpha \text{ for all } \alpha \in I\}.
+\]
+This is a set by specification. It does not depend on the choice of
+$\beta$ (Exercise~3.4.9). For any object $y$,
+\[
+  y \in \bigcap_{\alpha \in I} A_\alpha
+  \iff (y \in A_\alpha \text{ for all } \alpha \in I).
+\]
+
+\begin{remark}\label{rem:3.4.13}
+The axioms of set theory introduced here, excluding the contradictory
+Axiom~\ref{ax:3.9}, are the Zermelo--Fraenkel axioms. They are named
+after Ernst Zermelo (1871--1953) and Abraham Fraenkel (1891--1965). The
+axiom of choice, introduced in Section~8.4, gives the axioms of ZFC.
+\end{remark}
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:3.4.1}
+Let $f \colon X \to Y$ be bijective and let $f^{-1} \colon Y \to X$ be
+its inverse. Let $V$ be a subset of $Y$. Prove that the forward image of
+$V$ under $f^{-1}$ equals the inverse image of $V$ under $f$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.4.2}
+Let $f \colon X \to Y$ be a function, $S \subseteq X$ and $U \subseteq Y$.
+What can one say about $f^{-1}(f(S))$ and $S$? What about $f(f^{-1}(U))$
+and $U$? What about $f^{-1}(f(f^{-1}(U)))$ and $f^{-1}(U)$?
+\end{exercise}
+
+\begin{exercise}\label{exr:3.4.3}
+Let $A$ and $B$ be subsets of $X$, and let $f \colon X \to Y$ be a
+function. Show that $f(A \cap B) \subseteq f(A) \cap f(B)$ and
+$f(A) \setminus f(B) \subseteq f(A \setminus B)$, and that
+$f(A \cup B)=f(A) \cup f(B)$. Can the subset signs be replaced by
+equality in the first two statements?
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter3.image_union}
+\leancaption{Lean proof of Exercise 3.4.3 (image of a union)}
+\begin{leancode}
+-- Lean proof of Exercise 3.4.3 (image of a union).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For any function `f` and sets `A` and `B`, the image of `A ∪ B` is
+the union of the images. -/
+theorem image_union {α β : Type*} (f : α → β) (A B : Set α) :
+    f '' (A ∪ B) = f '' A ∪ f '' B :=
+  Set.image_union f A B
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter3.image_inter_subset}
+\leancaption{Lean proof of Exercise 3.4.3 (image of an intersection)}
+\begin{leancode}
+-- Lean proof of Exercise 3.4.3 (image of an intersection).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For any function `f`, the image of `A ∩ B` is a subset of
+`f '' A ∩ f '' B`. -/
+theorem image_inter_subset {α β : Type*} (f : α → β) (A B : Set α) :
+    f '' (A ∩ B) ⊆ f '' A ∩ f '' B := by
+  rintro y ⟨x, ⟨hA, hB⟩, rfl⟩
+  exact ⟨⟨x, hA, rfl⟩, ⟨x, hB, rfl⟩⟩
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{exercise}\label{exr:3.4.4}
+Let $f \colon X \to Y$ be a function, and let $U,V \subseteq Y$. Show that
+$f^{-1}(U \cup V)=f^{-1}(U) \cup f^{-1}(V)$,
+$f^{-1}(U \cap V)=f^{-1}(U) \cap f^{-1}(V)$, and
+$f^{-1}(U \setminus V)=f^{-1}(U) \setminus f^{-1}(V)$.
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter3.preimage_operations}
+\leancaption{Lean proof of Exercise 3.4.4 (inverse image laws)}
+\begin{leancode}
+-- Lean proof of Exercise 3.4.4 (inverse image laws).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For any function `f` and sets `U` and `V`, the inverse image of a
+union, an intersection or a difference is the union, intersection or
+difference of the inverse images. -/
+theorem preimage_operations {α β : Type*} (f : α → β) (U V : Set β) :
+    f ⁻¹' (U ∪ V) = f ⁻¹' U ∪ f ⁻¹' V ∧
+      f ⁻¹' (U ∩ V) = f ⁻¹' U ∩ f ⁻¹' V ∧
+      f ⁻¹' (U \ V) = f ⁻¹' U \ f ⁻¹' V := by
+  refine ⟨?_, ?_, ?_⟩
+  · ext x
+    exact Iff.rfl
+  · ext x
+    exact Iff.rfl
+  · ext x
+    exact Iff.rfl
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{exercise}\label{exr:3.4.5}
+Let $f \colon X \to Y$ be a function. Show that
+$f(f^{-1}(S))=S$ for every $S \subseteq Y$ if and only if $f$ is onto.
+Show that $f^{-1}(f(S))=S$ for every $S \subseteq X$ if and only if $f$
+is one-to-one.
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter3.preimage_image_eq_iff}
+\leancaption{Lean proof of Exercise 3.4.5 (inverse image of an image)}
+\begin{leancode}
+-- Lean proof of Exercise 3.4.5 (inverse image of an image).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- A function `f : α → β` is injective if and only if
+`f ⁻¹' (f '' S) = S` for every subset `S` of `α`. -/
+theorem preimage_image_eq_iff {α β : Type*} (f : α → β) :
+    (∀ S : Set α, f ⁻¹' (f '' S) = S) ↔ Function.Injective f := by
+  constructor
+  · intro h x y hxy
+    have hy : y ∈ f ⁻¹' (f '' ({x} : Set α)) := by
+      change f y ∈ f '' ({x} : Set α)
+      rw [← hxy]
+      exact ⟨x, rfl, rfl⟩
+    rw [h ({x} : Set α)] at hy
+    exact (Set.mem_singleton_iff.mp hy).symm
+  · intro hf S
+    exact Set.preimage_image_eq S hf
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{exercise}\label{exr:3.4.6}
+(i) Prove Lemma~\ref{lem:3.4.10}. Start with $\{0,1\}^X$ and use
+replacement, sending $f$ to $f^{-1}(\{1\})$.
+(ii) Show conversely that Axiom~\ref{ax:3.11} follows from the other
+axioms together with Lemma~\ref{lem:3.4.10}.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.4.7}
+Let $X$ and $Y$ be sets. A \emph{partial function} from $X$ to $Y$ is a
+function $f \colon X' \to Y'$ with $X' \subseteq X$ and $Y' \subseteq Y$.
+Show that the collection of all partial functions from $X$ to $Y$ is a
+set.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.4.8}
+Show that Axiom~\ref{ax:3.5} follows from Axioms~\ref{ax:3.1},
+\ref{ax:3.4} and \ref{ax:3.12}.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.4.9}
+Let $I$ be a set, and let each $\alpha \in I$ carry a set $A_\alpha$. Show
+that for $\beta,\beta' \in I$,
+\[
+  \{x \in A_\beta : x \in A_\alpha \text{ for all } \alpha \in I\}
+  = \{x \in A_{\beta'} : x \in A_\alpha \text{ for all } \alpha \in I\}.
+\]
+Thus the definition above does not depend on $\beta$. Explain why the
+membership description of the intersection is true.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.4.10}
+Let $I$ and $J$ be sets, and for all $\alpha \in I \cup J$ let $A_\alpha$
+be a set. Show that
+\[
+  \Bigl(\bigcup_{\alpha \in I} A_\alpha\Bigr)
+  \cup \Bigl(\bigcup_{\alpha \in J} A_\alpha\Bigr)
+  = \bigcup_{\alpha \in I \cup J} A_\alpha.
+\]
+If $I$ and $J$ are non-empty, show that
+\[
+  \Bigl(\bigcap_{\alpha \in I} A_\alpha\Bigr)
+  \cap \Bigl(\bigcap_{\alpha \in J} A_\alpha\Bigr)
+  = \bigcap_{\alpha \in I \cup J} A_\alpha.
+\]
+\end{exercise}
+
+\begin{exercise}\label{exr:3.4.11}
+Let $X$ be a set, let $I$ be a non-empty set, and for each $\alpha \in I$
+let $A_\alpha \subseteq X$. Show that
+\[
+  X \setminus \bigcup_{\alpha \in I} A_\alpha
+  = \bigcap_{\alpha \in I} (X \setminus A_\alpha)
+  \quad\text{and}\quad
+  X \setminus \bigcap_{\alpha \in I} A_\alpha
+  = \bigcup_{\alpha \in I} (X \setminus A_\alpha).
+\]
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter3.iUnion_de_morgan}
+\leancaption{Lean proof of Exercise 3.4.11 (De Morgan laws for families)}
+\begin{leancode}
+-- Lean proof of Exercise 3.4.11 (De Morgan laws for families).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For a non-empty index type `ι` and subsets `A i` of `α`, the
+complement in `X` of a union is the intersection of the complements,
+and dually for intersections. -/
+theorem iUnion_de_morgan {α ι : Type*} [Nonempty ι] (X : Set α)
+    (A : ι → Set α) :
+    X \ (⋃ i, A i) = ⋂ i, X \ A i ∧
+      X \ (⋂ i, A i) = ⋃ i, X \ A i :=
+  ⟨Set.sdiff_iUnion X A, Set.sdiff_iInter X A⟩
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\section{Cartesian Products}
+\label{sec:3.5}
+
+Besides union, intersection and difference, another basic operation on
+sets is the Cartesian product. We start with ordered pairs.
+
+\begin{definition}[Ordered pair]\label{def:3.5.1}
+If $x$ and $y$ are objects, we define the \emph{ordered pair} $(x,y)$ to
+be a new object with first component $x$ and second component $y$. Two
+ordered pairs are equal if and only if both components match:
+\[
+  (x,y)=(x',y') \iff (x=x' \text{ and } y=y').
+\]
+Thus $(3,5)=(2+1,3+2)$, while $(3,5)\neq(5,3)$. This differs from sets,
+where $\{3,5\}=\{5,3\}$.
+\end{definition}
+
+\begin{remark}\label{rem:3.5.2}
+This definition is partly an axiom, since it postulates that $(x,y)$
+exists for all objects $x$ and $y$. Exercise~3.5.1 constructs ordered
+pairs from sets alone.
+\end{remark}
+
+\begin{remark}\label{rem:3.5.3}
+Parentheses now also enclose ordered pairs. Context usually decides
+which use is meant.
+\end{remark}
+
+\begin{definition}[Cartesian product]\label{def:3.5.4}
+If $X$ and $Y$ are sets, the \emph{Cartesian product} $X \times Y$ is the
+collection of ordered pairs whose first component lies in $X$ and whose
+second component lies in $Y$:
+\[
+  X \times Y = \{(x,y) : x \in X,\ y \in Y\}.
+\]
+Equivalently, $a \in X \times Y$ if and only if $a=(x,y)$ for some $x \in X$
+and $y \in Y$.
+\end{definition}
+
+Exercise~3.5.1 shows that $X \times Y$ is a set.
+
+\begin{example}\label{ex:3.5.5}
+Let $X=\{1,2\}$ and $Y=\{3,4,5\}$. Then
+\[
+  X \times Y = \{(1,3),(1,4),(1,5),(2,3),(2,4),(2,5)\},
+\]
+while
+\[
+  Y \times X = \{(3,1),(4,1),(5,1),(3,2),(4,2),(5,2)\}.
+\]
+The two sets differ, though they have the same size.
+\end{example}
+
+A function $f \colon X \times Y \to Z$ may be viewed as a function of one
+variable on $X \times Y$ or as a function of two variables on $X$ and $Y$.
+We identify the two views and write $f(x,y)$ for $f((x,y))$. For example,
+the addition on $\mathbb{N}$ becomes a function $+ \colon \mathbb{N} \times
+\mathbb{N} \to \mathbb{N}$.
+
+We also define ordered triples by $(x,y,z):=((x,y),z)$.
+
+\begin{definition}[Ordered $n$-tuple and $n$-fold product]\label{def:3.5.6}
+Let $n$ be a natural number. An \emph{ordered $n$-tuple}
+$(x_i)_{1 \le i \le n}$, also written $(x_1,\ldots,x_n)$, is a collection
+of objects $x_i$, one for each natural number $i$ between $1$ and $n$. We
+call $x_i$ the $i$-th component. Two ordered $n$-tuples $(x_i)$ and
+$(y_i)$ are equal if and only if $x_i=y_i$ for all $1 \le i \le n$. If
+$(X_i)_{1 \le i \le n}$ is an ordered $n$-tuple of sets, we define their
+Cartesian product
+\[
+  \prod_{1 \le i \le n} X_i :=
+  \{(x_i)_{1 \le i \le n} : x_i \in X_i \text{ for all } 1 \le i \le n\}.
+\]
+We also write this product as $X_1 \times \cdots \times X_n$.
+\end{definition}
+
+\begin{remark}\label{rem:3.5.7}
+One may generalize this to infinite products; see Definition~8.4.1.
+\end{remark}
+
+\begin{example}\label{ex:3.5.8}
+Let $X_1=\{a_1,b_1\}$, $X_2=\{a_2,b_2\}$ and $X_3=\{a_3,b_3\}$. Then
+$X_1 \times X_2 \times X_3$ has the $8$ triples with first entry $a_1$
+or $b_1$, second entry $a_2$ or $b_2$, and third entry $a_3$ or $b_3$.
+The sets $(X_1 \times X_2) \times X_3$ and $X_1 \times (X_2 \times X_3)$
+also have $8$ elements, but their elements have different bracket
+patterns. There is a natural bijection between any two of these three
+sets, so in practice we identify them.
+\end{example}
+
+\begin{remark}\label{rem:3.5.9}
+An ordered list of $n$ objects is also called a finite sequence. Chapter~5 introduces
+infinite sequences.
+\end{remark}
+
+\begin{example}\label{ex:3.5.10}
+A $1$-entry list $(x)$ is identified with $x$. Thus $\prod_{1 \le i \le 1} X_i$
+is $X_1$. The empty product $\prod_{1 \le i \le 0} X_i$ is the singleton
+set $\{()\}$, whose only element is the empty list $()$. We write $X^n$
+for the $n$-fold product of $X$ with itself.
+\end{example}
+
+\begin{lemma}[Finite choice]\label{lem:3.5.11}
+Let $n \ge 1$ be a natural number, and for each $1 \le i \le n$ let $X_i$
+be a non-empty set. Then there exists an $n$-tuple $(x_i)_{1 \le i \le n}$
+with $x_i \in X_i$ for all $1 \le i \le n$. In other words, if each $X_i$
+is non-empty, then $\prod_{1 \le i \le n} X_i$ is non-empty.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter3.finite_choice}
+\leancaption{Lean proof of Lemma 3.5.11 (finite choice)}
+\begin{leancode}
+-- Lean proof of Lemma 3.5.11 (finite choice).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For any finite family of non-empty types, there is a choice function. -/
+theorem finite_choice {n : ℕ} {X : Fin n → Type*}
+    (h : ∀ i, Nonempty (X i)) : Nonempty (∀ i, X i) := by
+  classical
+  exact ⟨fun i => Classical.choice (h i)⟩
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{proof}
+We prove the claim by induction on $n$, starting with $n=1$. For $n=1$ the claim follows from
+Lemma~\ref{lem:3.1.5}. Suppose the claim holds for some $n$, and consider
+non-empty sets $X_1,\ldots,X_{n{++}}$. By the induction hypothesis there
+is a list of $n$ objects $(x_i)_{1 \le i \le n}$ with $x_i \in X_i$. By
+Lemma~\ref{lem:3.1.5} there is an object $a \in X_{n{++}}$. Define
+$y_i:=x_i$ for $1 \le i \le n$ and $y_{n{++}}:=a$. Then
+$(y_i)_{1 \le i \le n{++}}$ is a list of $n{++}$ objects with $y_i \in X_i$ for
+all $i$. This closes the induction.
+\end{proof}
+
+\begin{remark}\label{rem:3.5.12}
+The lemma does not extend automatically to infinitely many sets. That
+extension is the axiom of choice; see Section~8.4.
+\end{remark}
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:3.5.1}
+(i) Define $(x,y):=\{\{x\},\{x,y\}\}$ (the Kuratowski definition). Show
+that this satisfies the equality property of Definition~\ref{def:3.5.1}.
+(ii) Define $(x,y):=\{x,\{x,y\}\}$ (the short definition). Show that it
+also satisfies the equality property, using regularity.
+(iii) Show that $X \times Y$ is a set for any two sets $X$ and $Y$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.2}
+Define an ordered list of length $n$ to be an onto function
+$x \colon \{i \in \mathbb{N} : 1 \le i \le n\} \to X$. Write $x_i$ for
+$x(i)$, and write $x$ as $(x_i)_{1 \le i \le n}$. Verify that
+$(x_i)=(y_i)$ if and only if $x_i=y_i$ for all $i$. Also show that the
+product of a list of $n$ sets is a set.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.3}
+Show that the equality definitions for ordered pairs and ordered lists of
+length $n$ satisfy the reflexive, symmetric and transitive laws.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.4}
+Let $A,B,C$ be sets. Show that
+$A \times (B \cup C) = (A \times B) \cup (A \times C)$,
+$A \times (B \cap C) = (A \times B) \cap (A \times C)$ and
+$A \times (B \setminus C) = (A \times B) \setminus (A \times C)$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.5}
+Let $A,B,C,D$ be sets. Show that
+$(A \times B) \cap (C \times D) = (A \cap C) \times (B \cap D)$. Is it
+true that $(A \times B) \cup (C \times D) = (A \cup C) \times (B \cup D)$?
+Is it true that
+$(A \times B) \setminus (C \times D) = (A \setminus C) \times (B \setminus D)$?
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.6}
+Let $A,B,C,D$ be non-empty sets. Show that $A \times B \subseteq C \times D$
+if and only if $A \subseteq C$ and $B \subseteq D$. Show that
+$A \times B = C \times D$ if and only if $A=C$ and $B=D$. What happens
+when some or all sets may be empty?
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.7}
+Let $X$ and $Y$ be sets, with coordinate maps
+$\pi_1 \colon X \times Y \to X$ and $\pi_2 \colon X \times Y \to Y$
+given by $\pi_1(x,y):=x$ and $\pi_2(x,y):=y$. Show that for any functions
+$f \colon Z \to X$ and $g \colon Z \to Y$, there is exactly one function
+$h \colon Z \to X \times Y$ with $\pi_1 \circ h=f$ and
+$\pi_2 \circ h=g$. This $h$ is written $(f,g)$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.8}
+Let $X_1,\ldots,X_n$ be sets. Show that $\prod_{i=1}^n X_i$ is empty if
+and only if at least one $X_i$ is empty.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.9}
+Let $I$ and $J$ be sets, and let $A_\alpha$ for $\alpha \in I$ and
+$B_\beta$ for $\beta \in J$ be sets. Show that
+\[
+  \Bigl(\bigcup_{\alpha \in I} A_\alpha\Bigr) \cap
+  \Bigl(\bigcup_{\beta \in J} B_\beta\Bigr)
+  = \bigcup_{(\alpha,\beta) \in I \times J} (A_\alpha \cap B_\beta).
+\]
+What happens if one interchanges all union and intersection symbols?
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.10}
+Let $f \colon X \to Y$ be a function. Define its graph to be the subset
+$\{(x,f(x)) : x \in X\}$ of $X \times Y$.
+\begin{enumerate}
+  \item Show that two functions $f,\tilde{f} \colon X \to Y$ are equal if
+        and only if they have the same graph.
+  \item Let $G \subseteq X \times Y$ pass the vertical line test: for
+        each $x \in X$ there is exactly one $y \in Y$ with $(x,y) \in G$.
+        Show that there is exactly one function $f \colon X \to Y$ with
+        graph $G$.
+  \item Define a function as a triple $(X,Y,G)$, and show that this is
+        compatible with Definitions~\ref{def:3.3.1} and~\ref{def:3.3.8}.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.11}
+Show that Axiom~\ref{ax:3.11} follows from Lemma~\ref{lem:3.4.10} and the
+other axioms of set theory.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.12}
+Let $X$ be a set, let $f \colon \mathbb{N} \times X \to X$ be a function
+and let $c \in X$. Show that there is exactly one function
+$a \colon \mathbb{N} \to X$ with $a(0)=c$ and
+$a(n{++})=f(n,a(n))$ for all $n \in \mathbb{N}$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.5.13}
+Suppose we have a set $\mathbb{N}'$, an element $0' \in \mathbb{N}'$ and
+a successor operation $n' \mapsto n'{++'}$ on $\mathbb{N}'$ satisfying the
+Peano axioms. Show that there is a bijection $f \colon \mathbb{N} \to
+\mathbb{N}'$ with $f(0)=0'$ such that $f(n{++})=f(n){++'}$ for all $n$.
+\end{exercise}
+
+\section{Size of Sets}
+\label{sec:3.6}
+
+Chapter~2 defined the natural numbers by axioms. This section uses them to
+count the elements of a finite set. We first say when two sets have the
+same size. For example, the sets $\{1,2,3\}$ and $\{4,5,6\}$ have the same
+size. We match their elements: $1 \leftrightarrow 4$, $2 \leftrightarrow 5$
+and $3 \leftrightarrow 6$. Counting works this way.
+
+\begin{definition}[Equal size]\label{def:3.6.1}
+Two sets $X$ and $Y$ have \emph{equal size} (or equal cardinality) if
+there exists a bijection $f \colon X \to Y$.
+\end{definition}
+
+\begin{example}\label{ex:3.6.2}
+The sets $\{0,1,2\}$ and $\{3,4,5\}$ have equal size, since a bijection
+exists. We have not yet shown that $\{0,1,2\}$ and $\{3,4\}$ differ in
+size. One particular map between them fails to be a bijection, but another
+map might succeed. The definition makes sense for infinite sets too, even
+though we have not yet defined what a finite set is.
+\end{example}
+
+\begin{remark}\label{rem:3.6.3}
+Two sets can have equal size even when one contains the other. Let $X$ be
+the natural numbers and let $Y$ be the even natural numbers. The map
+$f \colon X \to Y$ with $f(n):=2n$ is a bijection. Thus $X$ and $Y$ have
+equal size, although $Y \subseteq X$.
+\end{remark}
+
+\begin{proposition}\label{prop:3.6.4}
+Let $X$, $Y$ and $Z$ be sets. Then $X$ has equal size with $X$. If $X$ has
+equal size with $Y$, then $Y$ has equal size with $X$. If $X$ has equal
+size with $Y$ and $Y$ has equal size with $Z$, then $X$ has equal size
+with $Z$.
+\end{proposition}
+
+\begin{proof}
+See Exercise~3.6.1. The identity map gives the first claim. The inverse
+of a bijection gives the second. A composition of two bijective maps gives the
+third.
+\end{proof}
+
+\begin{definition}\label{def:3.6.5}
+Let $n$ be a natural number. A set $X$ has \emph{size} $n$ (or
+\emph{cardinality} $n$) if it has equal size with
+$\{i \in \mathbb{N} : 1 \le i \le n\}$. We also say that $X$ has $n$
+elements.
+\end{definition}
+
+\begin{remark}\label{rem:3.6.6}
+One may use $\{i \in \mathbb{N} : i < n\}$ instead of
+$\{1,\ldots,n\}$. The map $i \mapsto i+1$ is a bijection between these
+sets.
+\end{remark}
+
+\begin{example}\label{ex:3.6.7}
+Let $a,b,c,d$ be distinct objects. Then $\{a,b,c,d\}$ has equal size with
+$\{1,2,3,4\}$, so it has size $4$. Similarly, $\{a\}$ has size $1$.
+\end{example}
+
+Could a set have two different sizes? The next proposition says no.
+
+\begin{proposition}[Uniqueness of size]\label{prop:3.6.8}
+Let $X$ be a set with size $n$. Then $X$ has no other size. That is, $X$
+does not have size $m$ for any $m \ne n$.
+\end{proposition}
+
+We need a lemma first.
+
+\begin{lemma}\label{lem:3.6.9}
+Suppose $n \ge 1$ and $X$ has size $n$. Then $X$ is non-empty. If
+$x \in X$, then $X \setminus \{x\}$ has size $n-1$.
+\end{lemma}
+
+\begin{proof}
+If $X$ were empty, there would be no bijection from $X$ to the non-empty
+set $\{1,\ldots,n\}$. Let $x \in X$. Choose a bijection
+$f \colon X \to \{1,\ldots,n\}$. Define $g \colon X \setminus \{x\} \to
+\{1,\ldots,n-1\}$ by
+\[
+  g(y) := \begin{cases}
+    f(y), & f(y) < f(x), \\
+    f(y)-1, & f(y) > f(x).
+  \end{cases}
+\]
+The value $f(y)$ cannot equal $f(x)$ because $y \ne x$ and $f$ is
+one-to-one. One checks that $g$ is a bijection. Thus $X \setminus \{x\}$
+has size $n-1$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:3.6.8}]
+We prove the claim by induction on $n$. For $n=0$, the set $X$ is empty and cannot have a
+non-zero size. Suppose the claim holds for $n$, and let $X$ have size
+$n{++}$. Suppose also that $X$ has size $m \ne n{++}$. By
+Lemma~\ref{lem:3.6.9}, $X$ is non-empty. Pick $x \in X$. Then
+$X \setminus \{x\}$ has size $n$ and also size $m-1$. By the induction
+hypothesis, $n=m-1$, so $m=n{++}$, a contradiction.
+\end{proof}
+
+Thus $\{0,1,2\}$ and $\{3,4\}$ do not have equal size. The first has size
+$3$ and the second has size $2$.
+
+\begin{definition}[Finite sets]\label{def:3.6.10}
+A set is \emph{finite} if it has size $n$ for some natural number $n$.
+Otherwise it is \emph{infinite}. For a finite set $X$, we write $\#(X)$
+for its size.
+\end{definition}
+
+\begin{example}\label{ex:3.6.11}
+The sets $\{0,1,2\}$ and $\{3,4\}$ are finite. The empty set is finite
+too. We have $\#(\{0,1,2\})=3$, $\#(\{3,4\})=2$ and $\#(\emptyset)=0$.
+\end{example}
+
+\begin{theorem}\label{thm:3.6.12}
+The set $\mathbb{N}$ of natural numbers is infinite.
+\end{theorem}
+
+\begin{proof}
+Suppose that $\mathbb{N}$ were finite, with $\#(\mathbb{N})=n$. By
+Lemma~\ref{lem:3.6.9}, the set $\mathbb{N} \setminus \{0\}$ would have
+size $n-1$. The map $x \mapsto x+1$ is a bijection from
+$\mathbb{N} \setminus \{0\}$ to $\mathbb{N}$, so $n=n-1$. This is a
+contradiction.
+\end{proof}
+
+\begin{remark}\label{rem:3.6.13}
+The same style of argument shows that any unbounded set is infinite. For
+instance, the rationals and the reals are infinite. Some infinite sets are
+larger than others; see Section~8.3.
+\end{remark}
+
+\begin{proposition}[Size rules]\label{prop:3.6.14}
+The following statements hold.
+\begin{enumerate}
+  \item Let $X$ be a finite set and $x \notin X$ an object. Then
+        $X \cup \{x\}$ is finite and $\#(X \cup \{x\})=\#(X)+1$.
+  \item Let $X$ and $Y$ be finite sets. Then $X \cup Y$ is finite and
+        $\#(X \cup Y) \le \#(X)+\#(Y)$. If $X \cap Y=\emptyset$, then
+        $\#(X \cup Y)=\#(X)+\#(Y)$.
+  \item Let $X$ be a finite set and $Y \subseteq X$. Then $Y$ is finite
+        and $\#(Y) \le \#(X)$. If $Y \subsetneq X$, then
+        $\#(Y) < \#(X)$.
+  \item If $X$ is finite and $f \colon X \to Y$, then $f(X)$ is finite
+        and $\#(f(X)) \le \#(X)$. Equality holds if and only if $f$ is
+        one-to-one.
+  \item Let $X$ and $Y$ be finite sets. Then $X \times Y$ is finite and
+        $\#(X \times Y)=\#(X)\cdot\#(Y)$.
+  \item Let $X$ and $Y$ be finite sets. Then $Y^X$ is finite and
+        $\#(Y^X)=\#(Y)^{\#(X)}$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter3.card_prod}
+\leancaption{Lean proof of Proposition 3.6.14(e) (size of a product)}
+\begin{leancode}
+-- Lean proof of Proposition 3.6.14(e) (size of a product).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For finite types `α` and `β`, the number of pairs in `α × β` is the
+product of the two sizes. -/
+theorem card_prod (α β : Type*) [Fintype α] [Fintype β] :
+    Fintype.card (α × β) = Fintype.card α * Fintype.card β :=
+  Fintype.card_prod α β
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter3.card_fun}
+\leancaption{Lean proof of Proposition 3.6.14(f) (number of functions)}
+\begin{leancode}
+-- Lean proof of Proposition 3.6.14(f) (number of functions).
+import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.Image
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter3
+
+/-- For finite types `α` and `β`, the number of functions `α → β` is
+`#(β) ^ #(α)`. -/
+theorem card_fun (α β : Type*) [DecidableEq α] [Fintype α] [Fintype β] :
+    Fintype.card (α → β) = Fintype.card β ^ Fintype.card α :=
+  Fintype.card_fun
+
+end AnalysisIBook.Chapter3
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~3.6.4. The Lean blocks above prove parts (e) and (f).
+\end{proof}
+
+\begin{remark}\label{rem:3.6.15}
+Proposition~\ref{prop:3.6.14} suggests another way to define arithmetic on
+natural numbers. One may define addition, multiplication and powers from
+unions, products and power sets. This gives cardinal arithmetic. We do not
+develop it here, but Exercises~3.6.5 and~3.6.6 give examples.
+\end{remark}
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:3.6.1}
+Prove Proposition~\ref{prop:3.6.4}.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.2}
+Show that a set $X$ has size $0$ if and only if $X=\emptyset$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.3}
+Let $n$ be a natural number and $f \colon \{1,\ldots,n\} \to \mathbb{N}$ a
+function. Show that there is a natural number $M$ with $f(i) \le M$ for
+all $1 \le i \le n$. Use this to give another proof that $\mathbb{N}$ is
+infinite.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.4}
+Prove Proposition~\ref{prop:3.6.14}.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.5}
+Let $A$ and $B$ be sets. Construct a bijection $A \times B \to B \times A$.
+Use Proposition~\ref{prop:3.6.14} to deduce Lemma~2.3.2.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.6}
+Let $A,B,C$ be sets. Construct a bijection between $(A^B)^C$ and
+$A^{B \times C}$. Deduce that $(a^b)^c=a^{bc}$ for natural numbers
+$a,b,c$. Also show that $a^b \cdot a^c=a^{b+c}$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.7}
+Let $A$ and $B$ be sets. Say that $A$ has lesser or equal size to $B$ if
+there is a one-to-one map $f \colon A \to B$. Show that for finite sets
+$A$ and $B$, this holds if and only if $\#(A) \le \#(B)$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.8}
+Let $A$ and $B$ be sets with a one-to-one map $f \colon A \to B$. Assume
+that $A$ is non-empty. Show that there is an onto map $g \colon B \to A$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.9}
+Let $A$ and $B$ be finite sets. Show that $A \cup B$ and $A \cap B$ are
+finite, and that
+$\#(A)+\#(B)=\#(A \cup B)+\#(A \cap B)$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.10}
+Let $A_1,\ldots,A_n$ be finite sets with
+$\#(\bigcup_{i=1}^n A_i) > n$. Show that some $A_i$ has at least $2$
+elements. This is the Pigeonhole Principle.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.11}
+Let $f \colon X \to Y$ be a function. Show that $f$ is one-to-one if and
+only if every subset $E \subseteq X$ with $\#(E)=2$ satisfies
+$\#(f(E))=2$.
+\end{exercise}
+
+\begin{exercise}\label{exr:3.6.12}
+For a natural number $n$, let $S_n$ be the set of all bijective maps
+$\varphi \colon \{1,\ldots,n\} \to \{1,\ldots,n\}$.
+\begin{enumerate}
+  \item Show that $S_n$ is finite and
+        $\#(S_{n{++}})=(n{++})\cdot\#(S_n)$.
+  \item Define $0!:=1$ and $(n{++})!:=(n{++})\cdot n!$. Show that
+        $\#(S_n)=n!$ for all $n$.
+\end{enumerate}
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{enumerate}
+  \item \textbf{Exercise~3.1.5.} If $A \subseteq B$, then
+        $A \cup B \subseteq B$ and $B \subseteq A \cup B$, so $A \cup B=B$.
+        If $A \cup B=B$, then $A \cap B \subseteq A$, and every $x \in A$
+        lies in $B$, so $A \subseteq A \cap B$ and $A \cap B=A$. If
+        $A \cap B=A$, then each $x \in A$ lies in $B$, so $A \subseteq B$.
+  \item \textbf{Exercise~3.2.2.} If $A \in A$, then the set $\{A\}$ is
+        non-empty. By regularity some element of $\{A\}$ is not a set or
+        has empty intersection with $\{A\}$. The only element is $A$, and
+        $A \cap \{A\}=\{A\}$ is non-empty. This is a contradiction. For
+        two sets $A$ and $B$, assume $A \in B$ and $B \in A$. Then the set
+        $\{A,B\}$ has an element sharing no element with it, by regularity.
+        But $A$ contains $B$ and $B$ contains $A$, so both elements share
+        an element with $\{A,B\}$.
+  \item \textbf{Exercise~3.3.3.} The empty function $\emptyset \to X$ is
+        one-to-one for every $X$. It is onto exactly when $X=\emptyset$.
+        It is bijective exactly when $X=\emptyset$.
+  \item \textbf{Exercise~3.3.5.} If $g \circ f$ is one-to-one, then
+        $f(x)=f(x')$ gives $g(f(x))=g(f(x'))$, so $x=x'$. The map $g$
+        need not be one-to-one. For example, take $X=\{1\}$, $Y=\{1,2\}$
+        and $Z=\{1\}$, with $f(1)=1$, $g(1)=g(2)=1$. If $g \circ f$ is
+        onto, then for each $z \in Z$ there is $x \in X$ with
+        $g(f(x))=z$, so $g$ is onto. The map $f$ need not be onto.
+  \item \textbf{Exercise~3.4.3.} If $y \in f(A \cap B)$, then
+        $y=f(x)$ with $x \in A \cap B$. Then $y \in f(A)$ and
+        $y \in f(B)$. Take $X=\{1,2\}$, $Y=\{1\}$, $f(1)=f(2)=1$,
+        $A=\{1\}$ and $B=\{2\}$. Then $f(A \cap B)=\emptyset$, while
+        $f(A) \cap f(B)=\{1\}$. The union statement follows from the
+        definition: $f(x) \in f(A \cup B)$ exactly when $x \in A$ or
+        $x \in B$.
+  \item \textbf{Exercise~3.6.2.} If $X$ has size $0$, there is a
+        bijection to $\emptyset$, so $X=\emptyset$. If $X=\emptyset$, the
+        empty map is a bijection to the set $\{i \in \mathbb{N} : 1 \le
+        i \le 0\}=\emptyset$.
+  \item \textbf{Exercise~3.6.8.} Pick $a_0 \in A$ and fix it. Define
+        $g \colon B \to A$ by $g(b):=f^{-1}(b)$ when $b$ lies in the image
+        of $f$, and $g(b):=a_0$ otherwise. Every $a \in A$ equals
+        $g(f(a))$, so $g$ is onto.
+\end{enumerate}

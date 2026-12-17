@@ -1,0 +1,261 @@
+\chapter{Notation}
+\label{page:notation}
+
+This chapter collects the notation used in the book. Each symbol is defined
+where it first appears, and this list serves as an index for the reader.
+
+\section*{Conventions}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item The natural numbers are $\mathbb{N}=\{0,1,2,\dots\}$. The integers are
+        $\mathbb{Z}$, the rationals are $\mathbb{Q}$, and the reals are
+        $\mathbb{R}$.
+  \item A sequence of real numbers is written $(a_n)_{n=0}^{\infty}$, or
+        $(a_n)$ when the index set is clear. We write $a_n \to L$ or
+        $\lim_{n\to\infty} a_n = L$ when the sequence converges to $L$.
+  \item For a set $E \subseteq \mathbb{R}$, $\sup E$ is the least upper bound
+        and $\inf E$ is the greatest lower bound. When the maximum or minimum
+        exists, we write $\max E$ or $\min E$.
+  \item For a function $f \colon X \to Y$ and a set $E \subseteq X$, $f(E)$
+        is the image of $E$. For $U \subseteq Y$, $f^{-1}(U)$ is the inverse
+        image of $U$.
+  \item Intervals are written $[a,b]$, $(a,b)$, $[a,b)$, $(a,b]$, and
+        $[a,\infty)$, $(-\infty,b]$.
+  \item A finite sum is $\sum_{n=m}^{N} a_n$, and an infinite series is
+        $\sum_{n=m}^{\infty} a_n$.
+  \item The derivative of $f$ at $x$ is $f'(x)$. The Riemann integral of $f$
+        over $[a,b]$ is $\int_a^b f$.
+  \item The letters $\varepsilon$ and $\delta$ always denote positive real
+        numbers in limits and continuity statements.
+\end{itemize}
+
+\section*{Core symbols}
+
+\begin{description}[leftmargin=9em, labelsep=0.5em, itemsep=1pt]
+  \item[$\mathbb{N},\ \mathbb{Z},\ \mathbb{Q},\ \mathbb{R},\ \mathbb{C}$]
+        the natural numbers, integers, rationals, reals and complex numbers.
+  \item[$(a_n),\ (a_n)_{n=0}^{\infty}$] a sequence of real numbers.
+  \item[$a_n \to L,\ \lim_{n\to\infty} a_n = L$] the sequence $(a_n)$
+        converges to the limit $L$.
+  \item[$\lim_{x\to c} f(x)$] the limit of $f$ at the point $c$.
+  \item[$\sup E,\ \inf E$] the least upper bound and the greatest lower bound
+        of a nonempty set $E \subseteq \mathbb{R}$.
+  \item[$\max E,\ \min E$] the maximum and the minimum of $E$, when they
+        exist.
+  \item[{$[a,b],\ (a,b)$}] closed and open intervals with endpoints $a$ and $b$.
+  \item[$\sum_{n=m}^{N} a_n,\ \sum_{n=m}^{\infty} a_n$] a finite sum and an
+        infinite series.
+  \item[$f \colon X \to Y,\ f(E),\ f^{-1}(U)$] a function, the image of a set
+        $E$, and the inverse image of a set $U$.
+  \item[$f'(x),\ f'(c)$] the derivative of $f$ at $x$ or at $c$.
+  \item[$\int_a^b f,\ \int_a^b f(x)\,dx$] the Riemann integral of $f$ over
+        the interval $[a,b]$.
+  \item[$\varepsilon,\ \delta,\ \eta$] positive real numbers in a limit, a
+        continuity statement or a uniform continuity statement.
+  \item[$\mathcal{P}(X)$] the power set of $X$, the set of all subsets of $X$.
+  \item[$X \times Y,\ \prod_{i\in I} X_i$] a Cartesian product of two sets or
+        of a family of sets.
+  \item[$\bigcup_{i\in I} A_i,\ \bigcap_{i\in I} A_i$] a union or an
+        intersection of a family of sets.
+\end{description}
+
+\section*{Lean symbols}
+
+The Lean 4 listings use the standard notations of Mathlib. The tables below
+list every non-ASCII symbol and the main ASCII syntax that appears in the Lean
+code. For each symbol they give the LaTeX command, the Unicode code point,
+the Lean input escape where Mathlib documents one, and the meaning. In the
+Lean editor, Greek letters are typed by their names (for example
+\verb|\alpha|). The input escapes in the tables are typed after a backslash;
+any symbol can also be pasted from its Unicode code point.
+
+\subsection*{Logic, sets and functions}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llllp{2.30in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{⟶} & \verb|\longrightarrow| & U+27F6 & --- & function type $X \longrightarrow Y$ or map arrow \\
+\texttt{→} & \verb|\to| & U+2192 & \verb|\to| & function type or implication \\
+\texttt{←} & \verb|\leftarrow| & U+2190 & --- & arrow in the opposite direction \\
+\texttt{↔} & \verb|\leftrightarrow| & U+2194 & \verb|\leftrightarrow| & logical equivalence \\
+\texttt{⇔} & \verb|\Leftrightarrow| & U+21D4 & --- & ``if and only if'' in comments \\
+\texttt{↦} & \verb|\mapsto| & U+21A6 & \verb|\mapsto| & the map $x \mapsto f(x)$ \\
+\texttt{∀} & \verb|\forall| & U+2200 & \verb|\forall| & for all \\
+\texttt{∃} & \verb|\exists| & U+2203 & \verb|\exists| & there exists \\
+\texttt{∧} & \verb|\wedge| & U+2227 & --- & and \\
+\texttt{∨} & \verb|\vee| & U+2228 & --- & or \\
+\texttt{¬} & \verb|\neg| & U+00AC & --- & not \\
+\texttt{≤} & \verb|\le| & U+2264 & \verb|\le| & less than or equal \\
+\texttt{≥} & \verb|\ge| & U+2265 & \verb|\ge| & greater than or equal \\
+\texttt{≠} & \verb|\ne| & U+2260 & \verb|\ne| & not equal \\
+\texttt{∈} & \verb|\in| & U+2208 & \verb|\in| & element of \\
+\texttt{⊆} & \verb|\subseteq| & U+2286 & \verb|\subseteq| & subset of or equal \\
+\texttt{∪} & \verb|\cup| & U+222A & \verb|\cup| & union \\
+\texttt{∩} & \verb|\cap| & U+2229 & \verb|\cap| & intersection \\
+\texttt{∅} & \verb|\emptyset| & U+2205 & \verb|\emptyset| & empty set \\
+\texttt{≅} & \verb|\cong| & U+2245 & \verb|\cong| & isomorphism \\
+\texttt{≃} & \verb|\simeq| & U+2243 & --- & equivalence of types \\
+\texttt{×} & \verb|\times| & U+00D7 & \verb|\times| & product of types or sets \\
+\texttt{∘} & \verb|\circ| & U+2218 & --- & composition of functions \\
+\texttt{⟨} \texttt{⟩} & \verb|\langle| \verb|\rangle| & U+27E8 U+27E9 & --- & pair or anonymous constructor \\
+\texttt{·} & \verb|\cdot| & U+00B7 & --- & focusing dot: one case of a proof \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Numbers, limits and calculus}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llllp{2.30in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{ℕ} & \verb|\mathbb{N}| & U+2115 & \verb|\N| & the natural numbers \\
+\texttt{ℤ} & \verb|\mathbb{Z}| & U+2124 & \verb|\Z| & the integers \\
+\texttt{ℚ} & \verb|\mathbb{Q}| & U+211A & \verb|\Q| & the rational numbers \\
+\texttt{ℝ} & \verb|\mathbb{R}| & U+211D & \verb|\R| & the real numbers \\
+\texttt{ℂ} & \verb|\mathbb{C}| & U+2102 & --- & the complex numbers \\
+\texttt{∞} & \verb|\infty| & U+221E & \verb|\infty| & the extended real numbers \\
+\texttt{ε} & \verb|\epsilon| & U+03B5 & \verb|\epsilon| & positive real in a limit \\
+\texttt{δ} & \verb|\delta| & U+03B4 & \verb|\delta| & positive real in a continuity proof \\
+\texttt{∑} & \verb|\sum| & U+2211 & \verb|\sum| & finite sum or series \\
+\texttt{∏} & \verb|\prod| & U+220F & \verb|\prod| & finite product \\
+\texttt{∫} & \verb|\int| & U+222B & \verb|\int| & Riemann integral \\
+\texttt{′} & --- & U+2032 & --- & derivative, as in $f'(x)$ \\
+\texttt{⁻¹} & \verb|$^{-1}$| & U+207B U+00B9 & --- & inverse or inverse image \\
+\texttt{→} & \verb|\to| & U+2192 & \verb|\to| & convergence $a_n \to L$ \\
+\texttt{∣} & \verb|\mid| & U+2223 & --- & divides, as in $m \mid n$ \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Greek letters}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lllll@{}}
+\hline
+Symbol & LaTeX & Lean input & Unicode & Name \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Lean input & Unicode & Name \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{α} & \verb|\alpha| & \verb|\alpha| & U+03B1 & alpha \\
+\texttt{β} & \verb|\beta| & \verb|\beta| & U+03B2 & beta \\
+\texttt{γ} & \verb|\gamma| & \verb|\gamma| & U+03B3 & gamma \\
+\texttt{δ} & \verb|\delta| & \verb|\delta| & U+03B4 & delta \\
+\texttt{ε} & \verb|\epsilon| & \verb|\epsilon| & U+03B5 & epsilon \\
+\texttt{ζ} & \verb|\zeta| & \verb|\zeta| & U+03B6 & zeta \\
+\texttt{η} & \verb|\eta| & \verb|\eta| & U+03B7 & eta \\
+\texttt{θ} & \verb|\theta| & \verb|\theta| & U+03B8 & theta \\
+\texttt{ι} & \verb|\iota| & \verb|\iota| & U+03B9 & iota \\
+\texttt{λ} & \verb|\lambda| & \verb|\lambda| & U+03BB & lambda \\
+\texttt{μ} & \verb|\mu| & \verb|\mu| & U+03BC & mu \\
+\texttt{ν} & \verb|\nu| & \verb|\nu| & U+03BD & nu \\
+\texttt{π} & \verb|\pi| & \verb|\pi| & U+03C0 & pi \\
+\texttt{ρ} & \verb|\rho| & \verb|\rho| & U+03C1 & rho \\
+\texttt{σ} & \verb|\sigma| & \verb|\sigma| & U+03C3 & sigma \\
+\texttt{τ} & \verb|\tau| & \verb|\tau| & U+03C4 & tau \\
+\texttt{φ} & \verb|\phi| & \verb|\phi| & U+03C6 & phi \\
+\texttt{χ} & \verb|\chi| & \verb|\chi| & U+03C7 & chi \\
+\texttt{ψ} & \verb|\psi| & \verb|\psi| & U+03C8 & psi \\
+\texttt{ω} & \verb|\omega| & \verb|\omega| & U+03C9 & omega \\
+\texttt{Δ} & \verb|\Delta| & \verb|\Delta| & U+0394 & Delta \\
+\texttt{Φ} & \verb|\Phi| & \verb|\Phi| & U+03A6 & Phi \\
+\texttt{Ω} & \verb|\Omega| & \verb|\Omega| & U+03A9 & Omega \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{ASCII syntax}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lp{4.8in}@{}}
+\hline
+Syntax & Meaning \\
+\hline
+\endfirsthead
+\hline
+Syntax & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{:=} & defines a value, a function or a theorem \\
+\texttt{=>} & function arrow in \texttt{fun x => e} and in match arms \\
+\texttt{by} & starts a tactic proof \\
+\texttt{fun} & lambda abstraction \\
+\texttt{where} & introduces the fields of a structure or an instance \\
+\texttt{\_} & placeholder for a term that Lean infers \\
+\texttt{--} & line comment \\
+\texttt{/-- ... -/} & documentation comment above a declaration \\
+\texttt{/- ... -/} & block comment \\
+\texttt{\#check} & asks Lean for the type of a term \\
+\texttt{\#eval} & runs a computation and prints the result \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Other letters and symbols}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llllp{2.30in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{ô} & \verb+\^o+ & U+00F4 & --- & letter o with a circumflex, a variable \\
+\texttt{κ} & \verb+\kappa+ & U+03BA & \verb+\kappa+ & Greek kappa, a cardinal or index \\
+\texttt{ᶠ} & --- & U+1DA0 & --- & superscript f, a function index \\
+\texttt{‖} & \verb+\|+ & U+2016 & --- & norm of a vector \\
+\texttt{•} & \verb+\bullet+ & U+2022 & --- & bullet separator \\
+\texttt{₀} & \verb+$_0$+ & U+2080 & --- & subscript zero, as in $a_0$ \\
+\texttt{↓} & \verb+\downarrow+ & U+2193 & \verb+\downarrow+ & downwards arrow \\
+\texttt{↥} & --- & U+21A5 & --- & coercion to a subtype \\
+\texttt{∉} & \verb+\notin+ & U+2209 & --- & is not an element of \\
+\texttt{⊢} & \verb+\vdash+ & U+22A2 & --- & goal marker in a tactic proof \\
+\texttt{⋂} & \verb+\bigcap+ & U+22C2 & --- & intersection of a family of sets \\
+\texttt{⋃} & \verb+\bigcup+ & U+22C3 & --- & union of a family of sets \\
+\texttt{⌊} \texttt{⌋} & \verb+\lfloor+ \verb+\rfloor+ & U+230A U+230B & --- & floor brackets \\
+\texttt{▸} & --- & U+25B8 & --- & triangle right, a rewriting/term marker \\
+\texttt{⨆} & \verb+\bigsqcup+ & U+2A06 & --- & supremum of a family \\
+\texttt{𝓝} & --- & U+1D4DD & --- & the neighbourhood filter \\
+\texttt{𝕜} & --- & U+1D55C & --- & a field (blackboard k) \\
+\hline
+\end{longtable}
+\endgroup

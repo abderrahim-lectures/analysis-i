@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analysis I — An Undergraduate Rewrite</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 8.5in; height: 11in; overflow: hidden; }
+  body {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    font-family: 'Inter', 'DejaVu Sans', sans-serif;
+    color: #221a4a;
+    background:
+      radial-gradient(62% 50% at 88% 8%, rgba(194,71,122,0.12) 0%, rgba(194,71,122,0) 62%),
+      radial-gradient(60% 52% at 6% 94%, rgba(94,80,176,0.14) 0%, rgba(94,80,176,0) 64%),
+      linear-gradient(160deg, #fbf9ff 0%, #f1edfb 52%, #e7e1f6 100%);
+    position: relative;
+  }
+  .grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(34,26,74,0.055) 1px, transparent 1px); background-size: 6px 6px; pointer-events: none; }
+  .frame { position: absolute; inset: 0.42in; border: 1.2px solid rgba(34,26,74,0.22); border-radius: 4px; }
+  .frame::before { content: ""; position: absolute; left: 0.26in; top: 0.26in; width: 0.68in; height: 4px; border-radius: 2px; background: #c2477a; }
+  .frame::after { content: ""; position: absolute; right: 0.26in; top: 0.26in; width: 0.32in; height: 4px; border-radius: 2px; background: #5e50b0; }
+  .content { position: absolute; inset: 0.72in 0.72in 0.62in 0.72in; display: flex; flex-direction: column; }
+  .kicker { font-size: 9.5pt; letter-spacing: 0.22em; text-transform: uppercase; color: #5c5484; font-weight: 600; margin-top: 0.08in; }
+  .kicker .dot { color: #c2477a; padding: 0 0.35em; }
+  h1 { margin: 0.28in 0 0 0; font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 78pt; line-height: 0.95; letter-spacing: -0.028em; color: #221a4a; }
+  h1 .accent { color: #c2477a; }
+  h1 .roman { font-family: 'EB Garamond', 'DejaVu Serif', serif; font-weight: 700; font-size: 0.94em; }
+  .subtitle { margin-top: 0.18in; font-family: 'EB Garamond', 'DejaVu Serif', serif; font-style: italic; font-size: 26pt; color: #4a4270; }
+  .rule { width: 1.2in; height: 3px; margin-top: 0.22in; border-radius: 2px; background: linear-gradient(90deg, #c2477a, #5e50b0); }
+  .hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 0.04in; }
+  #stage { position: relative; width: 600px; height: 424px; flex: none; }
+  #stage svg { display: block; width: 600px; height: 424px; }
+  #stage .lbl { position: absolute; transform: translateY(-50%); white-space: nowrap; color: #221a4a; font-size: 18px; }
+  #stage .lbl.small { font-size: 15.5px; }
+  #stage .lbl.rose { color: #b22f68; }
+  #stage .lbl.violet { color: #5446a8; }
+  #stage .lbl-top { transform: none; }
+  #caption { margin-top: 0.04in; font-size: 14.5pt; color: #4a4270; }
+  #caption .katex { font-size: 15pt !important; }
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; border-top: 1.2px solid rgba(34,26,74,0.22); padding-top: 0.16in; }
+  .author { font-size: 18pt; font-weight: 600; letter-spacing: -0.005em; color: #221a4a; }
+  .affil { font-size: 8.6pt; line-height: 1.35; color: #5c5484; margin-top: 4px; }
+  .meta { font-size: 8.4pt; letter-spacing: 0.10em; text-transform: uppercase; color: #7a7298; margin-top: 6px; }
+  .right { text-align: right; }
+  .support { display: flex; align-items: center; justify-content: flex-end; gap: 0.14in; }
+  .support img { width: 0.60in; height: 0.60in; border-radius: 50%; }
+  .support .txt { font-size: 9.4pt; line-height: 1.35; color: #4a4270; letter-spacing: 0.02em; text-align: right; }
+  .support .txt b { display: block; font-weight: 600; color: #221a4a; }
+  .url { font-size: 7.6pt; color: #5c5484; margin-top: 9px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="frame"></div>
+<div class="content">
+  <div class="kicker">Texts and Readings in Mathematics 37 <span class="dot">•</span> Undergraduate Edition</div>
+  <h1>Analysis <span class="accent roman">I</span></h1>
+  <div class="subtitle">An Undergraduate Rewrite</div>
+  <div class="rule"></div>
+
+  <div class="hero">
+    <div id="stage">
+      <svg width="600" height="424" viewBox="0 0 600 424" xmlns="http://www.w3.org/2000/svg" aria-label="A sequence of real numbers converges inside nested epsilon bands around its limit L">
+        <!-- nested epsilon bands around the limit L at y = 200 -->
+        <rect x="55" y="110" width="425" height="180" fill="#c2477a" opacity="0.10"/>
+        <rect x="55" y="155" width="425" height="90" fill="#7b6cc4" opacity="0.15"/>
+        <rect x="55" y="178" width="425" height="44" fill="#e2a23b" opacity="0.24"/>
+        <line x1="55" y1="110" x2="480" y2="110" stroke="#c2477a" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.8"/>
+        <line x1="55" y1="290" x2="480" y2="290" stroke="#c2477a" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.8"/>
+        <line x1="55" y1="155" x2="480" y2="155" stroke="#7b6cc4" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.85"/>
+        <line x1="55" y1="245" x2="480" y2="245" stroke="#7b6cc4" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.85"/>
+        <!-- axes -->
+        <line x1="55" y1="360" x2="480" y2="360" stroke="#221a4a" stroke-width="2.4"/>
+        <polygon points="488,360 474,353 474,367" fill="#221a4a"/>
+        <line x1="55" y1="360" x2="55" y2="52" stroke="#221a4a" stroke-width="2.4"/>
+        <polygon points="55,42 48,56 62,56" fill="#221a4a"/>
+        <!-- limit line -->
+        <line x1="55" y1="200" x2="480" y2="200" stroke="#221a4a" stroke-width="1.8" stroke-dasharray="9 6"/>
+        <!-- integer ticks on the index axis -->
+        <g stroke="#7a7298" stroke-width="1.4">
+          <line x1="85" y1="360" x2="85" y2="367"/>
+          <line x1="126" y1="360" x2="126" y2="367"/>
+          <line x1="167" y1="360" x2="167" y2="367"/>
+          <line x1="208" y1="360" x2="208" y2="367"/>
+          <line x1="249" y1="360" x2="249" y2="367"/>
+          <line x1="290" y1="360" x2="290" y2="367"/>
+          <line x1="331" y1="360" x2="331" y2="367"/>
+          <line x1="372" y1="360" x2="372" y2="367"/>
+          <line x1="413" y1="360" x2="413" y2="367"/>
+          <line x1="454" y1="360" x2="454" y2="367"/>
+        </g>
+        <!-- sequence values approaching L -->
+        <polyline points="85,128 126,256 167,160 208,230 249,176 290,218 331,186 372,211 413,192 454,206"
+                  fill="none" stroke="#7b6cc4" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.62"/>
+        <g fill="#221a4a" stroke="#fbf9ff" stroke-width="2.4">
+          <circle cx="85" cy="128" r="6.5"/>
+          <circle cx="126" cy="256" r="6.5"/>
+          <circle cx="167" cy="160" r="6.5"/>
+          <circle cx="208" cy="230" r="6.5"/>
+          <circle cx="249" cy="176" r="6.5"/>
+          <circle cx="290" cy="218" r="6.5"/>
+          <circle cx="331" cy="186" r="6.5"/>
+          <circle cx="372" cy="211" r="6.5"/>
+          <circle cx="413" cy="192" r="6.5"/>
+        </g>
+        <circle cx="454" cy="206" r="7.5" fill="#c2477a" stroke="#fbf9ff" stroke-width="2.4"/>
+      </svg>
+      <span class="lbl lbl-top" id="lbl-an" style="left:12px; top:20px;"></span>
+      <span class="lbl" id="lbl-n" style="left:490px; top:360px;"></span>
+      <span class="lbl" id="lbl-L" style="left:492px; top:200px;"></span>
+      <span class="lbl rose" id="lbl-Lpe" style="left:492px; top:110px;"></span>
+      <span class="lbl rose" id="lbl-Lme" style="left:492px; top:290px;"></span>
+      <span class="lbl violet small" id="lbl-Lpe2" style="left:492px; top:155px;"></span>
+      <span class="lbl violet small" id="lbl-Lme2" style="left:492px; top:245px;"></span>
+    </div>
+    <div id="caption"></div>
+  </div>
+
+  <div class="foot">
+    <div>
+      <div class="author">Abderrahim Adrabi</div>
+      <div class="affil">Faculty of Sciences and Faculty of Educational Sciences<br>Mohammed V University in Rabat, Morocco</div>
+      <div class="meta">Chapters 1–11 &amp; Appendices A–B&ensp;·&ensp;Version v0.1</div>
+    </div>
+    <div class="right">
+      <div class="support">
+        <div class="txt"><b>Supported by</b>Open Math OS</div>
+        <img src="openmathos-logo.png" alt="Open Math OS">
+      </div>
+      <div class="url">github.com/abderrahim-lectures/analysis-i</div>
+    </div>
+  </div>
+</div>
+<script src="katex/katex.min.js"></script>
+<script>
+  const labels = [
+    ['lbl-an', 'a_n'],
+    ['lbl-n', 'n'],
+    ['lbl-L', 'L'],
+    ['lbl-Lpe', 'L + \\varepsilon'],
+    ['lbl-Lme', 'L - \\varepsilon'],
+    ['lbl-Lpe2', 'L + \\varepsilon/2'],
+    ['lbl-Lme2', 'L - \\varepsilon/2'],
+  ];
+  for (const [id, tex] of labels) {
+    katex.render(tex, document.getElementById(id), { throwOnError: false });
+  }
+  katex.render(
+    '\\forall\\,\\varepsilon>0\\ \\exists N\\ \\forall n\\ge N:\\ \\lvert a_n - L\\rvert < \\varepsilon',
+    document.getElementById('caption'), { throwOnError: false });
+  window.__coverReady = true;
+</script>
+</body>
+</html>

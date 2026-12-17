@@ -1,0 +1,1531 @@
+\chapter{Differentiation of Functions}
+\label{chap:10}
+
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+We now start the rigorous treatment of calculus. The first central notion is
+the derivative. In geometry, the derivative is the slope of the tangent line
+to a graph. We define it using limits of difference quotients.
+This analytic approach has two advantages. First, it does not need the
+axioms of geometry. Second, it extends to functions of several variables and
+to vector-valued functions. Geometric intuition is useful in low dimensions.
+Analytic rigor helps us extend that intuition to more abstract settings.
+This chapter follows \cite[Chapter 10]{analysis-i}.
+
+\section{Basic Definitions}
+\label{sec:10.1}
+\setcounter{exercise}{0}
+
+Consider the function $f(x):=x^2$ near $x_0=2$. The slope of the line
+through the two points $(x_0,f(x_0))$ and $(x,f(x))$ is
+\[
+  \frac{f(x)-f(x_0)}{x-x_0}=\frac{x^2-x_0^2}{x-x_0}.
+\]
+For $x\ne x_0$ this equals $x+x_0$, which tends to $2x_0$ as $x\to x_0$.
+We call $2x_0$ the derivative of $f$ at $x_0$. We now give the general
+definition.
+
+\begin{definition}[Differentiability at a point]
+\label{def:10.1.1}
+Let $X$ be a subset of $\mathbb{R}$, and let $x_0\in X$ be an element of
+$X$ which is also a limit point of $X$. Let $f\colon X\to\mathbb{R}$ be a
+function. If the limit
+\[
+  \lim_{x\to x_0;\,x\in X\setminus\{x_0\}}\frac{f(x)-f(x_0)}{x-x_0}
+\]
+converges to some real number $L$, we say that $f$ is differentiable at
+$x_0$ on $X$ with derivative $L$, and we write $f'(x_0):=L$. If the limit
+does not exist, or if $x_0\notin X$ or $x_0$ is not a limit point of $X$,
+we leave $f'(x_0)$ undefined and say that $f$ is not differentiable at
+$x_0$ on $X$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter10.HasDerivativeOn}
+\leancaption{Lean definition: differentiability at a point (Definition 10.1.1)}
+\begin{leancode}
+-- Lean definition: differentiability at a point (Definition 10.1.1).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Definition 10.1.1: the difference quotient of `f` at `x0` over `X` tends
+to `L` at `x0`. -/
+def HasDerivativeOn (f : ℝ → ℝ) (X : Set ℝ) (x0 L : ℝ) : Prop :=
+  HasDerivWithinAt f L X x0
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+\lean{AnalysisIBook.Chapter10.hasDerivWithinAt_iff_eps}
+\leancaption{Lean proof: the derivative as a limit of difference quotients (Definition 10.1.1)}
+\begin{leancode}
+-- Lean proof: the derivative as a limit of difference quotients (Definition 10.1.1).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Definition 10.1.1: the derivative is the limit of the difference
+quotients over `X` without the point `x0`. -/
+theorem hasDerivWithinAt_iff_eps {f : ℝ → ℝ} {X : Set ℝ} {x0 L : ℝ} :
+    HasDerivWithinAt f L X x0 ↔
+      ∀ ε > 0, ∃ δ > 0, ∀ x ∈ X, x ≠ x0 → |x - x0| < δ →
+        |(f x - f x0) / (x - x0) - L| ≤ ε := by
+  rw [hasDerivWithinAt_iff_tendsto_slope, Metric.tendsto_nhdsWithin_nhds]
+  constructor
+  · intro h ε hε
+    obtain ⟨δ, hδ, hb⟩ := h (ε / 2) (by positivity)
+    refine ⟨δ, hδ, fun x hxX hxne hxδ => ?_⟩
+    have hmem : x ∈ X \ {x0} := ⟨hxX, by simpa using hxne⟩
+    have hd := hb hmem (by simpa [Real.dist_eq] using hxδ)
+    rw [Real.dist_eq, slope_def_field] at hd
+    linarith
+  · intro h ε hε
+    obtain ⟨δ, hδ, hb⟩ := h (ε / 2) (by positivity)
+    refine ⟨δ, hδ, fun x hx hxδ => ?_⟩
+    have hxX : x ∈ X := hx.1
+    have hxne : x ≠ x0 := by simpa using hx.2
+    have hle := hb x hxX hxne (by simpa [Real.dist_eq] using hxδ)
+    rw [Real.dist_eq, slope_def_field]
+    linarith
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{remark}
+\label{rem:10.1.2}
+We need $x_0$ to be a limit point of $X$ so that $x_0$ is adherent to
+$X\setminus\{x_0\}$. Otherwise the limit above is not defined. In
+particular, we do not define the derivative at an isolated point. For
+example, restrict $f(x):=x^2$ to $X:=[1,2]\cup\{3\}$. The restricted
+function is not differentiable at $3$. In practice, the domain $X$ is
+almost always an interval. Then Lemma~\ref{lem:9.1.21} shows that every
+point of $X$ is a limit point.
+\end{remark}
+
+\begin{example}
+\label{ex:10.1.3}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be $f(x):=x^2$, and let $x_0\in
+\mathbb{R}$. We compute the limit
+\[
+  \lim_{x\to x_0;\,x\in\mathbb{R}\setminus\{x_0\}}
+  \frac{f(x)-f(x_0)}{x-x_0}
+  =\lim_{x\to x_0;\,x\in\mathbb{R}\setminus\{x_0\}}
+  \frac{x^2-x_0^2}{x-x_0}.
+\]
+The numerator factors as $x^2-x_0^2=(x-x_0)(x+x_0)$. Since $x\ne x_0$, we
+may cancel $x-x_0$. The limit becomes
+\[
+  \lim_{x\to x_0;\,x\in\mathbb{R}\setminus\{x_0\}}(x+x_0)=2x_0.
+\]
+Thus $f$ is differentiable at every $x_0\in\mathbb{R}$, and
+$f'(x_0)=2x_0$.
+\end{example}
+
+\lean{AnalysisIBook.Chapter10.hasDerivAt_sq}
+\leancaption{Lean example: the derivative of x squared (Example 10.1.3)}
+\begin{leancode}
+-- Lean example: the derivative of x squared (Example 10.1.3).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Example 10.1.3: the derivative of `x ^ 2` at `x0` is `2 * x0`. -/
+theorem hasDerivAt_sq (x0 : ℝ) :
+    HasDerivAt (fun x : ℝ => x ^ 2) (2 * x0) x0 := by
+  have h := hasDerivAt_pow 2 x0
+  simpa [pow_one] using h
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{remark}
+\label{rem:10.1.4}
+If $f,g\colon X\to\mathbb{R}$ are equal on $X$, and $f$ is differentiable
+at $x_0$, then $g$ is differentiable at $x_0$ and $g'(x_0)=f'(x_0)$. The
+difference quotients are the same. However, two functions which agree only
+at $x_0$ can have different derivatives there. For example, $f(x):=x^2$ and
+$g(x):=x^2+x$ have $f(0)=g(0)=0$, but $f'(0)=0$ and $g'(0)=1$. Equality at
+one point says nothing about the derivative.
+\end{remark}
+
+\begin{remark}
+\label{rem:10.1.5}
+One often writes $\frac{df}{dx}$ for $f'$. This notation is convenient, but
+it can cause confusion. It is safe only when $x$ is the sole variable for
+the input of $f$. For example, let $f(x):=x^2$. Then $\frac{df}{dx}=2x$.
+Let $g(y):=y^2$. If $x$ and $y$ are independent variables, then
+$\frac{dg}{dx}=0$, even though $f$ and $g$ are the same function rule.
+Because of this ambiguity, we avoid the notation $\frac{df}{dx}$ when it
+could confuse the reader. The problem becomes worse for partial derivatives
+in several variables.
+\end{remark}
+
+\begin{example}
+\label{ex:10.1.6}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be $f(x):=|x|$, and let $x_0=0$. The
+difference quotient is
+\[
+  \lim_{x\to0;\,x\in\mathbb{R}\setminus\{0\}}\frac{f(x)-f(0)}{x-0}
+  =\lim_{x\to0;\,x\in\mathbb{R}\setminus\{0\}}\frac{|x|}{x}.
+\]
+Take left and right limits. The right limit is
+\[
+  \lim_{x\to0;\,x\in(0,\infty)}\frac{|x|}{x}
+  =\lim_{x\to0;\,x\in(0,\infty)}\frac{x}{x}
+  =\lim_{x\to0;\,x\in(0,\infty)}1=1.
+\]
+The left limit is
+\[
+  \lim_{x\to0;\,x\in(-\infty,0)}\frac{|x|}{x}
+  =\lim_{x\to0;\,x\in(-\infty,0)}\frac{-x}{x}
+  =\lim_{x\to0;\,x\in(-\infty,0)}(-1)=-1.
+\]
+These limits differ. Thus the limit at $0$ does not exist, and $f$ is not
+differentiable at $0$ on $\mathbb{R}$. If we restrict $f$ to $[0,\infty)$,
+then the restricted function is differentiable at $0$ on $[0,\infty)$, with
+derivative $1$. Similarly, the restriction to $(-\infty,0]$ is
+differentiable at $0$ with derivative $-1$. Restricting the domain can
+make the function differentiable again.
+\end{example}
+
+\lean{AnalysisIBook.Chapter10.abs_not_differentiableAt_zero}
+\leancaption{Lean example: absolute value is not differentiable at zero (Example 10.1.6)}
+\begin{leancode}
+-- Lean example: absolute value is not differentiable at zero (Example 10.1.6).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Example 10.1.6: the absolute value function is not differentiable at
+zero. -/
+theorem abs_not_differentiableAt_zero :
+    ¬ DifferentiableAt ℝ (fun x : ℝ => |x|) 0 := by
+  simpa using _root_.not_differentiableAt_abs_zero
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+Being differentiable at a point means that the function is approximately
+linear near that point.
+
+\begin{proposition}[Newton's approximation]
+\label{prop:10.1.7}
+Let $X$ be a subset of $\mathbb{R}$, let $x_0\in X$ be a limit point of
+$X$, let $f\colon X\to\mathbb{R}$ be a function, and let $L\in\mathbb{R}$.
+The following statements are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $f$ is differentiable at $x_0$ on $X$ with derivative $L$.
+\item For every $\varepsilon>0$, there exists $\delta>0$ such that
+  \[
+    |f(x)-(f(x_0)+L(x-x_0))|\le\varepsilon|x-x_0|
+  \]
+  whenever $x\in X$ and $|x-x_0|\le\delta$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter10.hasDerivAt_iff_newton_approx}
+\leancaption{Lean proof: Newton's approximation (Proposition 10.1.7)}
+\begin{leancode}
+-- Lean proof: Newton's approximation (Proposition 10.1.7).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Proposition 10.1.7 (Newton's approximation): differentiability at `x0`
+is equivalent to a linear approximation with a small error. -/
+theorem hasDerivAt_iff_newton_approx {f : ℝ → ℝ} {x0 L : ℝ} :
+    HasDerivAt f L x0 ↔
+      ∀ ε > 0, ∃ δ > 0, ∀ x, |x - x0| < δ →
+        |f x - (f x0 + L * (x - x0))| ≤ ε * |x - x0| := by
+  rw [hasDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]
+  constructor
+  · intro h ε hε
+    have hev := h hε
+    rw [Metric.eventually_nhds_iff] at hev
+    obtain ⟨δ, hδ, hball⟩ := hev
+    refine ⟨δ, hδ, fun x hx => ?_⟩
+    have hb := hball (by simpa [Real.dist_eq] using hx)
+    rw [Real.norm_eq_abs, Real.norm_eq_abs] at hb
+    have heq : f x - f x0 - (x - x0) • L = f x - (f x0 + L * (x - x0)) := by
+      rw [smul_eq_mul]
+      ring
+    rw [heq] at hb
+    exact hb
+  · intro h
+    intro ε hε
+    obtain ⟨δ, hδ, hb⟩ := h ε hε
+    rw [Metric.eventually_nhds_iff]
+    refine ⟨δ, hδ, fun x hx => ?_⟩
+    have hle := hb x (by simpa [Real.dist_eq] using hx)
+    rw [Real.norm_eq_abs, Real.norm_eq_abs]
+    have heq : f x - f x0 - (x - x0) • L = f x - (f x0 + L * (x - x0)) := by
+      rw [smul_eq_mul]
+      ring
+    rw [heq]
+    exact hle
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+See Exercise~\ref{exc:10.1.2}.
+\end{proof}
+
+\begin{remark}
+\label{rem:10.1.8}
+Newton's approximation is named after Isaac Newton (1642--1727), one of the
+founders of differential and integral calculus.
+\end{remark}
+
+\begin{remark}
+\label{rem:10.1.9}
+Informally, Proposition~\ref{prop:10.1.7} says that a differentiable
+function satisfies
+\[
+  f(x)\approx f(x_0)+f'(x_0)(x-x_0)
+\]
+near $x_0$, and that this approximation determines the derivative.
+\end{remark}
+
+The example $f(x):=|x|$ shows that a function can be continuous at a point
+without being differentiable there. The converse holds in general.
+
+\begin{proposition}[Differentiability implies continuity]
+\label{prop:10.1.10}
+Let $X$ be a subset of $\mathbb{R}$, let $x_0\in X$ be a limit point of
+$X$, and let $f\colon X\to\mathbb{R}$ be a function. If $f$ is
+differentiable at $x_0$, then $f$ is also continuous at $x_0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter10.continuousWithinAt_of_hasDerivWithinAt}
+\leancaption{Lean proof: differentiability implies continuity (Proposition 10.1.10)}
+\begin{leancode}
+-- Lean proof: differentiability implies continuity (Proposition 10.1.10).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Proposition 10.1.10: differentiability at a point implies continuity
+there. -/
+theorem continuousWithinAt_of_hasDerivWithinAt {f : ℝ → ℝ} {X : Set ℝ}
+    {x0 L : ℝ} (h : HasDerivWithinAt f L X x0) : ContinuousWithinAt f X x0 :=
+  h.continuousWithinAt
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+Write $L:=f'(x_0)$. For $x\in X\setminus\{x_0\}$,
+\[
+  f(x)-f(x_0)=\frac{f(x)-f(x_0)}{x-x_0}(x-x_0).
+\]
+By Definition~\ref{def:10.1.1}, the first factor tends to $L$ as
+$x\to x_0$ in $X\setminus\{x_0\}$. The second factor tends to $0$. The
+limit laws (Proposition~\ref{prop:9.3.14}) show that $f(x)-f(x_0)\to0$.
+Hence $f(x)\to f(x_0)$, and $f$ is continuous at $x_0$.
+\end{proof}
+
+\begin{definition}[Differentiability on a domain]
+\label{def:10.1.11}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+function. We say that $f$ is differentiable on $X$ if $f$ is
+differentiable at every limit point $x_0\in X$ of $X$.
+\end{definition}
+
+\begin{corollary}
+\label{cor:10.1.12}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+function which is differentiable on $X$. Then $f$ is also continuous on
+$X$.
+\end{corollary}
+
+\begin{proof}
+Let $x_0\in X$. If $x_0$ is a limit point of $X$, then $f$ is
+differentiable at $x_0$, so $f$ is continuous at $x_0$ by
+Proposition~\ref{prop:10.1.10}. If $x_0$ is an isolated point of $X$, then
+$X\cap(x_0-\delta,x_0+\delta)=\{x_0\}$ for some $\delta>0$. Then
+$\lim_{x\to x_0;\,x\in X}f(x)=f(x_0)$ holds automatically. Thus $f$ is
+continuous at every point of $X$.
+\end{proof}
+
+We now state the basic rules for derivatives.
+
+\begin{theorem}[Differential calculus]
+\label{thm:10.1.13}
+Let $X$ be a subset of $\mathbb{R}$, let $x_0\in X$ be a limit point of
+$X$, and let $f,g\colon X\to\mathbb{R}$ be functions.
+\begin{enumerate}[label=(\alph*)]
+\item If $f$ is constant, say $f(x)=c$ for all $x\in X$, then $f$ is
+  differentiable at $x_0$ and $f'(x_0)=0$.
+\item If $f$ is the identity function $f(x)=x$, then $f$ is
+  differentiable at $x_0$ and $f'(x_0)=1$.
+\item (Sum rule) If $f$ and $g$ are differentiable at $x_0$, then $f+g$ is
+  differentiable at $x_0$, and $(f+g)'(x_0)=f'(x_0)+g'(x_0)$.
+\item (Product rule) If $f$ and $g$ are differentiable at $x_0$, then $fg$
+  is differentiable at $x_0$, and
+  \[
+    (fg)'(x_0)=f'(x_0)g(x_0)+f(x_0)g'(x_0).
+  \]
+\item If $f$ is differentiable at $x_0$ and $c\in\mathbb{R}$, then $cf$ is
+  differentiable at $x_0$, and $(cf)'(x_0)=cf'(x_0)$.
+\item (Difference rule) If $f$ and $g$ are differentiable at $x_0$, then
+  $f-g$ is differentiable at $x_0$, and
+  $(f-g)'(x_0)=f'(x_0)-g'(x_0)$.
+\item If $g$ is differentiable at $x_0$ and $g(x)\ne0$ for all $x\in X$,
+  then $1/g$ is differentiable at $x_0$, and
+  \[
+    \left(\frac1g\right)'(x_0)=-\frac{g'(x_0)}{g(x_0)^2}.
+  \]
+\item (Quotient rule) If $f$ and $g$ are differentiable at $x_0$ and
+  $g(x)\ne0$ for all $x\in X$, then $f/g$ is differentiable at $x_0$, and
+  \[
+    \left(\frac fg\right)'(x_0)
+    =\frac{f'(x_0)g(x_0)-f(x_0)g'(x_0)}{g(x_0)^2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter10.derivWithin_const_id}
+\leancaption{Lean proof: derivatives of constant and identity functions (Theorem 10.1.13)}
+\begin{leancode}
+-- Lean proof: derivatives of constant and identity functions (Theorem 10.1.13).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Theorem 10.1.13 (a) and (b): the constant and identity functions have
+derivatives zero and one. -/
+theorem derivWithin_const_id (X : Set ℝ) (x0 c : ℝ) :
+    HasDerivWithinAt (fun _ : ℝ => c) 0 X x0 ∧
+      HasDerivWithinAt (fun x : ℝ => x) 1 X x0 :=
+  ⟨hasDerivWithinAt_const x0 X c, hasDerivWithinAt_id x0 X⟩
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+\lean{AnalysisIBook.Chapter10.derivWithin_calculus}
+\leancaption{Lean proof: sum, product, scalar and difference rules (Theorem 10.1.13)}
+\begin{leancode}
+-- Lean proof: sum, product, scalar and difference rules (Theorem 10.1.13).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Theorem 10.1.13 (c)-(f): sum, product, scalar multiple and difference
+rules for derivatives on a set. -/
+theorem derivWithin_calculus {f g : ℝ → ℝ} {X : Set ℝ} {x0 L M c : ℝ}
+    (hf : HasDerivWithinAt f L X x0) (hg : HasDerivWithinAt g M X x0) :
+    HasDerivWithinAt (fun x => f x + g x) (L + M) X x0 ∧
+      HasDerivWithinAt (fun x => f x * g x) (L * g x0 + f x0 * M) X x0 ∧
+      HasDerivWithinAt (fun x => c * f x) (c * L) X x0 ∧
+      HasDerivWithinAt (fun x => f x - g x) (L - M) X x0 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact hf.add hg
+  · exact hf.mul hg
+  · exact hf.const_mul c
+  · exact hf.sub hg
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+\lean{AnalysisIBook.Chapter10.derivWithin_div}
+\leancaption{Lean proof: the quotient rule (Theorem 10.1.13)}
+\begin{leancode}
+-- Lean proof: the quotient rule (Theorem 10.1.13).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Theorem 10.1.13 (h): the quotient rule for derivatives on a set. -/
+theorem derivWithin_div {f g : ℝ → ℝ} {X : Set ℝ} {x0 L M : ℝ}
+    (hf : HasDerivWithinAt f L X x0) (hg : HasDerivWithinAt g M X x0)
+    (hx : g x0 ≠ 0) :
+    HasDerivWithinAt (fun x => f x / g x)
+      ((L * g x0 - f x0 * M) / (g x0) ^ 2) X x0 :=
+  hf.div hg hx
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+We prove (c) and (d); the other parts are similar and appear in
+Exercise~\ref{exc:10.1.4}. For $x\ne x_0$,
+\[
+  \frac{(f+g)(x)-(f+g)(x_0)}{x-x_0}
+  =\frac{f(x)-f(x_0)}{x-x_0}+\frac{g(x)-g(x_0)}{x-x_0}.
+\]
+The right side tends to $f'(x_0)+g'(x_0)$ as $x\to x_0$, by the limit laws.
+This proves (c).
+
+For the product rule, add and subtract the middle term $f(x)g(x_0)$:
+\[
+  f(x)g(x)-f(x_0)g(x_0)
+  =f(x)(g(x)-g(x_0))+(f(x)-f(x_0))g(x_0).
+\]
+Divide by $x-x_0$. The first term is $f(x)$ times the difference quotient
+of $g$, and the second is the difference quotient of $f$ times $g(x_0)$.
+As $x\to x_0$, $f(x)\to f(x_0)$ by Proposition~\ref{prop:10.1.10}. The
+difference quotients tend to $f'(x_0)$ and $g'(x_0)$. The limit laws give
+the product rule. Parts (e) and (f) follow from (c) and (d). For (g), write
+\[
+  \frac{1/g(x)-1/g(x_0)}{x-x_0}
+  =-\frac{1}{g(x)g(x_0)}\cdot\frac{g(x)-g(x_0)}{x-x_0}.
+\]
+Since $g$ is continuous at $x_0$ and $g(x_0)\ne0$, the first factor tends to
+$-1/g(x_0)^2$. Then (h) follows from (d) and (g).
+\end{proof}
+
+\begin{remark}
+\label{rem:10.1.14}
+The product rule is also called the Leibniz rule, after Gottfried Leibniz
+(1646--1716). He was the other founder of differential and integral
+calculus.
+\end{remark}
+
+These rules compute many derivatives. For example, let $f\colon\mathbb{R}
+\setminus\{1\}\to\mathbb{R}$ be
+\[
+  f(x):=\frac{x-2}{x-1}.
+\]
+The quotient rule gives $f'(x_0)=1/(x_0-1)^2$ for every $x_0\ne1$. Note
+that every $x_0\ne1$ is a limit point of $\mathbb{R}\setminus\{1\}$.
+
+Another fundamental result is the chain rule.
+
+\begin{theorem}[Chain rule]
+\label{thm:10.1.15}
+Let $X,Y$ be subsets of $\mathbb{R}$, let $x_0\in X$ be a limit point of
+$X$, and let $y_0\in Y$ be a limit point of $Y$. Let $f\colon X\to Y$ be a
+function with $f(x_0)=y_0$ which is differentiable at $x_0$. Suppose that
+$g\colon Y\to\mathbb{R}$ is differentiable at $y_0$. Then $g\circ f\colon
+X\to\mathbb{R}$ is differentiable at $x_0$, and
+\[
+  (g\circ f)'(x_0)=g'(y_0)f'(x_0).
+\]
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter10.derivWithin_comp}
+\leancaption{Lean proof: the chain rule (Theorem 10.1.15)}
+\begin{leancode}
+-- Lean proof: the chain rule (Theorem 10.1.15).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Theorem 10.1.15 (chain rule): the derivative of a composition is the
+product of the derivatives. -/
+theorem derivWithin_comp {f g : ℝ → ℝ} {X Y : Set ℝ} {x0 L M : ℝ}
+    (hf : HasDerivWithinAt f L X x0) (hmap : Set.MapsTo f X Y)
+    (hg : HasDerivWithinAt g M Y (f x0)) :
+    HasDerivWithinAt (g ∘ f) (M * L) X x0 :=
+  hg.comp x0 hf hmap
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+See Exercise~\ref{exc:10.1.7}. The idea is to use Newton's approximation
+(Proposition~\ref{prop:10.1.7}) for $f$ near $x_0$ and for $g$ near $y_0$.
+Then compose the two approximations.
+\end{proof}
+
+\begin{example}
+\label{ex:10.1.16}
+Let $f\colon\mathbb{R}\setminus\{1\}\to\mathbb{R}$ be
+$f(x):=(x-2)/(x-1)$, and let $g\colon\mathbb{R}\to\mathbb{R}$ be
+$g(y):=y^2$. Then $g\circ f(x)=((x-2)/(x-1))^2$, and the chain rule gives
+\[
+  (g\circ f)'(x_0)
+  =2\left(\frac{x_0-2}{x_0-1}\right)\frac{1}{(x_0-1)^2}
+\]
+for every $x_0\ne1$.
+\end{example}
+
+\begin{remark}
+\label{rem:10.1.17}
+If we write $y=f(x)$ and $z=g(y)$, then the chain rule looks like
+\[
+  \frac{dz}{dx}=\frac{dz}{dy}\frac{dy}{dx}.
+\]
+This notation is easy to remember, but it can mislead. It suggests that
+$dz$, $dy$, and $dx$ are real numbers which can be multiplied and
+cancelled. They are not numbers here. Treating them as numbers can cause
+errors, especially for functions of several variables. There is a rigorous
+way to use such symbols through tangent vectors and derivative maps, but
+that theory belongs to a later course.
+\end{remark}
+
+\begin{exercise}
+\label{exc:10.1.1}
+Let $X$ be a subset of $\mathbb{R}$, let $x_0$ be a limit point of $X$,
+and let $f\colon X\to\mathbb{R}$ be differentiable at $x_0$. Let
+$Y\subseteq X$ contain $x_0$, and suppose that $x_0$ is also a limit point
+of $Y$. Show that $f|_Y$ is differentiable at $x_0$ and has the same
+derivative as $f$ at $x_0$. Explain why this does not contradict
+Remark~\ref{rem:10.1.2}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.1.2}
+Prove Proposition~\ref{prop:10.1.7}. Hint: treat the cases $x=x_0$ and
+$x\ne x_0$ separately.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.1.3}
+Prove Proposition~\ref{prop:10.1.10}. Hint: use the limit laws
+(Proposition~\ref{prop:9.3.14}) or Proposition~\ref{prop:10.1.7}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.1.4}
+Prove Theorem~\ref{thm:10.1.13}. Hint: use the limit laws in
+Proposition~\ref{prop:9.3.14}. Prove the later parts from the earlier
+parts. For the product rule, use the identity
+\[
+  f(x)g(x)-f(x_0)g(x_0)
+  =f(x)(g(x)-g(x_0))+(f(x)-f(x_0))g(x_0).
+\]
+Adding and subtracting an intermediate term is a useful trick in analysis.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.1.5}
+Let $n$ be a natural number, and let $f\colon\mathbb{R}\to\mathbb{R}$ be
+$f(x):=x^n$. Show that $f$ is differentiable on $\mathbb{R}$ and that
+$f'(x)=nx^{n-1}$ for all $x\in\mathbb{R}$. Use the convention that
+$nx^{n-1}=0$ when $n=0$. Hint: use Theorem~\ref{thm:10.1.13} and
+induction.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.1.6}
+Let $n$ be a negative integer, and let $f\colon\mathbb{R}\setminus\{0\}\to
+\mathbb{R}$ be $f(x):=x^n$. Show that $f$ is differentiable on
+$\mathbb{R}\setminus\{0\}$ and that $f'(x)=nx^{n-1}$ for all $x\ne0$.
+Hint: use Theorem~\ref{thm:10.1.13} and Exercise~\ref{exc:10.1.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.1.7}
+Prove Theorem~\ref{thm:10.1.15}. Hint: use Newton's approximation
+(Proposition~\ref{prop:10.1.7}). Another route uses
+Proposition~\ref{prop:9.3.9} and Proposition~\ref{prop:10.1.10} to reduce
+the statement to limits of sequences. In that route, treat the case
+$f'(x_0)=0$ separately.
+\end{exercise}
+
+\section{Local Maxima, Local Minima, and Derivatives}
+\label{sec:10.2}
+\setcounter{exercise}{0}
+
+Derivatives help us find the largest and smallest values of a function. We
+already defined these values in Definition~\ref{def:9.6.5}. We now make the
+notion local: the function only needs to be largest or smallest in a small
+interval around the point. For instance, the function $f(x):=x^2-x^4$ has
+value $0$ at $0$. Near $0$ it is non-negative, so $0$ is a local minimum.
+At $x=2$ it has value $4-16=-12<0$, so $0$ is not a global minimum.
+
+\begin{definition}[Local maxima and minima]
+\label{def:10.2.1}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, and let $x_0\in X$. We say that $f$ attains a local maximum at
+$x_0$ if there exists $\delta>0$ such that the restriction of $f$ to
+$X\cap(x_0-\delta,x_0+\delta)$ attains a maximum at $x_0$. We say that $f$
+attains a local minimum at $x_0$ if there exists $\delta>0$ such that the
+restriction of $f$ to $X\cap(x_0-\delta,x_0+\delta)$ attains a minimum at
+$x_0$.
+\end{definition}
+
+\begin{remark}
+\label{rem:10.2.2}
+If $f$ attains a maximum at $x_0$ in the sense of Definition~\ref{def:9.6.5},
+we sometimes say that $f$ attains a global maximum at $x_0$. A global maximum
+is also a local maximum. The same holds for minima.
+\end{remark}
+
+\begin{example}
+\label{ex:10.2.3}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be $f(x):=x^2-x^4$. This function does
+not attain a global minimum at $0$, because $f(2)=-12<0=f(0)$. However, it
+does attain a local minimum at $0$. Take $\delta:=1$. For every $x\in(-1,1)$
+we have $x^4\le x^2$, and hence $f(x)=x^2-x^4\ge0=f(0)$. Thus the
+restriction of $f$ to $(-1,1)$ has a minimum at $0$.
+\end{example}
+
+\begin{example}
+\label{ex:10.2.4}
+Let $f\colon\mathbb{Z}\to\mathbb{R}$ be $f(x):=x$, defined on the integers.
+Then $f$ has no global maximum and no global minimum, because the integers
+are unbounded above and below. However, $f$ attains both a local maximum
+and a local minimum at every integer $n$. Take $\delta=1/2$; then
+$\mathbb{Z}\cap(n-\delta,n+\delta)=\{n\}$, so the restriction is constant.
+\end{example}
+
+\begin{remark}
+\label{rem:10.2.5}
+If $f\colon X\to\mathbb{R}$ attains a local maximum at $x_0\in X$, and
+$Y\subseteq X$ contains $x_0$, then $f|_Y$ also attains a local maximum at
+$x_0$. Indeed, intersect the interval from the definition with $Y$. The
+same statement holds for minima.
+\end{remark}
+
+Local maxima and minima of differentiable functions are stationary.
+
+\begin{proposition}[Local extrema are stationary]
+\label{prop:10.2.6}
+Let $a<b$ be real numbers, and let $f\colon(a,b)\to\mathbb{R}$ be a
+function. If $x_0\in(a,b)$, $f$ is differentiable at $x_0$, and $f$ attains
+either a local maximum or a local minimum at $x_0$, then $f'(x_0)=0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter10.localExtr_deriv_eq_zero}
+\leancaption{Lean proof: local extrema are stationary (Proposition 10.2.6)}
+\begin{leancode}
+-- Lean proof: local extrema are stationary (Proposition 10.2.6).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Proposition 10.2.6: a local maximum or minimum of a differentiable
+function is a stationary point. -/
+theorem localExtr_deriv_eq_zero {f : ℝ → ℝ} {x0 L : ℝ}
+    (h : IsLocalExtr f x0) (hd : HasDerivAt f L x0) : L = 0 :=
+  h.hasDerivAt_eq_zero hd
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+Suppose that $f$ attains a local maximum at $x_0$. Then there exists
+$\delta>0$ such that $f(x)\le f(x_0)$ for all $x\in(x_0-\delta,x_0+\delta)$.
+For $x\in(x_0,x_0+\delta)$ we have
+\[
+  \frac{f(x)-f(x_0)}{x-x_0}\le0,
+\]
+because the numerator is at most zero and the denominator is positive. For
+$x\in(x_0-\delta,x_0)$ the numerator is at most zero and the denominator is
+negative, so the quotient is at least zero. Let $L:=f'(x_0)$. The right and
+left limits of the quotient exist and equal $L$. By the comparison
+principle (Lemma~\ref{lem:6.4.13}) applied to the right side, $L\le0$; from
+the left side, $L\ge0$. Hence $L=0$. The proof for a local minimum is the
+same, with the inequalities reversed.
+\end{proof}
+
+Note that $f$ must be differentiable for this proposition. Also, the
+proposition fails on a closed interval. For example, $f(x):=x$ on $[1,2]$
+has a local maximum at $2$ and a local minimum at $1$, but $f'=1$ at both
+points. Thus an endpoint can be a local maximum or minimum with non-zero derivative.
+Finally, the converse is false; see Exercise~\ref{exc:10.2.3}.
+
+Combining Proposition~\ref{prop:10.2.6} with the maximum principle gives
+Rolle's theorem.
+
+\begin{theorem}[Rolle's theorem]
+\label{thm:10.2.7}
+Let $a<b$ be real numbers, and let $g\colon[a,b]\to\mathbb{R}$ be a
+continuous function which is differentiable on $(a,b)$. Suppose that
+$g(a)=g(b)$. Then there exists $x\in(a,b)$ such that $g'(x)=0$.
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter10.rolle_theorem}
+\leancaption{Lean proof: Rolle's theorem (Theorem 10.2.7)}
+\begin{leancode}
+-- Lean proof: Rolle's theorem (Theorem 10.2.7).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Theorem 10.2.7 (Rolle's theorem). -/
+theorem rolle_theorem {a b : ℝ} (hab : a < b) {f f' : ℝ → ℝ}
+    (hcont : ContinuousOn f (Set.Icc a b)) (heq : f a = f b)
+    (hderiv : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x) :
+    ∃ c ∈ Set.Ioo a b, f' c = 0 :=
+  exists_hasDerivAt_eq_zero hab hcont heq hderiv
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+By the maximum principle (Proposition~\ref{prop:9.6.7}), $g$ attains a
+maximum at some $x_{\max}\in[a,b]$ and a minimum at some
+$x_{\min}\in[a,b]$. If $x_{\max}\in(a,b)$, then $g'(x_{\max})=0$ by
+Proposition~\ref{prop:10.2.6}, and we are done. If $x_{\min}\in(a,b)$, the
+same argument gives $g'(x_{\min})=0$. So suppose that neither
+$x_{\max}$ nor $x_{\min}$ lies in $(a,b)$. Then both lie in $\{a,b\}$.
+Since $g(a)=g(b)$, the maximum value and the minimum value are equal.
+Thus $g$ is constant on $[a,b]$. Then $g'(x)=0$ for every $x\in(a,b)$,
+and we are done.
+\end{proof}
+
+\begin{remark}
+\label{rem:10.2.8}
+We only assume that $g$ is differentiable on the open interval $(a,b)$.
+The theorem remains true if $g$ is differentiable on the closed interval
+$[a,b]$, since this is a stronger assumption.
+\end{remark}
+
+Rolle's theorem gives the mean value theorem.
+
+\begin{corollary}[Mean value theorem]
+\label{cor:10.2.9}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+function which is continuous on $[a,b]$ and differentiable on $(a,b)$.
+Then there exists $x\in(a,b)$ such that
+\[
+  f'(x)=\frac{f(b)-f(a)}{b-a}.
+\]
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter10.mean_value_theorem}
+\leancaption{Lean proof: the mean value theorem (Corollary 10.2.9)}
+\begin{leancode}
+-- Lean proof: the mean value theorem (Corollary 10.2.9).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Corollary 10.2.9 (mean value theorem). -/
+theorem mean_value_theorem {a b : ℝ} (hab : a < b) {f f' : ℝ → ℝ}
+    (hcont : ContinuousOn f (Set.Icc a b))
+    (hderiv : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x) :
+    ∃ c ∈ Set.Ioo a b, f' c = (f b - f a) / (b - a) :=
+  exists_hasDerivAt_eq_slope f f' hab hcont hderiv
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+Let
+\[
+  c:=\frac{f(b)-f(a)}{b-a},
+\]
+and define $g\colon[a,b]\to\mathbb{R}$ by $g(x):=f(x)-cx$. Then $g$ is
+continuous on $[a,b]$ and differentiable on $(a,b)$. Also,
+\[
+  g(b)-g(a)=f(b)-f(a)-c(b-a)=0,
+\]
+so $g(a)=g(b)$. By Rolle's theorem, there is $x\in(a,b)$ with $g'(x)=0$.
+Thus $f'(x)=c$, as required.
+\end{proof}
+
+\begin{exercise}
+\label{exc:10.2.1}
+Prove Proposition~\ref{prop:10.2.6}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.2.2}
+Give an example of a function $f\colon(-1,1)\to\mathbb{R}$ which is
+continuous and attains a global maximum at $0$, but which is not
+differentiable at $0$. Explain why this does not contradict
+Proposition~\ref{prop:10.2.6}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.2.3}
+Give an example of a function $f\colon(-1,1)\to\mathbb{R}$ which is
+differentiable, whose derivative equals $0$ at $0$, and such that $0$ is
+neither a local minimum nor a local maximum. Explain why this does not
+contradict Proposition~\ref{prop:10.2.6}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.2.4}
+Prove Theorem~\ref{thm:10.2.7}. Hint: use the maximum principle
+(Proposition~\ref{prop:9.6.7}), then Proposition~\ref{prop:10.2.6}. The
+maximum principle does not say whether the maximum or minimum lies in
+$(a,b)$ or at an endpoint. Divide into cases and use $g(a)=g(b)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.2.5}
+Use Theorem~\ref{thm:10.2.7} to prove Corollary~\ref{cor:10.2.9}. Hint:
+consider a function of the form $f(x)-cx$ for a suitable real number $c$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.2.6}
+Let $M>0$, and let $f\colon[a,b]\to\mathbb{R}$ be continuous on $[a,b]$
+and differentiable on $(a,b)$, with $|f'(x)|\le M$ for all $x\in(a,b)$.
+Show that $|f(x)-f(y)|\le M|x-y|$ for all $x,y\in[a,b]$. Hint: apply the
+mean value theorem (Corollary~\ref{cor:10.2.9}) to a suitable restriction
+of $f$. A function with $|f(x)-f(y)|\le M|x-y|$ is Lipschitz continuous
+with Lipschitz constant $M$. Thus functions with bounded derivative are
+Lipschitz continuous.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.2.7}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be a differentiable function such
+that $f'$ is bounded. Show that $f$ is uniformly continuous. Hint: use
+Exercise~\ref{exc:10.2.6}.
+\end{exercise}
+
+\section{Monotone Functions and Derivatives}
+\label{sec:10.3}
+\setcounter{exercise}{0}
+
+In elementary calculus one learns that a positive derivative means an
+increasing function, and a negative derivative means a decreasing function.
+This statement is almost correct. We now give the precise version.
+
+\begin{proposition}
+\label{prop:10.3.1}
+Let $X$ be a subset of $\mathbb{R}$, let $x_0\in X$ be a limit point of
+$X$, and let $f\colon X\to\mathbb{R}$ be a function. If $f$ is monotone
+increasing and differentiable at $x_0$, then $f'(x_0)\ge0$. If $f$ is
+monotone decreasing and differentiable at $x_0$, then $f'(x_0)\le0$.
+\end{proposition}
+
+\begin{proof}
+Suppose that $f$ is monotone increasing. Let $x\in X$ with $x\ne x_0$.
+If $x>x_0$, then $f(x)\ge f(x_0)$ and $x-x_0>0$, so
+\[
+  \frac{f(x)-f(x_0)}{x-x_0}\ge0.
+\]
+If $x<x_0$, then $f(x)\le f(x_0)$ and $x-x_0<0$, and the quotient is
+again non-negative. Thus all difference quotients are non-negative. Their
+limit $f'(x_0)$ is therefore non-negative. The decreasing case is similar,
+with both inequalities reversed.
+\end{proof}
+
+\begin{remark}
+\label{rem:10.3.2}
+We need to assume that $f$ is differentiable at $x_0$. There exist monotone
+functions which are not differentiable everywhere; see
+Exercise~\ref{exc:10.3.2}. If $f$ is not differentiable at $x_0$, the
+statement $f'(x_0)\ge0$ has no meaning.
+\end{remark}
+
+One might guess that a strictly monotone increasing differentiable function
+has a strictly positive derivative. This is false; see
+Exercise~\ref{exc:10.3.3}. The converse, however, is true.
+
+\begin{proposition}
+\label{prop:10.3.3}
+Let $a<b$, and let $f\colon[a,b]\to\mathbb{R}$ be a differentiable
+function. If $f'(x)>0$ for all $x\in[a,b]$, then $f$ is strictly monotone
+increasing. If $f'(x)<0$ for all $x\in[a,b]$, then $f$ is strictly monotone
+decreasing. If $f'(x)=0$ for all $x\in[a,b]$, then $f$ is constant.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter10.strictMonoOn_of_deriv_pos}
+\leancaption{Lean proof: a positive derivative gives a strictly increasing function (Proposition 10.3.3)}
+\begin{leancode}
+-- Lean proof: a positive derivative gives a strictly increasing function (Proposition 10.3.3).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Proposition 10.3.3 (first part): a positive derivative makes a function
+strictly increasing. -/
+theorem strictMonoOn_of_deriv_pos {a b : ℝ} (hab : a < b) {f f' : ℝ → ℝ}
+    (hcont : ContinuousOn f (Set.Icc a b))
+    (hderiv : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x)
+    (hpos : ∀ x ∈ Set.Ioo a b, 0 < f' x) :
+    StrictMonoOn f (Set.Icc a b) := by
+  intro x hx y hy hxy
+  have hcontxy : ContinuousOn f (Set.Icc x y) :=
+    hcont.mono (Set.Icc_subset_Icc hx.1 hy.2)
+  have hderivxy : ∀ z ∈ Set.Ioo x y, HasDerivAt f (f' z) z := fun z hz =>
+    hderiv z ⟨lt_of_le_of_lt hx.1 hz.1, lt_of_lt_of_le hz.2 hy.2⟩
+  obtain ⟨c, hc, hcval⟩ := exists_hasDerivAt_eq_slope f f' hxy hcontxy hderivxy
+  have hcpos : 0 < f' c := hpos c
+    ⟨lt_of_le_of_lt hx.1 hc.1, lt_of_lt_of_le hc.2 hy.2⟩
+  have hden : 0 < y - x := sub_pos.mpr hxy
+  have hquot : 0 < (f y - f x) / (y - x) := by
+    rw [← hcval]
+    exact hcpos
+  have hmul := mul_pos hquot hden
+  rw [div_mul_cancel₀ _ hden.ne'] at hmul
+  linarith
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+\lean{AnalysisIBook.Chapter10.const_of_deriv_eq_zero}
+\leancaption{Lean proof: a zero derivative gives a constant function (Proposition 10.3.3)}
+\begin{leancode}
+-- Lean proof: a zero derivative gives a constant function (Proposition 10.3.3).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Proposition 10.3.3 (third part): a function with zero derivative on an
+interval is constant. -/
+theorem const_of_deriv_eq_zero {a b : ℝ} (hab : a ≤ b) {f f' : ℝ → ℝ}
+    (hcont : ContinuousOn f (Set.Icc a b))
+    (hderiv : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x)
+    (hzero : ∀ x ∈ Set.Ioo a b, f' x = 0) :
+    ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, f x = f y := by
+  have key : ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, x < y → f x = f y := by
+    intro x hx y hy hxy
+    have hcontxy : ContinuousOn f (Set.Icc x y) :=
+      hcont.mono (Set.Icc_subset_Icc hx.1 hy.2)
+    have hderivxy : ∀ z ∈ Set.Ioo x y, HasDerivAt f (f' z) z := fun z hz =>
+      hderiv z ⟨lt_of_le_of_lt hx.1 hz.1, lt_of_lt_of_le hz.2 hy.2⟩
+    obtain ⟨c, hc, hcval⟩ := exists_hasDerivAt_eq_slope f f' hxy hcontxy hderivxy
+    have hc0 : f' c = 0 := hzero c
+      ⟨lt_of_le_of_lt hx.1 hc.1, lt_of_lt_of_le hc.2 hy.2⟩
+    have hden : y - x ≠ 0 := (sub_pos.mpr hxy).ne'
+    have hq : (f y - f x) / (y - x) = 0 := by rw [← hcval, hc0]
+    have hdiff : f y - f x = 0 := (div_eq_zero_iff.mp hq).resolve_right hden
+    linarith
+  intro x hx y hy
+  rcases lt_trichotomy x y with hxy | hxy | hxy
+  · exact key x hx y hy hxy
+  · subst hxy
+    rfl
+  · exact (key y hy x hx hxy).symm
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+Suppose that $f'(x)>0$ on $[a,b]$. Let $a\le x<y\le b$. Apply the mean
+value theorem (Corollary~\ref{cor:10.2.9}) to $f$ on $[x,y]$. It gives
+$c\in(x,y)$ with
+\[
+  f(y)-f(x)=f'(c)(y-x).
+\]
+The right side is positive, because $f'(c)>0$ and $y-x>0$. Thus $f(y)>f(x)$,
+and $f$ is strictly monotone increasing. If $f'<0$ on $[a,b]$, the same
+argument gives $f(y)-f(x)<0$, so $f$ is strictly monotone decreasing.
+Finally, if $f'=0$ on $[a,b]$, then $f(y)-f(x)=0$ for every $x<y$ in
+$[a,b]$. Hence $f$ is constant on $[a,b]$.
+\end{proof}
+
+\begin{exercise}
+\label{exc:10.3.1}
+Prove Proposition~\ref{prop:10.3.1}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.3.2}
+Give an example of a function $f\colon(-1,1)\to\mathbb{R}$ which is
+continuous and monotone increasing, but which is not differentiable at
+$0$. Explain why this does not contradict Proposition~\ref{prop:10.3.1}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.3.3}
+Give an example of a function $f\colon\mathbb{R}\to\mathbb{R}$ which is
+strictly monotone increasing and differentiable, but whose derivative at
+$0$ is zero. Explain why this does not contradict
+Proposition~\ref{prop:10.3.1} or Proposition~\ref{prop:10.3.3}. Hint:
+look at Exercise~\ref{exc:10.2.3}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.3.4}
+Prove Proposition~\ref{prop:10.3.3}. Hint: you do not yet have integrals
+or the fundamental theorem of calculus. Use the mean value theorem
+(Corollary~\ref{cor:10.2.9}).
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.3.5}
+Give an example of a subset $X\subseteq\mathbb{R}$ and a function
+$f\colon X\to\mathbb{R}$ which is differentiable on $X$, with $f'(x)>0$
+for all $x\in X$, but which is not strictly monotone increasing. Hint:
+the hypotheses differ slightly from those in Proposition~\ref{prop:10.3.3}.
+Find a domain where the mean value theorem cannot be applied.
+\end{exercise}
+
+\section{Inverse Functions and Derivatives}
+\label{sec:10.4}
+\setcounter{exercise}{0}
+
+Suppose that a function $f\colon X\to Y$ is differentiable and has an
+inverse $f^{-1}\colon Y\to X$. What can we say about when $f^{-1}$ is
+differentiable? For example, we would like to differentiate the function
+$g(y):=y^{1/n}$. We begin with a preliminary lemma. It assumes that the
+inverse is already differentiable.
+
+\begin{lemma}
+\label{lem:10.4.1}
+Let $X,Y$ be subsets of $\mathbb{R}$, and let $f\colon X\to Y$ be an
+invertible function with inverse $f^{-1}\colon Y\to X$. Suppose that
+$x_0\in X$ and $y_0\in Y$ are limit points of $X$ and $Y$, respectively,
+with $y_0=f(x_0)$, so $x_0=f^{-1}(y_0)$. If $f$ is differentiable at $x_0$
+and $f^{-1}$ is differentiable at $y_0$, then
+\[
+  (f^{-1})'(y_0)=\frac{1}{f'(x_0)}.
+\]
+\end{lemma}
+
+\begin{proof}
+By the chain rule (Theorem~\ref{thm:10.1.15}),
+\[
+  (f^{-1}\circ f)'(x_0)=(f^{-1})'(y_0)f'(x_0).
+\]
+But $f^{-1}\circ f$ is the identity function on $X$. By
+Theorem~\ref{thm:10.1.13}(b), its derivative at $x_0$ is $1$. Thus
+$(f^{-1})'(y_0)f'(x_0)=1$, which gives the claim.
+\end{proof}
+
+As a corollary, if $f$ is differentiable at $x_0$ with $f'(x_0)=0$, then
+$f^{-1}$ cannot be differentiable at $y_0=f(x_0)$. Indeed, the formula
+would require $1/0$. For example, let $f\colon[0,\infty)\to[0,\infty)$ be
+$f(x):=x^3$. Its inverse is $g(y):=y^{1/3}$. Since $f'(0)=0$, the function
+$g$ cannot be differentiable at $0$. If we write $y=f(x)$, then the lemma
+says
+\[
+  \frac{dx}{dy}=\frac{1}{dy/dx}.
+\]
+This is easy to remember, but it can mislead if one treats the symbols as
+fractions of real numbers, especially in several variables.
+
+Lemma~\ref{lem:10.4.1} has a drawback. It assumes that $f^{-1}$ is
+differentiable. If we do not know this in advance, the lemma cannot be used
+to compute the derivative of $f^{-1}$. The next theorem relaxes the
+assumption on $f^{-1}$: it only needs continuity.
+
+\begin{theorem}[Inverse function theorem]
+\label{thm:10.4.2}
+Let $X,Y$ be subsets of $\mathbb{R}$, and let $f\colon X\to Y$ be an
+invertible function with inverse $f^{-1}\colon Y\to X$. Suppose that
+$x_0\in X$ and $y_0\in Y$ are limit points of $X$ and $Y$, respectively,
+with $f(x_0)=y_0$. If $f$ is differentiable at $x_0$, $f^{-1}$ is
+continuous at $y_0$, and $f'(x_0)\ne0$, then $f^{-1}$ is differentiable at
+$y_0$ and
+\[
+  (f^{-1})'(y_0)=\frac{1}{f'(x_0)}.
+\]
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter10.inverse_function_theorem}
+\leancaption{Lean proof: the inverse function theorem (Theorem 10.4.2)}
+\begin{leancode}
+-- Lean proof: the inverse function theorem (Theorem 10.4.2).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Theorem 10.4.2 (inverse function theorem, local form): if a left inverse
+of `f` is continuous and `f` has a nonzero derivative, then the inverse has
+derivative `1 / f'`. -/
+theorem inverse_function_theorem {f g : ℝ → ℝ} {x0 y0 f' : ℝ}
+    (hfg : ∀ᶠ y in 𝓝 y0, f (g y) = y) (hg : ContinuousAt g y0)
+    (hf : HasDerivAt f f' x0) (hy : g y0 = x0) (hf' : f' ≠ 0) :
+    HasDerivAt g (1 / f') y0 := by
+  have h := HasDerivAt.of_local_left_inverse (f := f) (g := g) (a := y0)
+    hg (by simpa [hy] using hf) hf' hfg
+  simpa [one_div] using h
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+We must show that
+\[
+  \lim_{y\to y_0;\,y\in Y\setminus\{y_0\}}
+  \frac{f^{-1}(y)-f^{-1}(y_0)}{y-y_0}=\frac{1}{f'(x_0)}.
+\]
+By Proposition~\ref{prop:9.3.9}, it is enough to show that
+\[
+  \lim_{n\to\infty}\frac{f^{-1}(y_n)-f^{-1}(y_0)}{y_n-y_0}
+  =\frac{1}{f'(x_0)}
+\]
+for every sequence $(y_n)_{n=1}^{\infty}$ in $Y\setminus\{y_0\}$ which
+converges to $y_0$.
+
+Let such a sequence be given, and set $x_n:=f^{-1}(y_n)$. Then
+$(x_n)_{n=1}^{\infty}$ is a sequence in $X\setminus\{x_0\}$, because
+$f^{-1}$ is a bijection. Since $f^{-1}$ is continuous at $y_0$, the
+sequence $x_n=f^{-1}(y_n)$ converges to $f^{-1}(y_0)=x_0$. Since $f$ is
+differentiable at $x_0$, Proposition~\ref{prop:9.3.9} gives
+\[
+  \lim_{n\to\infty}\frac{f(x_n)-f(x_0)}{x_n-x_0}=f'(x_0).
+\]
+Since $x_n\ne x_0$ and $f$ is a bijection, the fraction
+$(f(x_n)-f(x_0))/(x_n-x_0)$ is non-zero. Also $f'(x_0)\ne0$ by hypothesis.
+The limit laws therefore give
+\[
+  \lim_{n\to\infty}\frac{x_n-x_0}{f(x_n)-f(x_0)}
+  =\frac{1}{f'(x_0)}.
+\]
+Since $x_n=f^{-1}(y_n)$ and $x_0=f^{-1}(y_0)$, this becomes
+\[
+  \lim_{n\to\infty}\frac{f^{-1}(y_n)-f^{-1}(y_0)}{y_n-y_0}
+  =\frac{1}{f'(x_0)}.
+\]
+This proves the theorem.
+\end{proof}
+
+\begin{exercise}
+\label{exc:10.4.1}
+Let $n\ge1$ be a natural number, and let $g\colon(0,\infty)\to(0,\infty)$
+be $g(x):=x^{1/n}$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $g$ is continuous on $(0,\infty)$. Hint: use
+  Proposition~\ref{prop:9.4.11}.
+\item Show that $g$ is differentiable on $(0,\infty)$ and that
+  $g'(x)=\frac1n x^{1/n-1}$ for all $x\in(0,\infty)$. Hint: use the
+  inverse function theorem and part (a).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.4.2}
+Let $q$ be a rational number, and let $f\colon(0,\infty)\to\mathbb{R}$ be
+$f(x):=x^q$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $f$ is differentiable on $(0,\infty)$ and that
+  $f'(x)=qx^{q-1}$. Hint: use Exercise~\ref{exc:10.4.1} and the rules of
+  differential calculus in Theorem~\ref{thm:10.1.13} and
+  Theorem~\ref{thm:10.1.15}.
+\item Show that
+  \[
+    \lim_{x\to1;\,x\in(0,\infty)\setminus\{1\}}\frac{x^q-1}{x-1}=q
+  \]
+  for every rational number $q$. Hint: use part (a) and
+  Definition~\ref{def:10.1.1}. Another route uses L'H\^opital's rule from
+  the next section.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.4.3}
+Let $\alpha\in\mathbb{R}$, and let $f\colon(0,\infty)\to\mathbb{R}$ be
+$f(x):=x^\alpha$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that
+  \[
+    \lim_{x\to1;\,x\in(0,\infty)\setminus\{1\}}
+    \frac{f(x)-f(1)}{x-1}=\alpha.
+  \]
+  Hint: use Exercise~\ref{exc:10.4.2} and the comparison principle. You
+  may need to treat the right and left limits separately.
+  Proposition~\ref{prop:5.4.14} may also help.
+\item Show that $f$ is differentiable on $(0,\infty)$ and that
+  $f'(x)=\alpha x^{\alpha-1}$. Hint: use part (a), the power laws
+  (Proposition~\ref{prop:6.7.3}), and Definition~\ref{def:10.1.1}.
+\end{enumerate}
+\end{exercise}
+
+\section{L'H\^opital's Rule}
+\label{sec:10.5}
+\setcounter{exercise}{0}
+
+We now present a useful rule for limits of quotients. Suppose that $f$ and
+$g$ both vanish at $x_0$. Then the quotient $f(x)/g(x)$ may have a limit at
+$x_0$, even though numerator and denominator both tend to zero. L'H\^opital's
+rule compares $f/g$ with $f'/g'$. For example,
+\[
+  \lim_{x\to0}\frac{\sin x}{x}=1
+\]
+can be obtained from the quotient of derivatives $\cos x/1\to1$.
+
+\begin{proposition}[L'H\^opital's rule I]
+\label{prop:10.5.1}
+Let $X$ be a subset of $\mathbb{R}$, let $f,g\colon X\to\mathbb{R}$ be
+functions, and let $x_0\in X$ be a limit point of $X$. Suppose that
+$f(x_0)=g(x_0)=0$, that $f$ and $g$ are both differentiable at $x_0$, and
+that $g'(x_0)\ne0$. Then there exists $\delta>0$ such that $g(x)\ne0$ for
+all $x\in(X\cap(x_0-\delta,x_0+\delta))\setminus\{x_0\}$, and
+\[
+  \lim_{x\to x_0;\,x\in(X\cap(x_0-\delta,x_0+\delta))\setminus\{x_0\}}
+  \frac{f(x)}{g(x)}=\frac{f'(x_0)}{g'(x_0)}.
+\]
+\end{proposition}
+
+\begin{proof}
+See Exercise~\ref{exc:10.5.1}.
+\end{proof}
+
+The number $\delta$ in the statement may look strange. It is needed because
+$g$ could vanish at points other than $x_0$. Then $f/g$ would not be defined
+everywhere in $X\setminus\{x_0\}$. A more general version of the rule
+follows.
+
+\begin{proposition}[L'H\^opital's rule II]
+\label{prop:10.5.2}
+Let $a<b$ be real numbers, and let $f,g\colon[a,b]\to\mathbb{R}$ be
+continuous on $[a,b]$ and differentiable on $(a,b]$. Suppose that
+$f(a)=g(a)=0$, that $g'$ is non-zero on $(a,b]$, and that
+\[
+  \lim_{x\to a;\,x\in(a,b]}\frac{f'(x)}{g'(x)}=L.
+\]
+Then $g(x)\ne0$ for all $x\in(a,b]$, and
+\[
+  \lim_{x\to a;\,x\in(a,b]}\frac{f(x)}{g(x)}=L.
+\]
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter10.lhopital_zero_right}
+\leancaption{Lean proof: L'Hôpital's rule II (Proposition 10.5.2)}
+\begin{leancode}
+-- Lean proof: L'Hôpital's rule II (Proposition 10.5.2).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter10
+
+/-- Proposition 10.5.2 (L'Hopital's rule II, right-hand form): when `f` and
+`g` vanish at `a`, `g'` is nonzero on `(a, b]`, and `f'/g'` tends to `L`,
+then `g` is nonzero on `(a, b]` and `f/g` tends to `L`. -/
+theorem lhopital_zero_right {a b L : ℝ} (hab : a < b) {f g f' g' : ℝ → ℝ}
+    (hcontf : ContinuousOn f (Set.Icc a b))
+    (hcontg : ContinuousOn g (Set.Icc a b))
+    (hderf : ∀ x ∈ Set.Ioc a b, HasDerivAt f (f' x) x)
+    (hderg : ∀ x ∈ Set.Ioc a b, HasDerivAt g (g' x) x)
+    (hfa : f a = 0) (hga : g a = 0)
+    (hne : ∀ x ∈ Set.Ioc a b, g' x ≠ 0)
+    (hlim : Tendsto (fun x => f' x / g' x) (𝓝[>] a) (𝓝 L)) :
+    (∀ x ∈ Set.Ioc a b, g x ≠ 0) ∧
+      Tendsto (fun x => f x / g x) (𝓝[Set.Ioc a b] a) (𝓝 L) := by
+  constructor
+  · intro x hx hgx
+    have hcontg' : ContinuousOn g (Set.Icc a x) :=
+      hcontg.mono (Set.Icc_subset_Icc le_rfl hx.2)
+    have hderg' : ∀ y ∈ Set.Ioo a x, HasDerivAt g (g' y) y := fun y hy =>
+      hderg y ⟨hy.1, le_trans (le_of_lt hy.2) hx.2⟩
+    have heq : g a = g x := by rw [hga, hgx]
+    obtain ⟨c, hc, hgc⟩ := exists_hasDerivAt_eq_zero hx.1 hcontg' heq hderg'
+    exact hne c ⟨hc.1, le_of_lt (lt_of_lt_of_le hc.2 hx.2)⟩ hgc
+  · have hff' : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x := fun x hx =>
+      hderf x ⟨hx.1, le_of_lt hx.2⟩
+    have hgg' : ∀ x ∈ Set.Ioo a b, HasDerivAt g (g' x) x := fun x hx =>
+      hderg x ⟨hx.1, le_of_lt hx.2⟩
+    have hcf : ContinuousOn f (Set.Ico a b) :=
+      hcontf.mono (Set.Ico_subset_Icc_self)
+    have hcg : ContinuousOn g (Set.Ico a b) :=
+      hcontg.mono (Set.Ico_subset_Icc_self)
+    have hg' : ∀ x ∈ Set.Ioo a b, g' x ≠ 0 := fun x hx =>
+      hne x ⟨hx.1, le_of_lt hx.2⟩
+    have hres :=
+      HasDerivAt.lhopital_zero_right_on_Ico hab hff' hgg' hcf hcg hg' hfa hga hlim
+    rwa [nhdsWithin_Ioc_eq_nhdsGT hab]
+
+end AnalysisIBook.Chapter10
+\end{leancode}
+
+\begin{proof}
+We first show that $g(x)\ne0$ for all $x\in(a,b]$. Suppose that $g(x)=0$
+for some $x\in(a,b]$. Since $g(a)=0$ also, Rolle's theorem
+(Theorem~\ref{thm:10.2.7}) applied to $g$ on $[a,x]$ gives $y\in(a,x)$
+with $g'(y)=0$. This contradicts the hypothesis that $g'$ is non-zero on
+$(a,b]$.
+
+We now show that $\lim_{x\to a;\,x\in(a,b]}f(x)/g(x)=L$. By
+Proposition~\ref{prop:9.3.9}, it is enough to show that
+\[
+  \lim_{n\to\infty}\frac{f(x_n)}{g(x_n)}=L
+\]
+for every sequence $(x_n)_{n=1}^{\infty}$ in $(a,b]$ which converges to
+$a$. Let such a sequence be given, and fix $n$. Consider the function
+$h_n\colon[a,x_n]\to\mathbb{R}$ defined by
+\[
+  h_n(x):=f(x)g(x_n)-g(x)f(x_n).
+\]
+The function $h_n$ is continuous on $[a,x_n]$, and it vanishes at $a$ and
+at $x_n$. It is differentiable on $(a,x_n)$, with derivative
+\[
+  h_n'(x)=f'(x)g(x_n)-g'(x)f(x_n).
+\]
+Here $f(x_n)$ and $g(x_n)$ are constants in $x$. By Rolle's theorem
+(Theorem~\ref{thm:10.2.7}), there exists $y_n\in(a,x_n)$ with
+$h_n'(y_n)=0$. Hence
+\[
+  \frac{f(x_n)}{g(x_n)}=\frac{f'(y_n)}{g'(y_n)}.
+\]
+Since $y_n\in(a,x_n)$ for every $n$, and $x_n\to a$, the squeeze test
+(Corollary~\ref{cor:6.4.14}) gives $y_n\to a$. Thus $f'(y_n)/g'(y_n)\to
+L$, and therefore $f(x_n)/g(x_n)\to L$. This proves the proposition.
+\end{proof}
+
+\begin{remark}
+\label{rem:10.5.3}
+Proposition~\ref{prop:10.5.2} concerns limits to the right of $a$. One can
+state similar propositions for limits to the left of $a$, or from both
+sides of $a$. Informally, the rule says
+\[
+  \lim_{x\to a}\frac{f(x)}{g(x)}=\lim_{x\to a}\frac{f'(x)}{g'(x)},
+\]
+provided that all hypotheses hold. In particular, we need $f(a)=g(a)=0$
+and the existence of the limit of $f'/g'$.
+\end{remark}
+
+\begin{exercise}
+\label{exc:10.5.1}
+Prove Proposition~\ref{prop:10.5.1}. Hint: to show that $g(x)\ne0$ near
+$x_0$, use Newton's approximation (Proposition~\ref{prop:10.1.7}). For the
+rest of the proposition, use the limit laws (Proposition~\ref{prop:9.3.14}).
+\end{exercise}
+
+\begin{exercise}
+\label{exc:10.5.2}
+Explain why Example~1.2.12 does not contradict either proposition in this
+section.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\paragraph{Exercise~\ref{exc:10.1.2}.}
+Suppose that $f$ is differentiable at $x_0$ with derivative $L$. For
+$\varepsilon>0$, there is $\delta>0$ such that
+\[
+  \left|\frac{f(x)-f(x_0)}{x-x_0}-L\right|\le\varepsilon
+\]
+for $x\in X\setminus\{x_0\}$ with $|x-x_0|<\delta$. Multiplying by
+$|x-x_0|$ gives the bound in (b). Conversely, assume (b). For
+$x\in X\setminus\{x_0\}$ with $|x-x_0|<\delta$, divide the bound by
+$|x-x_0|$. This gives the difference quotient within $\varepsilon$ of $L$.
+At $x=x_0$ the inequality in (b) is also true, because both sides are zero.
+
+\paragraph{Exercise~\ref{exc:10.1.4}.}
+Part (a) holds because the numerator is $c-c=0$. Part (b) follows from
+$((x-x_0)/(x-x_0))=1$ for $x\ne x_0$. Part (c) follows by adding the two
+difference quotients and using the limit laws. Part (d) uses the identity
+\[
+  f(x)g(x)-f(x_0)g(x_0)
+  =f(x)(g(x)-g(x_0))+(f(x)-f(x_0))g(x_0).
+\]
+Divide by $x-x_0$ and let $x\to x_0$. The continuity of $f$ at $x_0$
+comes from Proposition~\ref{prop:10.1.10}. Part (e) follows from (d) with
+the constant function $x\mapsto c$. Part (f) follows from (c) and (e) with
+$-g$. For (g), use
+\[
+  \frac{1/g(x)-1/g(x_0)}{x-x_0}
+  =-\frac{g(x)-g(x_0)}{x-x_0}\cdot\frac{1}{g(x)g(x_0)}.
+\]
+Since $g$ is continuous at $x_0$ and $g(x_0)\ne0$, the last factor tends to
+$1/g(x_0)^2$. Part (h) follows from (d) and (g).
+
+\paragraph{Exercise~\ref{exc:10.1.7}.}
+Let $\varepsilon>0$. By Newton's approximation for $g$ at $y_0$, there is
+$\eta>0$ such that
+\[
+  |g(y)-g(y_0)-g'(y_0)(y-y_0)|\le\varepsilon'|y-y_0|
+\]
+for $|y-y_0|\le\eta$, where $\varepsilon'$ is chosen later. Applying
+Newton's approximation to $f$ at $x_0$ gives $\delta>0$ such that
+$f(x)=f(x_0)+f'(x_0)(x-x_0)+R(x)$ with $|R(x)|\le\varepsilon'|x-x_0|$.
+Then
+\[
+  g(f(x))-g(f(x_0))
+  =g'(y_0)(f(x)-f(x_0))+\text{error},
+\]
+and the error is bounded by a constant times
+$|x-x_0|\cdot\varepsilon'$. Choose $\varepsilon'$ small in terms of
+$\varepsilon$ and the bounds near $x_0$. Divide by $x-x_0$ and use
+Definition~\ref{def:10.1.1}. The result is the chain rule.
+
+\paragraph{Exercise~\ref{exc:10.2.1}.}
+Suppose that $f$ has a local maximum at $x_0$. Then $f(x)\le f(x_0)$ near
+$x_0$. For $x>x_0$ the difference quotient is at most zero; for $x<x_0$ it
+is at least zero. Taking left and right limits shows that the derivative
+$f'(x_0)$ is both at most zero and at least zero. Thus $f'(x_0)=0$. The
+proof for a local minimum is the same with the inequalities reversed.
+
+\paragraph{Exercise~\ref{exc:10.2.3}.}
+Take $f(x):=x^3$ on $(-1,1)$. Then $f'(x)=3x^2$, so $f'(0)=0$. However,
+$f(x)<0$ for $x<0$ and $f(x)>0$ for $x>0$, so $0$ is neither a local
+maximum nor a local minimum. Proposition~\ref{prop:10.2.6} only says that
+a local maximum or minimum forces the derivative to vanish. It does not say
+that a zero derivative gives a local maximum or minimum.
+
+\paragraph{Exercise~\ref{exc:10.2.5}.}
+Let
+\[
+  c:=\frac{f(b)-f(a)}{b-a},
+\]
+and set $g(x):=f(x)-cx$. Then $g$ is continuous on $[a,b]$ and
+differentiable on $(a,b)$, and $g(a)=g(b)$. Rolle's theorem gives
+$x\in(a,b)$ with $g'(x)=0$. Hence $f'(x)=c$.
+
+\paragraph{Exercise~\ref{exc:10.2.6}.}
+Let $x,y\in[a,b]$ with $x<y$. By Corollary~\ref{cor:10.2.9} applied to
+$f$ on $[x,y]$, there is $c\in(x,y)$ with
+\[
+  \frac{f(y)-f(x)}{y-x}=f'(c).
+\]
+Thus $|f(y)-f(x)|=|f'(c)|(y-x)\le M|x-y|$. The case $x>y$ is symmetric,
+and the case $x=y$ is trivial.
+
+\paragraph{Exercise~\ref{exc:10.3.1}.}
+If $f$ is monotone increasing, then for every $x\ne x_0$ in $X$ the
+difference quotient is non-negative. Its limit $f'(x_0)$ is therefore
+non-negative. If $f$ is monotone decreasing, all difference quotients are
+non-positive, so $f'(x_0)\le0$.
+
+\paragraph{Exercise~\ref{exc:10.3.4}.}
+Suppose that $f'(x)>0$ on $[a,b]$. Let $x<y$ lie in $[a,b]$. By the mean
+value theorem, $f(y)-f(x)=f'(c)(y-x)$ for some $c\in(x,y)$. Since
+$f'(c)>0$ and $y-x>0$, we get $f(y)>f(x)$. Thus $f$ is strictly monotone
+increasing. The case $f'<0$ is similar. If $f'=0$ on $[a,b]$, then
+$f(y)=f(x)$ for all $x<y$, so $f$ is constant.
+
+\paragraph{Exercise~\ref{exc:10.4.1}.}
+Part (a) follows from Proposition~\ref{prop:9.4.11} with $p=1/n$. For part
+(b), let $f(x):=x^n$ on $(0,\infty)$. Then $f$ is differentiable, and
+$f'(x)=nx^{n-1}>0$. Its inverse is $g(y)=y^{1/n}$, which is continuous by
+part (a). The inverse function theorem (Theorem~\ref{thm:10.4.2}) gives
+\[
+  g'(y)=\frac{1}{f'(g(y))}=\frac{1}{n(g(y))^{n-1}}
+  =\frac1n y^{1/n-1}.
+\]
+
+\paragraph{Exercise~\ref{exc:10.5.1}.}
+Let $L:=f'(x_0)$ and $M:=g'(x_0)$, with $M\ne0$. By
+Definition~\ref{def:10.1.1},
+\[
+  \frac{f(x)}{x-x_0}\to L,\qquad
+  \frac{g(x)}{x-x_0}\to M
+\]
+as $x\to x_0$ in $X\setminus\{x_0\}$. By Newton's approximation or the
+limit laws, $g(x)/(x-x_0)$ is non-zero near $x_0$. Thus $g(x)\ne0$ for
+$x\ne x_0$ close to $x_0$. For such $x$,
+\[
+  \frac{f(x)}{g(x)}
+  =\frac{f(x)/(x-x_0)}{g(x)/(x-x_0)}\to\frac{L}{M}.
+\]
+This proves the proposition.

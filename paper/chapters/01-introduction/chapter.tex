@@ -1,0 +1,533 @@
+\chapter{Introduction}\label{chap:1}
+
+This book is an undergraduate introduction to real analysis. Real analysis
+studies the real numbers, sequences and series of real numbers, and
+real-valued functions. It gives the theory that supports calculus. Calculus
+is the collection of algorithms that we use to compute with functions.
+This chapter explains the main questions of analysis and the reason to study
+them with full rigor. We follow Tao \cite[Chapter 1]{analysis-i}.
+
+\section{What Is Analysis?}\label{sec:1.1}
+
+Analysis is the careful study of the real numbers, sequences, series and
+functions. It tries to describe the qualitative and quantitative behavior of
+these objects with full accuracy. Real analysis is related to several other
+areas of mathematics. Complex analysis studies the complex numbers and the
+functions of a complex variable. Harmonic analysis studies waves, such as
+sine waves, and their combinations through the Fourier transform. Functional
+analysis studies spaces of functions and their structure as vector spaces.
+The list continues beyond these examples.
+
+In this text we study objects that you know from first-year calculus:
+numbers, sequences, series, limits, functions, definite integrals and
+derivatives. You already know how to compute with these objects. Here we
+focus on the theory behind the computations. We ask questions of the
+following kind.
+\begin{enumerate}[label=(\arabic*)]
+  \item What is a real number? Is there a largest real number? After $0$,
+  what is the next real number, that is, the smallest positive real number?
+  Can you cut a real number into pieces infinitely many times? Why does a
+  number such as $2$ have a square root while $-2$ does not? If there are
+  infinitely many reals and infinitely many rationals, why are there more
+  real numbers than rational numbers?
+  \item How do you take the limit of a sequence of real numbers? Which
+  sequences have limits and which ones do not? If a sequence cannot escape
+  to infinity, must it settle down and converge? Can you add infinitely
+  many real numbers and still get a finite real number? Can you add
+  infinitely many rational numbers and get a non-rational number? If you
+  rearrange the elements of an infinite sum, is the sum still the same?
+  \item What is a function? What does it mean for a function to be
+  continuous, differentiable, integrable or bounded? Can you add infinitely
+  many functions? What about limits of sequences of functions? Can you
+  differentiate or integrate an infinite series of functions? If a function
+  $f(x)$ takes the value $3$ at $x=0$ and $5$ at $x=1$, must it take every
+  intermediate value between $3$ and $5$ when $x$ goes between $0$ and $1$?
+  Why?
+\end{enumerate}
+You may already know answers to some of these questions from your calculus
+classes. Those courses put most of their attention on computation. For
+example, they teach you to compute the integral of $x\sin(x^2)$ from $x=0$
+to $x=1$. Now that you can do such computations, we go back to the theory.
+We try to understand what is really going on.
+
+\section{Why Do Analysis?}\label{sec:1.2}
+
+It is fair to ask why we should bother with analysis. There is a
+philosophical satisfaction in knowing why things work. A pragmatic person
+may reply that one only needs to know how things work. The calculus training
+from introductory classes is enough for many problems in physics,
+chemistry, biology, economics, computer science, finance or engineering.
+You can use the chain rule, L'H\^opital's rule or integration by parts
+without knowing why these rules work. You may also use them without knowing
+their exceptions. However, trouble starts when you apply a rule without
+knowing where it came from and where it applies. The examples below show
+how familiar rules lead to disaster when used blindly.
+
+\begin{example}[Division by zero]\label{ex:1.1}
+The cancellation law $ac=bc\Rightarrow a=b$ fails when $c=0$. For
+instance, $1\times 0=2\times 0$ is true, but cancelling the $0$ gives
+$1=2$, which is false. In this example the error is easy to see. In other
+examples the same error can be hidden.
+\end{example}
+
+\lean{AnalysisIBook.Chapter1.division_by_zero_counterexample}
+\leancaption{Lean counterexample: cancelling zero is invalid (Example~\ref{ex:1.1})}
+\begin{leancode}
+-- Lean counterexample: cancelling zero is invalid.
+import Mathlib
+
+namespace AnalysisIBook.Chapter1
+
+theorem division_by_zero_counterexample :
+    (1 * 0 = 2 * 0) ∧ (1 : ℕ) ≠ 2 := by
+  constructor
+  · rfl
+  · intro h
+    cases h
+
+end AnalysisIBook.Chapter1
+\end{leancode}
+
+\begin{example}[Divergent series]\label{ex:1.2}
+You have probably seen the geometric series
+\[ S = 1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots . \]
+The familiar trick multiplies both sides by $2$:
+\[ 2S = 2 + 1 + \frac{1}{2} + \frac{1}{4} + \cdots = 2 + S, \]
+and hence $S=2$. Apply the same trick to
+\[ S = 1 + 2 + 4 + 8 + 16 + \cdots . \]
+Then
+\[ 2S = 2 + 4 + 8 + 16 + \cdots = S - 1, \]
+so $S=-1$. Thus the same reasoning gives two different answers. A third
+series is
+\[ S = 1 - 1 + 1 - 1 + 1 - 1 + \cdots . \]
+We may write $S = 1 - (1 - 1 + 1 - 1 + \cdots) = 1 - S$, and hence
+$S=1/2$. Or we may write $S = (1-1)+(1-1)+(1-1)+\cdots = 0+0+\cdots$,
+and hence $S=0$. Or we may write
+$S = 1 + (-1+1)+(-1+1)+\cdots = 1+0+0+\cdots$, and hence $S=1$.
+Which answer is correct? Tao returns to this question in
+\cite[Exercise 7.2.1]{analysis-i}.
+\end{example}
+
+The error in all three computations is the same. The symbol $S$ is used as
+a real number before we know that the series converges. The series
+$1+2+4+\cdots$ and $1-1+1-\cdots$ have no finite sum. Section 7.2 makes
+this precise.
+
+\begin{example}[Divergent sequences]\label{ex:1.3}
+Let $x$ be a real number and let $L=\lim_{n\to\infty}x^n$. Put $n=m+1$.
+Then
+\[ L = \lim_{m+1\to\infty} x^{m+1}
+     = \lim_{m+1\to\infty} x\cdot x^m
+     = x \lim_{m+1\to\infty} x^m . \]
+As $m+1\to\infty$ we also have $m\to\infty$, so the last limit is $L$.
+Thus $xL=L$. Cancelling $L$ gives $x=1$ for every real number $x$, which
+is absurd. Even without cancelling, the argument seems to show that
+$\lim_{n\to\infty}x^n=0$ for all $x\neq 1$. Put $x=2$. The sequence
+$1,2,4,8,\dots$ would converge to $0$. Put $x=-1$. The sequence
+$1,-1,1,-1,\dots$ would also converge to $0$. Both conclusions are false.
+What is wrong with the argument? Tao gives the answer in
+\cite[Exercise 6.3.4]{analysis-i}.
+\end{example}
+
+\begin{example}[Limiting values of functions]\label{ex:1.4}
+Start with $\lim_{x\to\infty}\sin(x)$. Change variables by $x=y+\pi$ and
+use $\sin(y+\pi)=-\sin(y)$. This gives
+\[ \lim_{x\to\infty}\sin(x)
+   = \lim_{y+\pi\to\infty}\sin(y+\pi)
+   = \lim_{y\to\infty}(-\sin(y))
+   = -\lim_{y\to\infty}\sin(y). \]
+The first and last limits are the same. Hence
+\[
+  \lim_{x\to\infty}\sin(x)=-\lim_{x\to\infty}\sin(x),
+\]
+and so $\lim_{x\to\infty}\sin(x)=0$. Now put $x=\pi/2+z$ and use
+$\sin(\pi/2+z)=\cos(z)$. We get $\lim_{x\to\infty}\cos(x)=0$. Squaring
+and adding gives
+\[ \lim_{x\to\infty}(\sin^2(x)+\cos^2(x)) = 0^2+0^2 = 0. \]
+But $\sin^2(x)+\cos^2(x)=1$ for every $x$. Thus we have shown $1=0$.
+What is the difficulty here?
+\end{example}
+
+\begin{example}[Interchanging sums]\label{ex:1.5}
+Take any matrix of numbers, for example
+\[
+  \begin{pmatrix}
+    1 & 2 & 3 \\
+    4 & 5 & 6 \\
+    7 & 8 & 9
+  \end{pmatrix}.
+\]
+Add all rows and then add the row totals. Add all columns and then add the
+column totals. Both orders give $45$, the sum of all entries:
+\[
+  \begin{array}{ccc|c}
+    1 & 2 & 3 & 6 \\
+    4 & 5 & 6 & 15 \\
+    7 & 8 & 9 & 24 \\ \hline
+    12 & 15 & 18 & 45
+  \end{array}
+\]
+In general, for an $m\times n$ matrix $(a_{ij})$,
+\[ \sum_{i=1}^{m}\sum_{j=1}^{n} a_{ij}
+   = \sum_{j=1}^{n}\sum_{i=1}^{m} a_{ij}. \]
+One may expect the same rule for infinite series:
+\[ \sum_{i=1}^{\infty}\sum_{j=1}^{\infty} a_{ij}
+   = \sum_{j=1}^{\infty}\sum_{i=1}^{\infty} a_{ij}. \]
+This rule is false. Consider the infinite matrix
+\[
+  \begin{pmatrix}
+    1 & 0 & 0 & 0 & \cdots \\
+   -1 & 1 & 0 & 0 & \cdots \\
+    0 & -1 & 1 & 0 & \cdots \\
+    0 & 0 & -1 & 1 & \cdots \\
+    0 & 0 & 0 & -1 & \cdots \\
+    \vdots & \vdots & \vdots & \vdots & \ddots
+  \end{pmatrix}.
+\]
+If we add each row, the first row total is $1$ and every other row total
+is $0$. The sum of the row totals is $1$. If we add each column, every
+column total is $1-1=0$. The sum of the column totals is $0$. Thus swapping
+the sums changes the answer. Tao gives the answer in
+\cite[Theorem 8.2.2]{analysis-i}.
+\end{example}
+
+\lean{AnalysisIBook.Chapter1.matrix_sum_example}
+\leancaption{Lean example: row and column totals of the matrix agree (Example~\ref{ex:1.5})}
+\begin{leancode}
+-- Lean example: row and column totals of the matrix agree.
+import Mathlib
+
+namespace AnalysisIBook.Chapter1
+
+theorem matrix_sum_example :
+    (1 + 2 + 3) + (4 + 5 + 6) + (7 + 8 + 9) = 45 ∧
+    (1 + 4 + 7) + (2 + 5 + 8) + (3 + 6 + 9) = 45 := by
+  constructor <;> rfl
+
+end AnalysisIBook.Chapter1
+\end{leancode}
+\lean{AnalysisIBook.Chapter1.finite_double_sum_comm}
+\leancaption{Lean proof: finite double sums may be interchanged}
+\begin{leancode}
+-- Lean proof: finite double sums may be interchanged.
+import Mathlib
+
+namespace AnalysisIBook.Chapter1
+
+theorem finite_double_sum_comm {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (a : ι → κ → ℕ) :
+    (∑ i, ∑ j, a i j) = (∑ j, ∑ i, a i j) := by
+  exact Finset.sum_comm
+
+end AnalysisIBook.Chapter1
+\end{leancode}
+\lean{AnalysisIBook.Chapter1.infinite_matrix_row_column_sums}
+\leancaption{Lean counterexample: the infinite summation swap fails (Example~\ref{ex:1.5})}
+\begin{leancode}
+-- Lean counterexample: the infinite summation swap fails.
+import Mathlib
+
+namespace AnalysisIBook.Chapter1
+
+def counterMatrix (i j : ℕ) : ℤ :=
+  if i = j then 1 else if i = j + 1 then -1 else 0
+
+private lemma counterMatrix_row_zero : (∑' j : ℕ, counterMatrix 0 j) = 1 := by
+  rw [tsum_eq_single 0]
+  · rw [counterMatrix, if_pos rfl]
+  · intro j hj
+    rw [counterMatrix, if_neg (fun h => hj h.symm),
+      if_neg (fun h => Nat.succ_ne_zero j h.symm)]
+
+private lemma counterMatrix_row_succ (i : ℕ) :
+    (∑' j : ℕ, counterMatrix (i + 1) j) = 0 := by
+  rw [tsum_eq_sum (s := ({i, i + 1} : Finset ℕ))]
+  · rw [Finset.sum_pair (a := i) (b := i + 1) (Nat.succ_ne_self i).symm]
+    rw [counterMatrix, counterMatrix]
+    rw [if_neg (Nat.succ_ne_self i)]
+    rw [if_pos rfl]
+    rw [if_pos rfl]
+    rfl
+  · intro j hj
+    rw [counterMatrix]
+    have h1 : i + 1 ≠ j := by
+      intro h
+      apply hj
+      rw [← h]
+      exact Finset.mem_insert_of_mem (Finset.mem_singleton_self (i + 1))
+    have h2 : i + 1 ≠ j + 1 := by
+      intro h
+      apply hj
+      have hij : i = j := Nat.succ.inj h
+      rw [hij]
+      exact Finset.mem_insert_self _ _
+    rw [if_neg h1, if_neg h2]
+
+private lemma counterMatrix_col (j : ℕ) :
+    (∑' i : ℕ, counterMatrix i j) = 0 := by
+  rw [tsum_eq_sum (s := ({j, j + 1} : Finset ℕ))]
+  · rw [Finset.sum_pair (a := j) (b := j + 1) (Nat.succ_ne_self j).symm]
+    rw [counterMatrix, counterMatrix]
+    rw [if_pos rfl]
+    rw [if_neg (Nat.succ_ne_self j)]
+    rw [if_pos rfl]
+    rfl
+  · intro i hi
+    rw [counterMatrix]
+    have h1 : i ≠ j := by
+      intro h
+      apply hi
+      rw [h]
+      exact Finset.mem_insert_self _ _
+    have h2 : i ≠ j + 1 := by
+      intro h
+      apply hi
+      rw [h]
+      exact Finset.mem_insert_of_mem (Finset.mem_singleton_self (j + 1))
+    rw [if_neg h1, if_neg h2]
+
+theorem infinite_matrix_row_column_sums :
+    (∑' i : ℕ, ∑' j : ℕ, counterMatrix i j) = 1 ∧
+    (∑' j : ℕ, ∑' i : ℕ, counterMatrix i j) = 0 := by
+  constructor
+  · have hrow : (fun i : ℕ => ∑' j : ℕ, counterMatrix i j) =
+        (fun i : ℕ => if i = 0 then (1 : ℤ) else 0) := by
+      funext i
+      cases i with
+      | zero => rw [counterMatrix_row_zero]; rfl
+      | succ i => rw [counterMatrix_row_succ]; rfl
+    rw [hrow, tsum_eq_single 0]
+    · rw [if_pos rfl]
+    · intro i hi
+      rw [if_neg hi]
+  · have hcol : (fun j : ℕ => ∑' i : ℕ, counterMatrix i j) =
+        (fun _ : ℕ => (0 : ℤ)) := by
+      funext j
+      exact counterMatrix_col j
+    rw [hcol]
+    exact tsum_zero
+
+end AnalysisIBook.Chapter1
+\end{leancode}
+
+\begin{example}[Interchanging integrals]\label{ex:1.6}
+Suppose we want the volume under a surface $z=f(x,y)$. Slice parallel to
+the $x$-axis. For each fixed $y$ we compute an area
+$\int f(x,y)\,dx$, and then we integrate over $y$. This gives
+$V=\int f(x,y)\,dx\,dy$. Slicing parallel to the $y$-axis gives
+$V=\int f(x,y)\,dy\,dx$. This suggests that we may always swap the
+integrals:
+\[ \int f(x,y)\,dx\,dy = \int f(x,y)\,dy\,dx. \]
+This is false in general. Take $e^{-xy}-xye^{-xy}$ on
+$[0,\infty)\times[0,1]$. Suppose that we may swap the integrals:
+\begin{equation}\label{eq:1.6}
+  \int_0^\infty\int_0^1 (e^{-xy}-xye^{-xy})\,dy\,dx
+  = \int_0^1\int_0^\infty (e^{-xy}-xye^{-xy})\,dx\,dy.
+\end{equation}
+For the left side, the inner integral is
+\[ \int_0^1 (e^{-xy}-xye^{-xy})\,dy
+   = ye^{-xy}\big|_{y=0}^{y=1} = e^{-x}. \]
+Thus the left side of \eqref{eq:1.6} is
+$\int_0^\infty e^{-x}\,dx = -e^{-x}\big|_0^\infty = 1$. For the right
+side, the inner integral is
+\[ \int_0^\infty (e^{-xy}-xye^{-xy})\,dx
+   = xe^{-xy}\big|_{x=0}^{x=\infty} = 0. \]
+Thus the right side of \eqref{eq:1.6} is $\int_0^1 0\,dx = 0$. We have
+$1\neq 0$, so an error is hidden in the step that swaps the integrals.
+How do we know when this step is valid? Tao's second volume gives a
+partial answer in Theorem 8.5.1.
+\end{example}
+
+\begin{example}[Interchanging limits]\label{ex:1.7}
+Consider the plausible statement
+\[ \lim_{x\to 0}\lim_{y\to 0}\frac{x^2}{x^2+y^2}
+   = \lim_{y\to 0}\lim_{x\to 0}\frac{x^2}{x^2+y^2}. \]
+For fixed $x\neq 0$ we have
+\[ \lim_{y\to 0}\frac{x^2}{x^2+y^2}
+   = \frac{x^2}{x^2+0^2} = 1. \]
+Thus the left side is $\lim_{x\to 0}1=1$. For fixed $y\neq 0$ we have
+\[ \lim_{x\to 0}\frac{x^2}{x^2+y^2}
+   = \frac{0^2}{0^2+y^2} = 0. \]
+Thus the right side is $\lim_{y\to 0}0=0$. Since $1\neq 0$, swapping the
+limits is not always allowed. Are there conditions under which it is
+allowed? Tao's second volume gives a partial answer in Exercise 2.2.9.
+\end{example}
+
+\begin{example}[Interchanging limits, again]\label{ex:1.8}
+Consider the plausible statement
+\[ \lim_{x\to 1^-}\lim_{n\to\infty} x^n
+   = \lim_{n\to\infty}\lim_{x\to 1^-} x^n. \]
+When $x$ is to the left of $1$ and close to $1$, we have
+$0<x<1$. For such $x$ we get $\lim_{n\to\infty}x^n=0$. Thus the left
+side is $0$. For each $n$ we also have $\lim_{x\to 1^-}x^n=1$, so the
+right side is $1$. Does this show that this kind of swap is always
+invalid? Tao's second volume answers this in Proposition 3.3.3.
+\end{example}
+
+\begin{example}[Interchanging limits and integrals]\label{ex:1.9}
+For every real number $y$,
+\[ \int_{-\infty}^{\infty}\frac{1}{1+(x-y)^2}\,dx
+   = \arctan(x-y)\big|_{x=-\infty}^{x=\infty}
+   = \frac{\pi}{2}-\left(-\frac{\pi}{2}\right) = \pi. \]
+Now let $y\to\infty$. The expression inside the outer limit is $\pi$ for
+every $y$. Thus the left side below is $\pi$:
+\[ \lim_{y\to\infty}\int_{-\infty}^{\infty}
+      \frac{1}{1+(x-y)^2}\,dx
+   = \int_{-\infty}^{\infty}\lim_{y\to\infty}
+      \frac{1}{1+(x-y)^2}\,dx
+   = \int_{-\infty}^{\infty} 0\,dx = 0. \]
+For every fixed $x$ we have $\lim_{y\to\infty}\frac{1}{1+(x-y)^2}=0$.
+The swapped right side is therefore $0$. We seem to have proved
+$\pi=0$. What is wrong? Should we abandon the useful method of swapping
+limits and integrals? Tao's second volume gives a partial answer in
+Theorem 3.6.1.
+\end{example}
+
+\begin{example}[Interchanging limits and derivatives]\label{ex:1.10}
+Let $\varepsilon>0$. Then
+\[ \frac{d}{dx}\left(\frac{x^3}{\varepsilon^2+x^2}\right)
+   = \frac{3x^2(\varepsilon^2+x^2)-2x^4}{(\varepsilon^2+x^2)^2}. \]
+At $x=0$ this derivative is $0$. Let $\varepsilon\to 0$. One may expect
+that
+\[ \frac{d}{dx}\left(\frac{x^3}{0+x^2}\right)\Big|_{x=0} = 0. \]
+But the left side is $\frac{d}{dx}x\big|_{x=0}=1$. Does this show that
+swapping a limit and a derivative is always invalid? Tao's second volume
+gives an answer in Theorem 3.7.1.
+\end{example}
+
+\begin{example}[Interchanging derivatives]\label{ex:1.11}
+Let $f(x,y)=\frac{xy^3}{x^2+y^2}$ for $(x,y)\neq(0,0)$, and let
+$f(0,0)=0$. One may expect the mixed partial derivatives at $(0,0)$ to
+agree:
+\[ \frac{\partial^2 f}{\partial x\,\partial y}(0,0)
+   = \frac{\partial^2 f}{\partial y\,\partial x}(0,0). \]
+The quotient rule gives
+\[ \frac{\partial f}{\partial y}(x,y)
+   = \frac{3xy^2}{x^2+y^2}-\frac{2xy^4}{(x^2+y^2)^2}. \]
+At $(x,0)$ this equals $\frac{0}{x^2}-\frac{0}{x^4}=0$. Hence
+\[ \frac{\partial^2 f}{\partial x\,\partial y}(0,0)=0. \]
+The quotient rule again gives
+\[ \frac{\partial f}{\partial x}(x,y)
+   = \frac{y^3}{x^2+y^2}-\frac{2x^2y^3}{(x^2+y^2)^2}. \]
+At $(0,y)$ this equals $\frac{y^3}{y^2}-\frac{0}{y^4}=y$. Hence
+\[ \frac{\partial^2 f}{\partial y\,\partial x}(0,0)=1. \]
+Since $1\neq 0$, the two mixed partial derivatives differ. Tao's second
+volume gives conditions for agreement in Theorem 6.5.4 and
+Exercise 6.5.1.
+\end{example}
+
+\begin{example}[L'H\^opital's rule]\label{ex:1.12}
+Recall the simple rule
+\[ \lim_{x\to x_0}\frac{f(x)}{g(x)}
+   = \lim_{x\to x_0}\frac{f'(x)}{g'(x)}. \]
+Apply it to $f(x)=x$, $g(x)=1+x$ and $x_0=0$. We get
+\[ \lim_{x\to 0}\frac{x}{1+x} = \lim_{x\to 0}\frac{1}{1}=1. \]
+This answer is false because
+$\lim_{x\to 0}\frac{x}{1+x}=\frac{0}{1+0}=0$. The rule needs both
+$f(x)$ and $g(x)$ to tend to $0$ as $x\to x_0$. The example above
+breaks this condition. Even when both tend to $0$, care is needed.
+Consider
+\[ \lim_{x\to 0}\frac{x^2\sin(x^{-4})}{x}. \]
+Both numerator and denominator tend to $0$. L'H\^opital's rule gives
+\[ \lim_{x\to 0}\frac{x^2\sin(x^{-4})}{x}
+   = \lim_{x\to 0}
+     \bigl(2x\sin(x^{-4})-4x^{-3}\cos(x^{-4})\bigr). \]
+The first term $2x\sin(x^{-4})$ tends to $0$ by the squeeze test. The
+second term $-4x^{-3}\cos(x^{-4})$ is divergent. One may conclude that
+the original limit diverges. But
+$\frac{x^2\sin(x^{-4})}{x}=x\sin(x^{-4})$, and this tends to $0$ by the
+squeeze test. The rule is still valid. It just needs care. Tao proves it
+in \cite[Section 10.5]{analysis-i}.
+\end{example}
+
+\begin{example}[Limits and lengths]\label{ex:1.13}
+Take the right triangle with vertices $(0,0)$, $(1,0)$ and $(0,1)$.
+Pythagoras' theorem gives length $\sqrt{2}$ for the side from $(1,0)$
+to $(0,1)$. Suppose we compute this length by calculus instead. Choose
+a large number $N$. Approximate the side by a staircase with $N$
+horizontal edges and $N$ vertical edges. Each edge has length $1/N$.
+The total length of the staircase is $2N/N=2$. As $N\to\infty$ the
+staircase approaches the side. The limit of the total length is still
+$2$, not $\sqrt{2}$. How did this happen?
+\end{example}
+
+\lean{AnalysisIBook.Chapter1.staircase_length}
+\leancaption{Lean example: the staircase has length 2 (Example~\ref{ex:1.13})}
+\begin{leancode}
+-- Lean example: the staircase has length 2.
+import Mathlib
+
+namespace AnalysisIBook.Chapter1
+
+theorem staircase_length (N : ℕ) (hN : 0 < N) : (2 * (N : ℝ)) / N = 2 := by
+  have hN0 : (N : ℝ) ≠ 0 := by
+    exact_mod_cast Nat.pos_iff_ne_zero.mp hN
+  rw [mul_div_cancel_right₀ 2 hN0]
+
+end AnalysisIBook.Chapter1
+\end{leancode}
+
+The analysis in this text resolves these questions. It shows when a rule
+is valid and when it is not. In this way it separates useful applications
+from nonsense. It also protects you from mistakes and places the rules in
+a wider context. You will also develop an analytical way of thinking.
+This helps when you meet a new rule or a situation outside the standard
+list. For example, the functions may be complex-valued, or the domain may
+be the sphere, or the functions may be square waves and delta functions.
+The limits may be infinite. You will learn why a rule works, how to adapt
+it, and where its limits lie.
+
+\section{Exercises}\label{sec:1.3}
+
+\begin{exercise}\label{exr:1.1}
+In Example~\ref{ex:1.2} the trick for geometric series gives $S=-1$ for
+$1+2+4+8+\cdots$. Which step is invalid? Explain why.
+\end{exercise}
+
+\begin{exercise}\label{exr:1.2}
+For $S=1-1+1-1+\cdots$, three groupings give $S=1/2$, $S=0$ and $S=1$.
+Which step fails in each case? Explain why the series has no sum.
+\end{exercise}
+
+\begin{exercise}\label{exr:1.3}
+Prove that for any finite matrix $(a_{ij})$ with $m$ rows and $n$ columns,
+\[ \sum_{i=1}^{m}\sum_{j=1}^{n}a_{ij}
+   = \sum_{j=1}^{n}\sum_{i=1}^{m}a_{ij}. \]
+\end{exercise}
+
+\begin{exercise}\label{exr:1.4}
+In Example~\ref{ex:1.12}, the rule gives $1$ for
+$\lim_{x\to 0}x/(1+x)$, while the true value is $0$. Which hypothesis
+of the rule fails here?
+\end{exercise}
+
+\begin{exercise}\label{exr:1.5}
+For the staircase in Example~\ref{ex:1.13}, compute the total length for
+$N=3$ and $N=10$. Compare each value with $\sqrt{2}$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\textbf{1.1.} The symbol $S$ is treated as a real number, but the series
+$1+2+4+\cdots$ diverges. Its partial sums are $1,3,7,15,\dots$ and they
+grow without bound. The equation $2S=S-1$ is valid only for a finite real
+number $S$. Thus the step that assumes convergence is invalid.
+
+\textbf{1.2.} Each regrouping uses a different order for the infinite sum.
+The partial sums are $1$, $0$, $1$, $0$, $\dots$, so they do not converge. A sum of an
+infinite series is defined as the limit of its partial sums. This limit
+does not exist, so the series has no sum.
+
+\textbf{1.3.} Use induction on $m$ and $n$. For $m=1$ or $n=1$ both sides
+are the sum of one row or one column. For the step, write the last row
+separately and apply the induction hypothesis to the first $m-1$ rows.
+The two final sums differ only by regrouping.
+
+\textbf{1.4.} L'H\^opital's rule requires $f(x)\to 0$ and $g(x)\to 0$
+as $x\to x_0$ (or both infinite). Here $g(x)=1+x\to 1$ as $x\to 0$, so
+this condition fails.
+
+\textbf{1.5.} For $N=3$ the staircase has $3+3=6$ edges of length $1/3$,
+so the total length is $6\cdot\frac{1}{3}=2$. For $N=10$ the total length
+is $20\cdot\frac{1}{10}=2$. In both cases the value $2$ is larger than
+$\sqrt{2}$. The length does not converge to the length of the side.

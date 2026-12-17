@@ -1,0 +1,1933 @@
+\chapter{Series}
+\label{chap:7}
+
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+Chapter 6 developed the theory of limits of sequences. We now use that theory
+to add infinitely many numbers. The idea is to add the terms one by one and
+to study the sequence of partial sums. For example, the partial sums of
+$2^{-n}$ are $1-2^{-N}$, and this sequence tends to $1$. To make the idea
+precise, we first study finite sums. This chapter follows
+\cite[Chapter 7]{analysis-i}.
+
+\section{Finite Series}
+\label{sec:7.1}
+\setcounter{exercise}{0}
+
+Before the formal definition, compute a small sum. The sum
+$2+5+(-1)$ equals $6$. We add the terms from left to right:
+$2+5=7$, and then $7+(-1)=6$. The definition below turns this rule into a
+recursion on the last index.
+
+\begin{definition}[Finite series]
+\label{def:7.1.1}
+Let $m,n$ be integers, and let $(a_i)_{i=m}^{n}$ be a finite sequence of real
+numbers, assigning a real number $a_i$ to each integer $i$ with $m\le i\le n$.
+We define the finite sum (or finite series) $\sum_{i=m}^{n}a_i$ by the
+recursive formulas
+\[
+  \sum_{i=m}^{n} a_i := 0 \quad\text{whenever } n<m,
+  \qquad
+  \sum_{i=m}^{n+1} a_i := \left(\sum_{i=m}^{n} a_i\right)+a_{n+1}
+  \quad\text{whenever } n\ge m-1.
+\]
+\end{definition}
+
+For example, the recursion gives
+\[
+  \sum_{i=m}^{m-2} a_i = 0,\qquad
+  \sum_{i=m}^{m-1} a_i = 0,\qquad
+  \sum_{i=m}^{m} a_i = a_m,
+\]
+and
+\[
+  \sum_{i=m}^{m+1} a_i = a_m+a_{m+1},\qquad
+  \sum_{i=m}^{m+2} a_i = a_m+a_{m+1}+a_{m+2}.
+\]
+Each identity follows from one or two uses of the recursion. Because of this,
+we often write $\sum_{i=m}^{n}a_i$ less formally as
+$a_m+a_{m+1}+\cdots+a_n$. The next Lean declarations give the finite sum on
+natural numbers and its recursive step.
+
+\lean{AnalysisIBook.Chapter7.finiteSeries}
+\leancaption{Lean definition: finite series from $m$ to $n$ (Definition~\ref{def:7.1.1})}
+\begin{leancode}
+-- Lean definition: finite series from m to n (Definition 7.1.1).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.finiteSeries_empty}
+\leancaption{Lean proof: a finite series with $n<m$ is zero (Definition~\ref{def:7.1.1})}
+\begin{leancode}
+-- Lean proof: a finite series with n < m is zero (Definition 7.1.1).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_empty {a : ℕ → ℝ} {m n : ℕ} (h : n < m) :
+    finiteSeries a m n = 0 := by
+  unfold finiteSeries
+  rw [Finset.Ico_eq_empty (Nat.not_lt.mpr (Nat.succ_le_of_lt h))]
+  exact Finset.sum_empty
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.finiteSeries_succ}
+\leancaption{Lean proof: the recursive step of a finite series (Definition~\ref{def:7.1.1})}
+\begin{leancode}
+-- Lean proof: the recursive step of a finite series (Definition 7.1.1).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_succ {a : ℕ → ℝ} {m n : ℕ} (h : m ≤ n + 1) :
+    finiteSeries a m (n + 1) = finiteSeries a m n + a (n + 1) := by
+  unfold finiteSeries
+  exact Finset.sum_Ico_succ_top h a
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+\begin{remark}
+\label{rem:7.1.2}
+The words sum and series have a small linguistic difference. Strictly
+speaking, a series is an expression of the form $\sum_{i=m}^{n}a_i$. The
+value of this expression is a real number, and this number is the sum of the
+series. For example, $1+2+3+4+5$ is a series, and its sum is $15$. A careful
+reader would not call $15$ a series. We will not insist on this difference.
+It is only about language, and the two expressions are the same real number.
+\end{remark}
+
+\begin{remark}
+\label{rem:7.1.3}
+The variable $i$ is called the index of summation. It is a bound variable,
+also called a dummy variable. The expression $\sum_{i=m}^{n}a_i$ does not
+depend on any quantity named $i$. We may replace $i$ by any other symbol and
+obtain the same sum:
+\[
+  \sum_{i=m}^{n} a_i = \sum_{j=m}^{n} a_j.
+\]
+\end{remark}
+
+We now list the basic laws of finite sums. Each part follows by induction on
+the number of terms.
+
+\begin{lemma}
+\label{lem:7.1.4}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item Let $m\le n<p$ be integers, and let $a_i$ be a real number assigned
+  to each integer $m\le i\le p$. Then
+  \[
+    \sum_{i=m}^{n}a_i+\sum_{i=n+1}^{p}a_i=\sum_{i=m}^{p}a_i.
+  \]
+  \item Let $m\le n$ be integers, let $k$ be another integer, and let $a_i$
+  be a real number assigned to each integer $m\le i\le n$. Then
+  \[
+    \sum_{i=m}^{n}a_i=\sum_{j=m+k}^{n+k}a_{j-k}.
+  \]
+  \item Let $m\le n$ be integers, and let $a_i,b_i$ be real numbers assigned
+  to each integer $m\le i\le n$. Then
+  \[
+    \sum_{i=m}^{n}(a_i+b_i)=\left(\sum_{i=m}^{n}a_i\right)
+    +\left(\sum_{i=m}^{n}b_i\right).
+  \]
+  \item Let $m\le n$ be integers, let $a_i$ be a real number assigned to each
+  integer $m\le i\le n$, and let $c$ be another real number. Then
+  \[
+    \sum_{i=m}^{n}(ca_i)=c\sum_{i=m}^{n}a_i.
+  \]
+  \item (Triangle inequality for finite series) Let $m\le n$ be integers, and
+  let $a_i$ be a real number assigned to each integer $m\le i\le n$. Then
+  \[
+    \left|\sum_{i=m}^{n}a_i\right|\le\sum_{i=m}^{n}|a_i|.
+  \]
+  \item (Comparison test for finite series) Let $m\le n$ be integers, and let
+  $a_i,b_i$ be real numbers assigned to each integer $m\le i\le n$. Suppose
+  that $a_i\le b_i$ for all $m\le i\le n$. Then
+  \[
+    \sum_{i=m}^{n}a_i\le\sum_{i=m}^{n}b_i.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use induction on the upper index. The base case is the first value of the
+upper index allowed by the statement. At that value each side has one term,
+and the identity holds. For the induction step, write $n+1$ as $(n)+1$. Split
+the sum at $n$ with the recursive definition. Add the last term to both
+sides. The same last term appears on each side, so the identity for $n$ gives
+the identity for $n+1$. This proves each part. For (a), also split the range
+at $n$; the two sums on the left cover the range once. For (b), the map
+$i\mapsto i-k$ is a bijection between the two index sets. For (c) and (d),
+use the recursive step and the distributive law. For (e), use induction and
+the triangle inequality for two real numbers. For (f), use induction and the
+order rule for addition.
+\end{proof}
+
+The Lean companion records each part of the lemma as a separate theorem.
+\lean{AnalysisIBook.Chapter7.finiteSeries_split}
+\leancaption{Lean proof of Lemma~\ref{lem:7.1.4}(a)}
+\begin{leancode}
+-- Lean proof of Lemma 7.1.4(a).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_split {a : ℕ → ℝ} {m n p : ℕ} (hmn : m ≤ n)
+    (hnp : n < p) :
+    finiteSeries a m n + finiteSeries a (n + 1) p = finiteSeries a m p := by
+  unfold finiteSeries
+  exact Finset.sum_Ico_consecutive a (Nat.le_succ_of_le hmn)
+    (Nat.succ_le_succ (Nat.le_of_lt hnp))
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.finiteSeries_shift}
+\leancaption{Lean proof of Lemma~\ref{lem:7.1.4}(b)}
+\begin{leancode}
+-- Lean proof of Lemma 7.1.4(b).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_shift (a : ℕ → ℝ) (m n k : ℕ) :
+    finiteSeries a m n =
+      finiteSeries (fun j => a (j - k)) (m + k) (n + k) := by
+  unfold finiteSeries
+  have h := Finset.sum_Ico_add (fun j => a (j - k)) m (n + 1) k
+  rw [Nat.add_right_comm n 1 k] at h
+  rw [← h]
+  apply Finset.sum_congr rfl
+  intro i _
+  exact congrArg a (Nat.add_sub_cancel_left k i).symm
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.finiteSeries_add}
+\leancaption{Lean proof of Lemma~\ref{lem:7.1.4}(c)}
+\begin{leancode}
+-- Lean proof of Lemma 7.1.4(c).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_add (a b : ℕ → ℝ) (m n : ℕ) :
+    finiteSeries (fun i => a i + b i) m n =
+      finiteSeries a m n + finiteSeries b m n := by
+  unfold finiteSeries
+  exact Finset.sum_add_distrib
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.finiteSeries_const_mul}
+\leancaption{Lean proof of Lemma~\ref{lem:7.1.4}(d)}
+\begin{leancode}
+-- Lean proof of Lemma 7.1.4(d).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_const_mul (c : ℝ) (a : ℕ → ℝ) (m n : ℕ) :
+    finiteSeries (fun i => c * a i) m n = c * finiteSeries a m n := by
+  unfold finiteSeries
+  exact (Finset.mul_sum _ _ _).symm
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.finiteSeries_abs_le}
+\leancaption{Lean proof of Lemma~\ref{lem:7.1.4}(e)}
+\begin{leancode}
+-- Lean proof of Lemma 7.1.4(e).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_abs_le (a : ℕ → ℝ) (m n : ℕ) :
+    |finiteSeries a m n| ≤ finiteSeries (fun i => |a i|) m n := by
+  unfold finiteSeries
+  exact Finset.abs_sum_le_sum_abs a _
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.finiteSeries_le}
+\leancaption{Lean proof of Lemma~\ref{lem:7.1.4}(f)}
+\begin{leancode}
+-- Lean proof of Lemma 7.1.4(f).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def finiteSeries (a : ℕ → ℝ) (m n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico m (n + 1), a i
+
+theorem finiteSeries_le {a b : ℕ → ℝ} {m n : ℕ}
+    (h : ∀ i ∈ Finset.Ico m (n + 1), a i ≤ b i) :
+    finiteSeries a m n ≤ finiteSeries b m n := by
+  unfold finiteSeries
+  exact Finset.sum_le_sum h
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+\begin{remark}
+\label{rem:7.1.5}
+We often omit some parentheses in a series. For example, we write
+$\sum_{i=m}^{n}a_i+b_i$ for $\sum_{i=m}^{n}(a_i+b_i)$. This is safe. The other
+reading, $(\sum_{i=m}^{n}a_i)+b_i$, has no meaning, because the index $i$ in
+$b_i$ is bound inside the sum.
+\end{remark}
+
+Finite series also let us sum a function over a finite set.
+
+\begin{definition}[Summations over finite sets]
+\label{def:7.1.6}
+Let $X$ be a finite set with $n$ elements, where $n\in\mathbb{N}$, and let
+$f\colon X\to\mathbb{R}$ be a function. We define the finite sum
+$\sum_{x\in X}f(x)$ as follows. We first select any bijection $g$ from
+$\{i\in\mathbb{N}:1\le i\le n\}$ to $X$; such a bijection exists because $X$
+has $n$ elements. We then define
+\[
+  \sum_{x\in X} f(x) := \sum_{i=1}^{n} f(g(i)).
+\]
+The same definition applies when $f$ is defined on a larger set $Y$ that
+contains $X$.
+\end{definition}
+
+\begin{example}
+\label{ex:7.1.7}
+Let $X=\{a,b,c\}$ be a set with three distinct elements, and let
+$f\colon X\to\mathbb{R}$ be the function $f(a)=2$, $f(b)=5$, $f(c)=-1$. To
+compute $\sum_{x\in X}f(x)$, pick the bijection $g$ with $g(1)=a$, $g(2)=b$,
+and $g(3)=c$. Then
+\[
+  \sum_{x\in X} f(x)=\sum_{i=1}^{3} f(g(i))
+  =f(a)+f(b)+f(c)=2+5+(-1)=6.
+\]
+Another choice is the bijection $h$ with $h(1)=c$, $h(2)=b$, and $h(3)=a$.
+The result is the same:
+\[
+  \sum_{x\in X} f(x)=\sum_{i=1}^{3} f(h(i))
+  =f(c)+f(b)+f(a)=-1+5+2=6.
+\]
+\end{example}
+
+To see that the definition gives one value, we must show that every choice of
+$g$ gives the same sum.
+
+\begin{proposition}[Finite summations are well-defined]
+\label{prop:7.1.8}
+Let $X$ be a finite set with $n$ elements, where $n\in\mathbb{N}$. Let
+$f\colon X\to\mathbb{R}$ be a function, and let
+$g,h\colon\{i\in\mathbb{N}:1\le i\le n\}\to X$ be bijective maps. Then
+\[
+  \sum_{i=1}^{n}f(g(i))=\sum_{i=1}^{n}f(h(i)).
+\]
+\end{proposition}
+
+\begin{proof}
+We use induction on $n$. For each $n$, let $P(n)$ be the statement of the
+proposition. First take $n=0$. Both sides are empty sums, so both equal $0$.
+Now suppose that $P(n)$ holds, and prove $P(n+1)$. Let $X$ have $n+1$
+elements, and let $g,h$ be bijective maps from $\{1,\dots,n+1\}$ to $X$. Put
+$x=g(n+1)$. By the recursion for finite series,
+\[
+  \sum_{i=1}^{n+1}f(g(i))=\left(\sum_{i=1}^{n}f(g(i))\right)+f(x).
+\]
+Since $h$ is a bijection, there is an index $j$ with $1\le j\le n+1$ and
+$h(j)=x$. Split the sum for $h$ at $j$. Then replace the term $f(h(j))$ by
+$f(x)$. Relabel the terms after $j$ by the map $i\mapsto i+1$. This gives a
+bijection $\tilde h$ from $\{1,\dots,n\}$ to $X\setminus\{x\}$, and
+\[
+  \sum_{i=1}^{n+1}f(h(i))
+  =\left(\sum_{i=1}^{n}f(\tilde h(i))\right)+f(x).
+\]
+The map $g$ restricted to $\{1,\dots,n\}$ is also a bijection onto
+$X\setminus\{x\}$. The set $X\setminus\{x\}$ has $n$ elements. By $P(n)$, the
+two sums over $n$ terms agree. Hence the two sums over $n+1$ terms agree.
+This proves $P(n+1)$, and induction finishes the proof.
+\end{proof}
+
+\begin{remark}
+\label{rem:7.1.9}
+Summing over an infinite set is more delicate. We study it in
+Section~\ref{sec:8.2}.
+\end{remark}
+
+\begin{remark}
+\label{rem:7.1.10}
+Let $X$ be a set, let $P(x)$ be a property of an element $x\in X$, and let
+$f\colon\{y\in X:P(y)\text{ is true}\}\to\mathbb{R}$ be a function. We often
+write
+\[
+  \sum_{x\in X:P(x)\text{ is true}} f(x)
+  \quad\text{or}\quad
+  \sum_{P(x)\text{ is true}} f(x)
+\]
+for $\sum_{x\in\{y\in X:P(y)\text{ is true}\}}f(x)$ when no confusion is
+possible. For example, $\sum_{2\le n\le 4}f(n)$ means
+$f(2)+f(3)+f(4)$.
+\end{remark}
+
+The following properties of summation over finite sets are easy to state, but
+they need a proof.
+
+\begin{proposition}[Basic properties of summation over finite sets]
+\label{prop:7.1.11}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item If $X$ is empty, and $f\colon X\to\mathbb{R}$ is the empty function,
+  then $\sum_{x\in X}f(x)=0$.
+  \item If $X=\{x_0\}$ has one element, and $f\colon X\to\mathbb{R}$ is a
+  function, then $\sum_{x\in X}f(x)=f(x_0)$.
+  \item (Substitution, part I) If $X$ is a finite set, $f\colon X\to\mathbb{R}$
+  is a function, and $g\colon Y\to X$ is a bijection, then
+  \[
+    \sum_{x\in X}f(x)=\sum_{y\in Y}f(g(y)).
+  \]
+  \item (Substitution, part II) Let $n\le m$ be integers, and let
+  $X=\{i\in\mathbb{Z}:n\le i\le m\}$. If $a_i$ is a real number assigned to
+  each integer $i\in X$, then
+  \[
+    \sum_{i=n}^{m}a_i=\sum_{i\in X}a_i.
+  \]
+  \item Let $X,Y$ be finite sets with $X\cap Y=\varnothing$, and let
+  $f\colon X\cup Y\to\mathbb{R}$ be a function. Then
+  \[
+    \sum_{z\in X\cup Y}f(z)
+    =\left(\sum_{x\in X}f(x)\right)+\left(\sum_{y\in Y}f(y)\right).
+  \]
+  \item (Linearity, part I) Let $X$ be a finite set, and let
+  $f,g\colon X\to\mathbb{R}$ be functions. Then
+  \[
+    \sum_{x\in X}(f(x)+g(x))=\sum_{x\in X}f(x)+\sum_{x\in X}g(x).
+  \]
+  \item (Linearity, part II) Let $X$ be a finite set, let
+  $f\colon X\to\mathbb{R}$ be a function, and let $c$ be a real number. Then
+  \[
+    \sum_{x\in X}cf(x)=c\sum_{x\in X}f(x).
+  \]
+  \item (Monotonicity) Let $X$ be a finite set, and let
+  $f,g\colon X\to\mathbb{R}$ be functions such that $f(x)\le g(x)$ for all
+  $x\in X$. Then
+  \[
+    \sum_{x\in X}f(x)\le\sum_{x\in X}g(x).
+  \]
+  \item (Triangle inequality) Let $X$ be a finite set, and let
+  $f\colon X\to\mathbb{R}$ be a function. Then
+  \[
+    \left|\sum_{x\in X}f(x)\right|\le\sum_{x\in X}|f(x)|.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Choose a bijection $p$ from $\{1,\dots,n\}$ to $X$ and a bijection $q$ from
+$\{1,\dots,n\}$ to $Y$, and rewrite each sum as a finite series with
+Lemma~\ref{lem:7.1.4}. For (a) and (b), the index set is empty or a singleton,
+so the definition applies directly. For (c), the map $g\circ q$ is a bijection
+from $\{1,\dots,n\}$ to $X$. So both sides equal
+$\sum_{i=1}^{n}f(p(i))$, by Proposition~\ref{prop:7.1.8}. For (d), use the
+identity map on $\{n,\dots,m\}$. For (e), pick bijective maps on $X$ and $Y$,
+and join them into one bijection on $X\cup Y$. For (f) and (g), use
+Lemma~\ref{lem:7.1.4}(c) and (d). For (h) and (i), use
+Lemma~\ref{lem:7.1.4}(f) and (e).
+\end{proof}
+
+\begin{remark}
+\label{rem:7.1.12}
+The rule (c) in Proposition~\ref{prop:7.1.11} is a substitution $x=g(y)$. The
+map $g$ must be a bijection. If $g$ misses a point or repeats a point, the
+two sums can differ. Parts (c) and (d) together show that any bijection of
+the index set preserves the sum. So we may change the order of the terms of a
+finite
+series and keep its value.
+\end{remark}
+
+Next we study double finite sums and their link with Cartesian products.
+
+\begin{lemma}
+\label{lem:7.1.13}
+Let $X,Y$ be finite sets, and let $f\colon X\times Y\to\mathbb{R}$ be a
+function. Then
+\[
+  \sum_{x\in X}\left(\sum_{y\in Y}f(x,y)\right)
+  =\sum_{(x,y)\in X\times Y}f(x,y).
+\]
+\end{lemma}
+
+\begin{proof}
+We use induction on the number $n$ of elements of $X$. For $n=0$, the set $X$
+is empty. Both sides are empty sums, so both equal $0$. Suppose the claim
+holds for sets of size $n$, and let $X$ have $n+1$ elements. Choose
+$x_0\in X$, and put $X'=X\setminus\{x_0\}$. Then $X'$ has $n$ elements. By
+Proposition~\ref{prop:7.1.11}(e),
+\[
+  \sum_{x\in X}\left(\sum_{y\in Y}f(x,y)\right)
+  =\sum_{x\in X'}\left(\sum_{y\in Y}f(x,y)\right)
+  +\sum_{y\in Y}f(x_0,y).
+\]
+The first sum equals $\sum_{(x,y)\in X'\times Y}f(x,y)$ by the induction
+hypothesis. The second sum equals $\sum_{(x,y)\in\{x_0\}\times Y}f(x,y)$ by
+Proposition~\ref{prop:7.1.11}(c). These two sets $X'\times Y$ and
+$\{x_0\}\times Y$ have no common element and have union $X\times Y$. Apply
+Proposition~\ref{prop:7.1.11}(e) once more. The claim follows.
+\end{proof}
+
+\begin{corollary}[Fubini's theorem for finite series]
+\label{cor:7.1.14}
+Let $X,Y$ be finite sets, and let $f\colon X\times Y\to\mathbb{R}$ be a
+function. Then
+\[
+  \sum_{x\in X}\left(\sum_{y\in Y}f(x,y)\right)
+  =\sum_{(x,y)\in X\times Y}f(x,y)
+  =\sum_{(y,x)\in Y\times X}f(x,y)
+  =\sum_{y\in Y}\left(\sum_{x\in X}f(x,y)\right).
+\]
+\end{corollary}
+
+\begin{proof}
+The first equality is Lemma~\ref{lem:7.1.13}. For the middle equality, the map
+$h\colon Y\times X\to X\times Y$ given by $h(y,x)=(x,y)$ is a bijection.
+Apply Proposition~\ref{prop:7.1.11}(c) to $h$. The last equality is
+Lemma~\ref{lem:7.1.13} applied with the roles of $X$ and $Y$ exchanged.
+\end{proof}
+
+\begin{remark}
+\label{rem:7.1.15}
+The result contrasts with Example 1.2.5 of \cite{analysis-i}. For infinite
+sums the order of summation can matter. Theorem~\ref{thm:8.2.2} shows the
+case where it does not.
+\end{remark}
+
+\begin{exercise}
+\label{exc:7.1.1}
+Prove Lemma~\ref{lem:7.1.4}. Hint: use induction. The base case need not be at
+$0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.1.2}
+Prove Proposition~\ref{prop:7.1.11}. Hint: choose bijective maps that turn sums
+over sets into finite series, then apply Lemma~\ref{lem:7.1.4}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.1.3}
+Define the finite product $\prod_{i=1}^{n}a_i$ and $\prod_{x\in X}f(x)$. Which
+results above have products as counterparts? Hint: logs need $a_i>0$, and we
+have not defined the logarithm yet.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.1.4}
+Define the factorial $n!$ for natural numbers $n$ by $0!=1$ and
+$(n+1)!=n!\times(n+1)$. For real numbers $x,y$, prove the binomial formula
+\[
+  (x+y)^n=\sum_{j=0}^{n}\frac{n!}{j!(n-j)!}x^jy^{n-j}
+\]
+for all natural numbers $n$. Hint: use induction on $n$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.1.5}
+Let $X$ be a finite set, and for each $x\in X$ let $(a_n(x))_{n=m}^{\infty}$
+be a convergent sequence. Show that $(\sum_{x\in X}a_n(x))_{n=m}^{\infty}$
+converges, and that
+\[
+  \lim_{n\to\infty}\sum_{x\in X}a_n(x)=\sum_{x\in X}\lim_{n\to\infty}a_n(x).
+\]
+Hint: use induction on the number of elements of $X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.1.6}
+Let $I$ be a finite set, and for each $i\in I$ let $E_i$ be a finite set.
+Suppose that $E_i\cap E_j=\varnothing$ whenever $i\ne j$. For each
+$x\in\bigcup_{i\in I}E_i$, let $f(x)$ be a real number. Show that
+\[
+  \sum_{x\in\bigcup_{i\in I}E_i}f(x)=\sum_{i\in I}\sum_{x\in E_i}f(x).
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.1.7}
+Let $n,m$ be natural numbers, and for each $1\le i\le n$ let $a_i$ be a
+natural number with $a_i\le m$. Show that
+\[
+  \sum_{i=1}^{n}a_i=\sum_{j=1}^{m}\#\{1\le i\le n:a_i\ge j\}.
+\]
+Hint: apply Corollary~\ref{cor:7.1.14} to a suitable double sum. This method
+is called double counting.
+\end{exercise}
+
+\section{Infinite Series}
+\label{sec:7.2}
+\setcounter{exercise}{0}
+
+We are ready to sum infinite series. First look at an example. The formal
+series $2^{-1}+2^{-2}+2^{-3}+\cdots$ has partial sums $1-2^{-N}$. These
+partial sums tend to $1$. So we want to say that the series sums to $1$. The
+next two definitions make this idea precise.
+
+\begin{definition}[Formal infinite series]
+\label{def:7.2.1}
+A (formal) infinite series is an expression of the form
+\[
+  \sum_{n=m}^{\infty}a_n,
+\]
+where $m$ is an integer, and $a_n$ is a real number for each integer $n\ge m$.
+We sometimes write this series as $a_m+a_{m+1}+a_{m+2}+\cdots$.
+\end{definition}
+
+At this point the expression is only formal. It is not yet equal to a real
+number. The dots suggest a sum, but they do not define one.
+
+\begin{definition}[Convergence of series]
+\label{def:7.2.2}
+Let $\sum_{n=m}^{\infty}a_n$ be a formal infinite series. For any integer
+$N\ge m$, define the $N$th partial sum of this series by
+\[
+  S_N:=\sum_{n=m}^{N}a_n.
+\]
+Thus $S_N$ is a real number. If the sequence $(S_N)_{N=m}^{\infty}$ converges
+to a limit $L$ as $N\to\infty$, then we say that the infinite series
+$\sum_{n=m}^{\infty}a_n$ is convergent, and converges to $L$. We also write
+$L=\sum_{n=m}^{\infty}a_n$, and call $L$ the sum of the infinite series. If
+the partial sums $S_N$ diverge, then we say that the series is divergent, and
+we do not assign a real number value to it.
+\end{definition}
+
+The Lean companion uses the partial sums from index $0$ to $N$ and states
+convergence as a limit of these partial sums.
+
+\lean{AnalysisIBook.Chapter7.partialSum}
+\leancaption{Lean definition: the $N$th partial sum of a series (Definition~\ref{def:7.2.2})}
+\begin{leancode}
+-- Lean definition: the Nth partial sum of a series (Definition 7.2.2).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.SeriesConvergesTo}
+\leancaption{Lean definition: a series converges to a real number (Definition~\ref{def:7.2.2})}
+\begin{leancode}
+-- Lean definition: a series converges to a real number (Definition 7.2.2).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.SeriesConverges}
+\leancaption{Lean definition: a convergent series (Definition~\ref{def:7.2.2})}
+\begin{leancode}
+-- Lean definition: a convergent series (Definition 7.2.2).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+def SeriesConverges (a : ℕ → ℝ) : Prop :=
+  ∃ L, SeriesConvergesTo a L
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.partialSum_zero}
+\leancaption{Lean proof: the zeroth partial sum is the first term (Definition~\ref{def:7.2.2})}
+\begin{leancode}
+-- Lean proof: the zeroth partial sum is the first term (Definition 7.2.2).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+theorem partialSum_zero (a : ℕ → ℝ) : partialSum a 0 = a 0 := by
+  rw [partialSum, Finset.sum_range_succ, Finset.sum_range_zero]
+  exact zero_add (a 0)
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.partialSum_succ}
+\leancaption{Lean proof: the recursive step of the partial sums (Definition~\ref{def:7.2.2})}
+\begin{leancode}
+-- Lean proof: the recursive step of the partial sums (Definition 7.2.2).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+theorem partialSum_succ (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) = partialSum a N + a (N + 1) := by
+  rw [partialSum, partialSum]
+  exact Finset.sum_range_succ a (N + 1)
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.partialSum_sub}
+\leancaption{Lean proof: terms are differences of consecutive partial sums (Definition~\ref{def:7.2.2})}
+\begin{leancode}
+-- Lean proof: terms are differences of consecutive partial sums (Definition 7.2.2).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+theorem partialSum_succ (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) = partialSum a N + a (N + 1) := by
+  rw [partialSum, partialSum]
+  exact Finset.sum_range_succ a (N + 1)
+
+theorem partialSum_sub (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) - partialSum a N = a (N + 1) := by
+  rw [partialSum_succ]
+  exact add_sub_cancel_left (partialSum a N) (a (N + 1))
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+\begin{remark}
+\label{rem:7.2.3}
+A convergent series has a unique sum. This follows from the uniqueness of
+limits of sequences in Chapter 6. So the notation $L=\sum_{n=m}^{\infty}a_n$
+is safe for a convergent series.
+\end{remark}
+
+\begin{example}
+\label{ex:7.2.4}
+Consider the formal infinite series
+\[
+  \sum_{n=1}^{\infty}2^{-n}=2^{-1}+2^{-2}+2^{-3}+\cdots.
+\]
+An induction shows that its partial sums are
+\[
+  S_N=\sum_{n=1}^{N}2^{-n}=1-2^{-N}.
+\]
+The sequence $1-2^{-N}$ converges to $1$ as $N\to\infty$. Hence
+\[
+  \sum_{n=1}^{\infty}2^{-n}=1,
+\]
+and the series is convergent. Now consider the series
+\[
+  \sum_{n=1}^{\infty}2^{n}=2^{1}+2^{2}+2^{3}+\cdots.
+\]
+Its partial sums are $S_N=\sum_{n=1}^{N}2^{n}=2^{N+1}-2$. This sequence is
+unbounded, so it diverges. Thus $\sum_{n=1}^{\infty}2^{n}$ is divergent.
+\end{example}
+
+We next ask when a series converges. The next result says that a series
+converges exactly when its tail is small.
+
+\begin{proposition}
+\label{prop:7.2.5}
+Let $\sum_{n=m}^{\infty}a_n$ be a formal series of real numbers. Then
+$\sum_{n=m}^{\infty}a_n$ converges if and only if, for every real number
+$\varepsilon>0$, there exists an integer $N\ge m$ such that
+\[
+  \left|\sum_{n=p}^{q}a_n\right|\le\varepsilon
+  \quad\text{for all }p,q\ge N.
+\]
+\end{proposition}
+
+\begin{proof}
+The condition says that the partial sums form a Cauchy sequence. Chapter 6
+shows that a sequence of real numbers converges if and only if it is Cauchy.
+The tail $\sum_{n=p}^{q}a_n$ equals $S_q-S_{p-1}$ for $q\ge p\ge m$. So the
+condition is exactly the Cauchy condition for the partial sums.
+\end{proof}
+
+This test is useful, but it is hard to compute the sums $\sum_{n=p}^{q}a_n$
+in practice. It does give several corollaries.
+
+\begin{corollary}[Zero test]
+\label{cor:7.2.6}
+Let $\sum_{n=m}^{\infty}a_n$ be a convergent series of real numbers. Then
+\[
+  \lim_{n\to\infty}a_n=0.
+\]
+Equivalently, if this limit is non-zero or does not exist, then
+$\sum_{n=m}^{\infty}a_n$ is divergent.
+\end{corollary}
+
+\begin{proof}
+Write $a_n=S_n-S_{n-1}$ for $n\ge m+1$. Both $S_n$ and $S_{n-1}$ tend to the
+same limit $L$. Their difference tends to $L-L=0$. Hence $a_n\to0$.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter7.series_tendsto_zero}
+\leancaption{Lean proof of Corollary~\ref{cor:7.2.6}}
+\begin{leancode}
+-- Lean proof of Corollary 7.2.6.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem partialSum_succ (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) = partialSum a N + a (N + 1) := by
+  rw [partialSum, partialSum]
+  exact Finset.sum_range_succ a (N + 1)
+
+theorem partialSum_sub (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) - partialSum a N = a (N + 1) := by
+  rw [partialSum_succ]
+  exact add_sub_cancel_left (partialSum a N) (a (N + 1))
+
+theorem series_tendsto_zero {a : ℕ → ℝ} {L : ℝ}
+    (h : SeriesConvergesTo a L) : Tendsto a atTop (nhds 0) := by
+  have hshift : Tendsto (fun N => partialSum a (N + 1)) atTop (nhds L) :=
+    h.comp (tendsto_add_atTop_nat 1)
+  have hsub : Tendsto (fun N => partialSum a (N + 1) - partialSum a N)
+      atTop (nhds (L - L)) := hshift.sub h
+  rw [sub_self] at hsub
+  have heq : (fun N => partialSum a (N + 1) - partialSum a N) =
+      fun N => a (N + 1) := by
+    funext N
+    exact partialSum_sub a N
+  rw [heq] at hsub
+  exact (tendsto_add_atTop_iff_nat 1).mp hsub
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+\begin{example}
+\label{ex:7.2.7}
+The sequence $a_n=1$ does not tend to $0$ as $n\to\infty$. So the series
+$\sum_{n=1}^{\infty}1$ diverges. Note that $1,1,1,\dots$ is a convergent
+sequence. Convergence of a series is a different notion from convergence of a
+sequence. Similarly, the sequence $a_n=(-1)^n$ diverges and does not tend to
+zero. So the series $\sum_{n=1}^{\infty}(-1)^n$ also diverges.
+\end{example}
+
+If a sequence $(a_n)$ tends to zero, the series $\sum a_n$ may still diverge.
+For example, Corollary~\ref{cor:7.3.7} below shows that
+$\sum_{n=1}^{\infty}1/n$ diverges, even though $1/n\to0$.
+
+\begin{definition}[Absolute convergence]
+\label{def:7.2.8}
+Let $\sum_{n=m}^{\infty}a_n$ be a formal series of real numbers. We say that
+this series is absolutely convergent if the series
+$\sum_{n=m}^{\infty}|a_n|$ is convergent.
+\end{definition}
+
+\begin{proposition}[Absolute convergence test]
+\label{prop:7.2.9}
+Let $\sum_{n=m}^{\infty}a_n$ be a formal series of real numbers. If this
+series is absolutely convergent, then it is also convergent. Moreover, in
+this case
+\[
+  \left|\sum_{n=m}^{\infty}a_n\right|\le\sum_{n=m}^{\infty}|a_n|.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $S_N=\sum_{n=m}^{N}a_n$ and $T_N=\sum_{n=m}^{N}|a_n|$. The series
+$\sum|a_n|$ converges, so $(T_N)$ converges. Hence $(T_N)$ is a Cauchy
+sequence. For $p\le q$, the triangle inequality for finite series gives
+\[
+  |S_q-S_p|=\left|\sum_{n=p+1}^{q}a_n\right|
+  \le\sum_{n=p+1}^{q}|a_n|=T_q-T_p.
+\]
+Thus $(S_N)$ is also a Cauchy sequence. By completeness of the reals, $(S_N)$
+converges. The inequality follows by taking limits in
+$|S_N|\le T_N$.
+\end{proof}
+
+The Lean companion proves this test through Mathlib's theory of series. The
+next two helper lemmas connect Mathlib's notion with the partial sums above.
+\lean{AnalysisIBook.Chapter7.summable_of_seriesConvergesTo_nonneg}
+\leancaption{Lean lemma: a convergent series of non-negative terms is summable}
+\begin{leancode}
+-- Lean lemma: a convergent series of non-negative terms is summable.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem summable_of_seriesConvergesTo_nonneg {a : ℕ → ℝ}
+    (ha : ∀ n, 0 ≤ a n) {L : ℝ} (h : SeriesConvergesTo a L) :
+    Summable a := by
+  have h' : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, a i)
+      atTop (nhds L) := (tendsto_add_atTop_iff_nat 1).mp h
+  exact (hasSum_iff_tendsto_nat_of_nonneg ha L).mpr h' |>.summable
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.seriesConvergesTo_of_summable}
+\leancaption{Lean lemma: a summable series has convergent partial sums}
+\begin{leancode}
+-- Lean lemma: a summable series has convergent partial sums.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem seriesConvergesTo_of_summable {a : ℕ → ℝ} (h : Summable a) :
+    SeriesConvergesTo a (∑' n, a n) := by
+  have h1 : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, a i)
+      atTop (nhds (∑' n, a n)) :=
+    (Summable.hasSum_iff_tendsto_nat h).mp h.hasSum
+  exact h1.comp (tendsto_add_atTop_nat 1)
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.series_abs_converges}
+\leancaption{Lean proof of Proposition~\ref{prop:7.2.9}}
+\begin{leancode}
+-- Lean proof of Proposition 7.2.9.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem summable_of_seriesConvergesTo_nonneg {a : ℕ → ℝ}
+    (ha : ∀ n, 0 ≤ a n) {L : ℝ} (h : SeriesConvergesTo a L) :
+    Summable a := by
+  have h' : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, a i)
+      atTop (nhds L) := (tendsto_add_atTop_iff_nat 1).mp h
+  exact (hasSum_iff_tendsto_nat_of_nonneg ha L).mpr h' |>.summable
+
+theorem seriesConvergesTo_of_summable {a : ℕ → ℝ} (h : Summable a) :
+    SeriesConvergesTo a (∑' n, a n) := by
+  have h1 : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, a i)
+      atTop (nhds (∑' n, a n)) :=
+    (Summable.hasSum_iff_tendsto_nat h).mp h.hasSum
+  exact h1.comp (tendsto_add_atTop_nat 1)
+
+theorem series_abs_converges {a : ℕ → ℝ} {M : ℝ}
+    (h : SeriesConvergesTo (fun n => |a n|) M) :
+    ∃ L, SeriesConvergesTo a L ∧ |L| ≤ M := by
+  have hsum : Summable (fun n => |a n|) :=
+    summable_of_seriesConvergesTo_nonneg (fun n => abs_nonneg (a n)) h
+  have ha : Summable a := Summable.of_abs hsum
+  refine ⟨∑' n, a n, seriesConvergesTo_of_summable ha, ?_⟩
+  have htsum : (∑' n, |a n|) = M :=
+    tendsto_nhds_unique (seriesConvergesTo_of_summable hsum) h
+  have habs : |∑' n, a n| ≤ ∑' n, |a n| := by
+    have hbound : ‖∑' n, a n‖ ≤ ∑' n, |a n| :=
+      ha.hasSum.norm_le_of_bounded hsum.hasSum (fun n => by
+        rw [Real.norm_eq_abs])
+    rwa [Real.norm_eq_abs] at hbound
+  exact le_trans habs (le_of_eq htsum)
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+\begin{remark}
+\label{rem:7.2.10}
+The converse of Proposition~\ref{prop:7.2.9} fails. There are series that
+converge but are not absolutely convergent; see Example~\ref{ex:7.2.12}. Such
+series are called conditionally convergent series.
+\end{remark}
+
+\begin{proposition}[Alternating series test]
+\label{prop:7.2.11}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers which is
+non-negative and decreasing, so $a_n\ge0$ and $a_n\ge a_{n+1}$ for every
+$n\ge m$. Then the series $\sum_{n=m}^{\infty}(-1)^na_n$ is convergent if and
+only if the sequence $(a_n)$ converges to $0$ as $n\to\infty$.
+\end{proposition}
+
+\begin{proof}
+First suppose that $\sum_{n=m}^{\infty}(-1)^na_n$ converges. By the zero test,
+$(-1)^na_n\to0$. Then $a_n\to0$ as well, since $|(-1)^na_n|=a_n$.
+
+Now suppose that $a_n\to0$. Let $S_N=\sum_{n=m}^{N}(-1)^na_n$. Observe that
+\[
+  S_{N+2}=S_N+(-1)^{N+1}(a_{N+1}-a_{N+2}).
+\]
+Since $a_{N+1}-a_{N+2}\ge0$, we have $S_{N+2}\ge S_N$ when $N$ is odd, and
+$S_{N+2}\le S_N$ when $N$ is even. Fix an even $N$. Induction gives
+$S_{N+2k}\le S_N$ for all $k$. Also $S_{N+2k+1}\ge S_{N+1}=S_N-a_{N+1}$, and
+$S_{N+2k+1}=S_{N+2k}-a_{N+2k+1}\le S_{N+2k}$. Thus
+\[
+  S_N-a_{N+1}\le S_{N+2k+1}\le S_{N+2k}\le S_N
+\]
+for every $k$. It follows that $S_N-a_{N+1}\le S_n\le S_N$ for all $n\ge N$.
+So the sequence $(S_n)$ is eventually $a_{N+1}$-steady. Since $a_N\to0$, the
+sequence $(S_n)$ is eventually $\varepsilon$-steady for every
+$\varepsilon>0$. Hence $(S_n)$ converges, and so the series converges.
+\end{proof}
+
+\begin{example}
+\label{ex:7.2.12}
+The sequence $(1/n)_{n=1}^{\infty}$ is non-negative, decreasing, and tends
+to zero. So Proposition~\ref{prop:7.2.11} shows that
+$\sum_{n=1}^{\infty}(-1)^n/n$ converges. It is not absolutely convergent,
+because $\sum_{n=1}^{\infty}1/n$ diverges; see Corollary~\ref{cor:7.3.7}.
+Thus a series can converge without being absolutely convergent.
+\end{example}
+
+We collect the basic identities for convergent series.
+
+\begin{proposition}[Series laws]
+\label{prop:7.2.13}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item If $\sum_{n=m}^{\infty}a_n$ is a series of real numbers converging to
+  $x$, and $\sum_{n=m}^{\infty}b_n$ is a series of real numbers converging to
+  $y$, then $\sum_{n=m}^{\infty}(a_n+b_n)$ is also a convergent series, and
+  converges to $x+y$. In particular,
+  \[
+    \sum_{n=m}^{\infty}(a_n+b_n)=\sum_{n=m}^{\infty}a_n
+    +\sum_{n=m}^{\infty}b_n.
+  \]
+  \item If $\sum_{n=m}^{\infty}a_n$ is a series of real numbers converging to
+  $x$, and $c$ is a real number, then $\sum_{n=m}^{\infty}(ca_n)$ is also a
+  convergent series, and converges to $cx$. In particular,
+  \[
+    \sum_{n=m}^{\infty}(ca_n)=c\sum_{n=m}^{\infty}a_n.
+  \]
+  \item Let $\sum_{n=m}^{\infty}a_n$ be a series of real numbers, and let
+  $k\ge0$ be an integer. If one of the two series
+  $\sum_{n=m}^{\infty}a_n$ and $\sum_{n=m+k}^{\infty}a_n$ is convergent, then
+  the other one is also convergent, and
+  \[
+    \sum_{n=m}^{\infty}a_n=\sum_{n=m}^{m+k-1}a_n
+    +\sum_{n=m+k}^{\infty}a_n.
+  \]
+  \item Let $\sum_{n=m}^{\infty}a_n$ be a series of real numbers converging to
+  $x$, and let $k$ be an integer. Then $\sum_{n=m+k}^{\infty}a_{n-k}$ also
+  converges to $x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts (a) and (b) follow from the limit laws for sequences, applied to the
+partial sums. For (c), the partial sums of the second series differ from
+those of the first series by the finite constant
+$\sum_{n=m}^{m+k-1}a_n$ for large $N$. Adding a constant preserves limits.
+Part (d) is a change of the index variable by a bijection of the index set.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter7.series_add}
+\leancaption{Lean proof of Proposition~\ref{prop:7.2.13}(a)}
+\begin{leancode}
+-- Lean proof of Proposition 7.2.13(a).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem series_add {a b : ℕ → ℝ} {x y : ℝ}
+    (ha : SeriesConvergesTo a x) (hb : SeriesConvergesTo b y) :
+    SeriesConvergesTo (fun n => a n + b n) (x + y) := by
+  have hs : (fun N => partialSum (fun n => a n + b n) N) =
+      fun N => partialSum a N + partialSum b N := by
+    funext N
+    unfold partialSum
+    exact Finset.sum_add_distrib
+  rw [SeriesConvergesTo, hs]
+  exact ha.add hb
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+\lean{AnalysisIBook.Chapter7.series_const_mul}
+\leancaption{Lean proof of Proposition~\ref{prop:7.2.13}(b)}
+\begin{leancode}
+-- Lean proof of Proposition 7.2.13(b).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem series_const_mul (c : ℝ) {a : ℕ → ℝ} {x : ℝ}
+    (ha : SeriesConvergesTo a x) :
+    SeriesConvergesTo (fun n => c * a n) (c * x) := by
+  have hs : (fun N => partialSum (fun n => c * a n) N) =
+      fun N => c * partialSum a N := by
+    funext N
+    unfold partialSum
+    exact (Finset.mul_sum _ _ _).symm
+  rw [SeriesConvergesTo, hs]
+  exact ha.const_mul c
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+Part (c) of Proposition~\ref{prop:7.2.13} shows that convergence depends only
+on the tail of a series. The first few terms affect the value, not whether
+the series converges. So we usually do not care about the starting index $m$.
+
+One class of series is easy to sum: the cancelling sums.
+
+\begin{lemma}[Telescoping series]
+\label{lem:7.2.14}
+Let $(a_n)_{n=0}^{\infty}$ be a sequence of real numbers which converges to
+$0$, so $\lim_{n\to\infty}a_n=0$. Then the series
+$\sum_{n=0}^{\infty}(a_n-a_{n+1})$ converges to $a_0$.
+\end{lemma}
+
+\begin{proof}
+The partial sums are
+\[
+  \sum_{n=0}^{N}(a_n-a_{n+1})=a_0-a_{N+1}.
+\]
+An induction on $N$ proves this formula. Since $a_{N+1}\to0$, the partial
+sums tend to $a_0$. Hence the series converges to $a_0$.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter7.telescoping_series}
+\leancaption{Lean proof of Lemma~\ref{lem:7.2.14}}
+\begin{leancode}
+-- Lean proof of Lemma 7.2.14.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem partialSum_zero (a : ℕ → ℝ) : partialSum a 0 = a 0 := by
+  rw [partialSum, Finset.sum_range_succ, Finset.sum_range_zero]
+  exact zero_add (a 0)
+
+theorem partialSum_succ (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) = partialSum a N + a (N + 1) := by
+  rw [partialSum, partialSum]
+  exact Finset.sum_range_succ a (N + 1)
+
+theorem telescoping_series {a : ℕ → ℝ} {L : ℝ}
+    (h : Tendsto a atTop (nhds L)) :
+    SeriesConvergesTo (fun n => a n - a (n + 1)) (a 0 - L) := by
+  have hsum : ∀ N : ℕ,
+      partialSum (fun n => a n - a (n + 1)) N = a 0 - a (N + 1) := by
+    intro N
+    induction N with
+    | zero =>
+        rw [partialSum_zero]
+    | succ N ih =>
+        rw [partialSum_succ, ih]
+        exact sub_add_sub_cancel (a 0) (a (N + 1)) (a (N + 2))
+  have hfun : (fun N => partialSum (fun n => a n - a (n + 1)) N) =
+      fun N => a 0 - a (N + 1) := funext hsum
+  rw [SeriesConvergesTo, hfun]
+  exact tendsto_const_nhds.sub (h.comp (tendsto_add_atTop_nat 1))
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+\begin{exercise}
+\label{exc:7.2.1}
+Is the series $\sum_{n=1}^{\infty}(-1)^n$ convergent or divergent? Justify
+your answer.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.2.2}
+Prove Proposition~\ref{prop:7.2.5}. Hint: use the Cauchy criterion for
+sequences and the completeness of the reals.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.2.3}
+Use Proposition~\ref{prop:7.2.5} to prove Corollary~\ref{cor:7.2.6}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.2.4}
+Prove Proposition~\ref{prop:7.2.9}. Hint: use Proposition~\ref{prop:7.2.5} and
+Lemma~\ref{lem:7.1.4}(e).
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.2.5}
+Prove Proposition~\ref{prop:7.2.13}. Hint: use the limit laws for sequences.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.2.6}
+Prove Lemma~\ref{lem:7.2.14}. Hint: find the partial sums and prove the
+formula by induction. What changes if $a_n\to L$ for some real number $L$
+instead of $0$?
+\end{exercise}
+
+\section{Sums of Non-negative Numbers}
+\label{sec:7.3}
+\setcounter{exercise}{0}
+
+We now restrict to series $\sum_{n=m}^{\infty}a_n$ with $a_n\ge0$ for all
+$n$. This case matters for the absolute convergence test, because $|a_n|\ge0$.
+For such a series the partial sums increase. So convergence is the same as
+having an upper bound.
+
+\begin{proposition}
+\label{prop:7.3.1}
+Let $\sum_{n=m}^{\infty}a_n$ be a formal series of non-negative real numbers.
+Then this series is convergent if and only if there is a real number $M$
+such that
+\[
+  \sum_{n=m}^{N}a_n\le M \quad\text{for all integers }N\ge m.
+\]
+\end{proposition}
+
+\begin{proof}
+The partial sums satisfy $S_{N+1}=S_N+a_{N+1}\ge S_N$. So $(S_N)$ is an
+increasing sequence. Chapter 6 shows that an increasing sequence converges if
+and only if it is bounded above. The condition above says exactly that $(S_N)$
+is bounded above by $M$.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter7.converges_of_bounded_partialSum}
+\leancaption{Lean proof of Proposition~\ref{prop:7.3.1}, bounded implies convergent}
+\begin{leancode}
+-- Lean proof of Proposition 7.3.1, bounded implies convergent.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+def SeriesConverges (a : ℕ → ℝ) : Prop :=
+  ∃ L, SeriesConvergesTo a L
+
+theorem partialSum_succ (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) = partialSum a N + a (N + 1) := by
+  rw [partialSum, partialSum]
+  exact Finset.sum_range_succ a (N + 1)
+
+theorem converges_of_bounded_partialSum {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    {M : ℝ} (hM : ∀ N, partialSum a N ≤ M) : SeriesConverges a := by
+  have hstep : ∀ N, partialSum a N ≤ partialSum a (N + 1) := by
+    intro N
+    rw [partialSum_succ]
+    exact le_add_of_nonneg_right (ha (N + 1))
+  have hmono : Monotone (fun N => partialSum a N) :=
+    monotone_nat_of_le_succ hstep
+  have hbdd : BddAbove (Set.range (fun N => partialSum a N)) := by
+    refine ⟨M, ?_⟩
+    rintro y ⟨N, rfl⟩
+    exact hM N
+  exact ⟨⨆ N, partialSum a N, tendsto_atTop_ciSup hmono hbdd⟩
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+\begin{corollary}[Comparison test]
+\label{cor:7.3.2}
+Let $\sum_{n=m}^{\infty}a_n$ and $\sum_{n=m}^{\infty}b_n$ be two formal series
+of real numbers, and suppose that $|a_n|\le b_n$ for all $n\ge m$. Then if
+$\sum_{n=m}^{\infty}b_n$ is convergent, $\sum_{n=m}^{\infty}a_n$ is
+absolutely convergent, and
+\[
+  \left|\sum_{n=m}^{\infty}a_n\right|\le\sum_{n=m}^{\infty}|a_n|
+  \le\sum_{n=m}^{\infty}b_n.
+\]
+\end{corollary}
+
+\begin{proof}
+The partial sums of $\sum|a_n|$ are at most the partial sums of $\sum b_n$.
+The hypothesis gives an upper bound $M$ for the second series. Hence
+Proposition~\ref{prop:7.3.1} applies to $\sum|a_n|$, and this series
+converges. Then Proposition~\ref{prop:7.2.9} gives convergence of $\sum a_n$
+and the first inequality. The second inequality follows by taking limits in
+the finite comparison $\sum_{n=m}^{N}|a_n|\le\sum_{n=m}^{N}b_n$.
+\end{proof}
+
+We can also state the comparison test in the opposite form. Suppose that
+$|a_n|\le b_n$ for all $n\ge m$, and $\sum a_n$ is not absolutely convergent.
+Then $\sum b_n$ cannot converge.
+
+\lean{AnalysisIBook.Chapter7.comparison_test}
+\leancaption{Lean proof of Corollary~\ref{cor:7.3.2}, convergence part}
+\begin{leancode}
+-- Lean proof of Corollary 7.3.2, convergence part.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+def SeriesConverges (a : ℕ → ℝ) : Prop :=
+  ∃ L, SeriesConvergesTo a L
+
+theorem partialSum_succ (a : ℕ → ℝ) (N : ℕ) :
+    partialSum a (N + 1) = partialSum a N + a (N + 1) := by
+  rw [partialSum, partialSum]
+  exact Finset.sum_range_succ a (N + 1)
+
+theorem converges_of_bounded_partialSum {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
+    {M : ℝ} (hM : ∀ N, partialSum a N ≤ M) : SeriesConverges a := by
+  have hstep : ∀ N, partialSum a N ≤ partialSum a (N + 1) := by
+    intro N
+    rw [partialSum_succ]
+    exact le_add_of_nonneg_right (ha (N + 1))
+  have hmono : Monotone (fun N => partialSum a N) :=
+    monotone_nat_of_le_succ hstep
+  have hbdd : BddAbove (Set.range (fun N => partialSum a N)) := by
+    refine ⟨M, ?_⟩
+    rintro y ⟨N, rfl⟩
+    exact hM N
+  exact ⟨⨆ N, partialSum a N, tendsto_atTop_ciSup hmono hbdd⟩
+
+theorem summable_of_seriesConvergesTo_nonneg {a : ℕ → ℝ}
+    (ha : ∀ n, 0 ≤ a n) {L : ℝ} (h : SeriesConvergesTo a L) :
+    Summable a := by
+  have h' : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, a i)
+      atTop (nhds L) := (tendsto_add_atTop_iff_nat 1).mp h
+  exact (hasSum_iff_tendsto_nat_of_nonneg ha L).mpr h' |>.summable
+
+theorem seriesConvergesTo_of_summable {a : ℕ → ℝ} (h : Summable a) :
+    SeriesConvergesTo a (∑' n, a n) := by
+  have h1 : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, a i)
+      atTop (nhds (∑' n, a n)) :=
+    (Summable.hasSum_iff_tendsto_nat h).mp h.hasSum
+  exact h1.comp (tendsto_add_atTop_nat 1)
+
+theorem series_abs_converges {a : ℕ → ℝ} {M : ℝ}
+    (h : SeriesConvergesTo (fun n => |a n|) M) :
+    ∃ L, SeriesConvergesTo a L ∧ |L| ≤ M := by
+  have hsum : Summable (fun n => |a n|) :=
+    summable_of_seriesConvergesTo_nonneg (fun n => abs_nonneg (a n)) h
+  have ha : Summable a := Summable.of_abs hsum
+  refine ⟨∑' n, a n, seriesConvergesTo_of_summable ha, ?_⟩
+  have htsum : (∑' n, |a n|) = M :=
+    tendsto_nhds_unique (seriesConvergesTo_of_summable hsum) h
+  have habs : |∑' n, a n| ≤ ∑' n, |a n| := by
+    have hbound : ‖∑' n, a n‖ ≤ ∑' n, |a n| :=
+      ha.hasSum.norm_le_of_bounded hsum.hasSum (fun n => by
+        rw [Real.norm_eq_abs])
+    rwa [Real.norm_eq_abs] at hbound
+  exact le_trans habs (le_of_eq htsum)
+
+theorem comparison_test {a b : ℕ → ℝ} {M : ℝ}
+    (hab : ∀ n, |a n| ≤ b n)
+    (hb : ∀ N, partialSum b N ≤ M) :
+    ∃ L, SeriesConvergesTo a L := by
+  have hbound : ∀ N, partialSum (fun n => |a n|) N ≤ M := by
+    intro N
+    unfold partialSum
+    exact le_trans (Finset.sum_le_sum fun i _ => hab i) (hb N)
+  obtain ⟨L, hL⟩ :=
+    converges_of_bounded_partialSum (fun n => abs_nonneg (a n)) hbound
+  obtain ⟨L', hL', _⟩ := series_abs_converges hL
+  exact ⟨L', hL'⟩
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+A useful series in the comparison test is the geometric series
+$\sum_{n=0}^{\infty}x^n$.
+
+\begin{lemma}[Geometric series]
+\label{lem:7.3.3}
+Let $x$ be a real number. If $|x|\ge1$, then the series
+$\sum_{n=0}^{\infty}x^n$ is divergent. If $|x|<1$, then the series is
+absolutely convergent, and
+\[
+  \sum_{n=0}^{\infty}x^n=\frac{1}{1-x}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $|x|\ge1$, then $|x^n|\ge1$, so the terms do not tend to zero. The zero
+test gives divergence. For $|x|<1$, induction gives
+\[
+  \sum_{n=0}^{N}x^n=\frac{1-x^{N+1}}{1-x}.
+\]
+Since $|x|<1$, we have $x^{N+1}\to0$. Hence the partial sums tend to
+$1/(1-x)$. Applying the same result to $|x|$ gives absolute convergence.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter7.geometric_series}
+\leancaption{Lean proof of Lemma~\ref{lem:7.3.3}, convergence for $|x|<1$}
+\begin{leancode}
+-- Lean proof of Lemma 7.3.3, convergence for |x| < 1.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+theorem geometric_series {x : ℝ} (hx : |x| < 1) :
+    SeriesConvergesTo (fun n => x ^ n) (1 - x)⁻¹ := by
+  have h := (hasSum_geometric_of_abs_lt_one hx).tendsto_sum_nat
+  exact h.comp (tendsto_add_atTop_nat 1)
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+The next test is the Cauchy criterion for decreasing non-negative terms.
+
+\begin{proposition}[Cauchy criterion]
+\label{prop:7.3.4}
+Let $(a_n)_{n=1}^{\infty}$ be a decreasing sequence of non-negative real
+numbers, so $a_n\ge0$ and $a_{n+1}\le a_n$ for all $n\ge1$. Then the series
+$\sum_{n=1}^{\infty}a_n$ is convergent if and only if the series
+\[
+  \sum_{k=0}^{\infty}2^ka_{2^k}=a_1+2a_2+4a_4+8a_8+\cdots
+\]
+is convergent.
+\end{proposition}
+
+\begin{remark}
+\label{rem:7.3.5}
+This test is surprising. It decides convergence from only the terms whose
+index is a power of $2$.
+\end{remark}
+
+\begin{proof}
+Let $S_N=\sum_{n=1}^{N}a_n$ and $T_K=\sum_{k=0}^{K}2^ka_{2^k}$. By
+Proposition~\ref{prop:7.3.1}, it is enough to show that $(S_N)$ is bounded
+above exactly when $(T_K)$ is bounded above. We use the following claim.
+
+\begin{lemma}
+\label{lem:7.3.6}
+For every natural number $K$, we have $S_{2^{K+1}-1}\le T_K\le 2S_{2^K}$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $K$. For $K=0$, the claim says $a_1\le a_1\le2a_1$,
+which holds because $a_1\ge0$. Suppose the claim holds for $K$. The recursion
+gives $T_{K+1}=T_K+2^{K+1}a_{2^{K+1}}$. Since the sequence decreases,
+\[
+  S_{2^{K+1}}=S_{2^K}+\sum_{n=2^K+1}^{2^{K+1}}a_n
+  \ge S_{2^K}+2^Ka_{2^{K+1}}.
+\]
+Hence $2S_{2^{K+1}}\ge 2S_{2^K}+2^{K+1}a_{2^{K+1}}$. Similarly,
+\[
+  S_{2^{K+2}-1}=S_{2^{K+1}-1}+\sum_{n=2^{K+1}}^{2^{K+2}-1}a_n
+  \le S_{2^{K+1}-1}+2^{K+1}a_{2^{K+1}}.
+\]
+Combining these estimates with the induction hypothesis gives
+$S_{2^{K+2}-1}\le T_{K+1}\le 2S_{2^{K+1}}$. The claim follows.
+\end{proof}
+
+If $(S_N)$ is bounded, then $(S_{2^K})$ is bounded, so the claim bounds
+$(T_K)$. Conversely, if $(T_K)$ is bounded, the claim bounds
+$S_{2^{K+1}-1}$. Since $2^{K+1}-1\ge K+1$, we have $S_{K+1}\le M$ for all
+$K$ and some $M$. Thus $(S_N)$ is bounded. This proves the equivalence.
+\end{proof}
+
+\begin{corollary}
+\label{cor:7.3.7}
+Let $q>0$ be a real number. Then the series
+$\sum_{n=1}^{\infty}1/n^q$ is convergent when $q>1$ and divergent when
+$q\le1$.
+\end{corollary}
+
+\begin{proof}
+The sequence $(1/n^q)_{n=1}^{\infty}$ is non-negative and decreasing. Apply
+Proposition~\ref{prop:7.3.4}. The second series becomes
+\[
+  \sum_{k=0}^{\infty}2^k(2^k)^{-q}
+  =\sum_{k=0}^{\infty}(2^{1-q})^k.
+\]
+This is a geometric series with ratio $2^{1-q}$. By Lemma~\ref{lem:7.3.3} it
+converges exactly when $2^{1-q}<1$. Since $2^t$ increases with $t$, this
+holds exactly when $1-q<0$, that is, $q>1$.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter7.p_series_converges}
+\leancaption{Lean proof of Corollary~\ref{cor:7.3.7}, convergence part}
+\begin{leancode}
+-- Lean proof of Corollary 7.3.7, convergence part.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter7
+def partialSum (a : ℕ → ℝ) (N : ℕ) : ℝ :=
+  ∑ n ∈ Finset.range (N + 1), a n
+
+def SeriesConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  Tendsto (fun N => partialSum a N) atTop (nhds L)
+
+def SeriesConverges (a : ℕ → ℝ) : Prop :=
+  ∃ L, SeriesConvergesTo a L
+
+theorem seriesConvergesTo_of_summable {a : ℕ → ℝ} (h : Summable a) :
+    SeriesConvergesTo a (∑' n, a n) := by
+  have h1 : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, a i)
+      atTop (nhds (∑' n, a n)) :=
+    (Summable.hasSum_iff_tendsto_nat h).mp h.hasSum
+  exact h1.comp (tendsto_add_atTop_nat 1)
+
+theorem p_series_converges {q : ℝ} (hq : 1 < q) :
+    SeriesConverges (fun n : ℕ => ((n : ℝ) ^ q)⁻¹) := by
+  have hs : Summable (fun n : ℕ => ((n : ℝ) ^ q)⁻¹) :=
+    Real.summable_nat_rpow_inv.mpr hq
+  exact ⟨∑' n : ℕ, ((n : ℝ) ^ q)⁻¹, seriesConvergesTo_of_summable hs⟩
+
+
+end AnalysisIBook.Chapter7
+\end{leancode}
+
+In particular, the harmonic series $\sum_{n=1}^{\infty}1/n$ diverges. The
+series $\sum_{n=1}^{\infty}1/n^2$ converges.
+
+\begin{remark}
+\label{rem:7.3.8}
+The quantity $\sum_{n=1}^{\infty}1/n^q$, when it converges, is called the
+Riemann zeta function $\zeta(q)$. This function is important in number
+theory and in the study of primes. The Riemann hypothesis is a famous open
+problem about this function. Its discussion is far beyond this book.
+\end{remark}
+
+\begin{exercise}
+\label{exc:7.3.1}
+Use Proposition~\ref{prop:7.3.1} to prove Corollary~\ref{cor:7.3.2}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.3.2}
+Prove Lemma~\ref{lem:7.3.3}. Hint: for the first part, use the zero test. For
+the second part, prove the formula for $\sum_{n=0}^{N}x^n$ by induction, and
+then apply the limit of $x^{N+1}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.3.3}
+Let $\sum_{n=0}^{\infty}a_n$ be an absolutely convergent series of real
+numbers such that
+\[
+  \sum_{n=0}^{\infty}|a_n|=0.
+\]
+Show that $a_n=0$ for every natural number $n$.
+\end{exercise}
+
+\section{Rearrangement of Series}
+\label{sec:7.4}
+\setcounter{exercise}{0}
+
+A finite sum does not change when we change the order of its terms. For
+example, $a_1+a_2+a_3+a_4+a_5=a_4+a_3+a_5+a_1+a_2$. Remark~\ref{rem:7.1.12}
+gives a precise statement with bijective maps. We now ask the same question for
+infinite series. For non-negative terms the answer is yes.
+
+\begin{proposition}
+\label{prop:7.4.1}
+Let $\sum_{n=0}^{\infty}a_n$ be a convergent series of non-negative real
+numbers, and let $f\colon\mathbb{N}\to\mathbb{N}$ be a bijection. Then
+$\sum_{m=0}^{\infty}a_{f(m)}$ is also convergent, and has the same sum:
+\[
+  \sum_{n=0}^{\infty}a_n=\sum_{m=0}^{\infty}a_{f(m)}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $S_N=\sum_{n=0}^{N}a_n$ and $T_M=\sum_{m=0}^{M}a_{f(m)}$. Both sequences
+increase. Write $L=\sup_N S_N$ and $L'=\sup_M T_M$. By
+Proposition~\ref{prop:7.3.1}, $L$ is finite and equals $\sum a_n$. It remains
+to show that $L=L'$. Fix $M$, and let $Y=\{0,\dots,M\}$. Then
+\[
+  T_M=\sum_{m=0}^{M}a_{f(m)}=\sum_{n\in f(Y)}a_n.
+\]
+The finite set $f(Y)$ is bounded; choose $N$ with $f(m)\le N$ for $m\le M$.
+Then $f(Y)\subseteq\{0,\dots,N\}$. Since all $a_n\ge0$,
+\[
+  T_M=\sum_{n\in f(Y)}a_n\le\sum_{n=0}^{N}a_n=S_N\le L.
+\]
+Thus $T_M\le L$ for every $M$, so $L'\le L$. Apply the same argument to
+$f^{-1}$ to get $L\le L'$. Hence $L=L'$.
+\end{proof}
+
+\begin{example}
+\label{ex:7.4.2}
+By Corollary~\ref{cor:7.3.7}, the series
+\[
+  \sum_{n=1}^{\infty}\frac{1}{n^2}
+  =1+\frac14+\frac19+\frac1{16}+\frac1{25}+\frac1{36}+\cdots
+\]
+converges. Thus, if we interchange every pair of terms, the series
+\[
+  \frac14+1+\frac1{16}+\frac19+\frac1{36}+\frac1{25}+\cdots
+\]
+also converges and has the same sum.
+\end{example}
+
+If the series is not non-negative, change of order can fail. But absolute
+convergence is enough.
+
+\begin{proposition}[Rearrangement of series]
+\label{prop:7.4.3}
+Let $\sum_{n=0}^{\infty}a_n$ be an absolutely convergent series of real
+numbers, and let $f\colon\mathbb{N}\to\mathbb{N}$ be a bijection. Then
+$\sum_{m=0}^{\infty}a_{f(m)}$ is also absolutely convergent, and has the same
+sum:
+\[
+  \sum_{n=0}^{\infty}a_n=\sum_{m=0}^{\infty}a_{f(m)}.
+\]
+\end{proposition}
+
+\begin{proof}
+Apply Proposition~\ref{prop:7.4.1} to the non-negative series
+$\sum_{n=0}^{\infty}|a_n|$. Let $L=\sum_{n=0}^{\infty}|a_n|$. Then
+$\sum_{m=0}^{\infty}|a_{f(m)}|=L$ as well. Let $L'=\sum_{n=0}^{\infty}a_n$.
+We must show that the partial sums $T_M=\sum_{m=0}^{M}a_{f(m)}$ tend to $L'$.
+Let $\varepsilon>0$. By Proposition~\ref{prop:7.2.5}, choose $N_1$ with
+$\sum_{n=p}^{q}|a_n|\le\varepsilon/2$ for all $p,q\ge N_1$. Choose $N\ge N_1$
+such that $S_N=\sum_{n=0}^{N}a_n$ is $\varepsilon/2$-close to $L'$. The finite
+set $\{f^{-1}(n):0\le n\le N\}$ is bounded; choose $M_0$ with
+$f^{-1}(n)\le M_0$ for $0\le n\le N$. For $M\ge M_0$, the set
+$\{f(m):m\le M\}$ contains $\{0,\dots,N\}$. Write
+\[
+  T_M=\sum_{m=0}^{M}a_{f(m)}=\sum_{n=0}^{N}a_n+\sum_{n\in X}a_n,
+\]
+where $X=\{f(m):m\le M\}\setminus\{0,\dots,N\}$. The set $X$ is finite, so it
+lies in $\{N+1,\dots,q\}$ for some $q$. Hence
+\[
+  \left|\sum_{n\in X}a_n\right|
+  \le\sum_{n\in X}|a_n|\le\sum_{n=N+1}^{q}|a_n|\le\varepsilon/2.
+\]
+Thus $T_M$ is $\varepsilon$-close to $L'$ for all $M\ge M_0$. So
+$T_M\to L'$.
+\end{proof}
+
+\begin{example}
+\label{ex:7.4.4}
+Consider the series
+\[
+  \frac13-\frac14+\frac15-\frac16+\frac17-\frac18+\cdots.
+\]
+It is not absolutely convergent, because the absolute values give a tail of
+the harmonic series. It converges by the alternating series test. Its sum is
+positive, because the pairs $(1/3-1/4)$, $(1/5-1/6)$, and so on are positive.
+In fact, the sum is $\ln 2-1/2\approx0.193147$.
+
+Now change the order to put two negative terms after each positive term:
+\[
+  \frac13-\frac14-\frac16+\frac15-\frac18-\frac1{10}
+  +\frac17-\frac1{12}-\frac1{14}+\cdots.
+\]
+The blocks $(1/3-1/4-1/6)$, $(1/5-1/8-1/10)$, and so on are negative. So the
+partial sums become negative, and the series converges to a negative number.
+In fact, the sum is $(\ln2-1)/2\approx-0.153426$.
+\end{example}
+
+A theorem of Riemann says more. A conditionally convergent series can be
+put in a new order to converge to any value. It can even be put in a new order to
+diverge. See
+Theorem~\ref{thm:8.2.8}. So changing the order of a series is safe for
+absolutely convergent series, and risky otherwise.
+
+\begin{exercise}
+\label{exc:7.4.1}
+Let $\sum_{n=0}^{\infty}a_n$ be an absolutely convergent series of real
+numbers. Let $f\colon\mathbb{N}\to\mathbb{N}$ be increasing, so
+$f(n+1)>f(n)$ for all $n$. Show that $\sum_{n=0}^{\infty}a_{f(n)}$ is also
+absolutely convergent. Hint: compare partial sums with partial sums of
+$\sum a_n$. What if $f$ is only one-to-one?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.4.2}
+Give another proof of Proposition~\ref{prop:7.4.3}. Use
+Proposition~\ref{prop:7.4.1}, Proposition~\ref{prop:7.2.13}, and write $a_n$ as
+the difference $(a_n+|a_n|)-|a_n|$.
+\end{exercise}
+
+\section{The Root and Ratio Tests}
+\label{sec:7.5}
+\setcounter{exercise}{0}
+
+We now state and prove two famous tests for convergence.
+
+\begin{theorem}[Root test]
+\label{thm:7.5.1}
+Let $\sum_{n=m}^{\infty}a_n$ be a series of real numbers, and let
+\[
+  \alpha:=\limsup_{n\to\infty}|a_n|^{1/n}.
+\]
+\begin{enumerate}[label=(\alph*)]
+  \item If $\alpha<1$, then the series $\sum_{n=m}^{\infty}a_n$ is absolutely
+  convergent, and hence convergent.
+  \item If $\alpha>1$, then the series $\sum_{n=m}^{\infty}a_n$ is not
+  convergent, and hence cannot be absolutely convergent.
+  \item If $\alpha=1$, we cannot assert any conclusion.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:7.2.13}(c), we may assume $m\ge1$. Then
+$|a_n|^{1/n}$ is defined for every $n\ge m$. First suppose $\alpha<1$. Since
+$|a_n|^{1/n}\ge0$, we have $\alpha\ge0$. Choose $\varepsilon>0$ with
+$\alpha+\varepsilon<1$, for example $\varepsilon=(1-\alpha)/2$. Chapter 6
+gives $N\ge m$ such that $|a_n|^{1/n}\le\alpha+\varepsilon$ for all $n\ge N$.
+Then $|a_n|\le(\alpha+\varepsilon)^n$. The geometric series
+$\sum_{n=N}^{\infty}(\alpha+\varepsilon)^n$ converges because
+$0<\alpha+\varepsilon<1$. The comparison test shows that
+$\sum_{n=N}^{\infty}a_n$ is absolutely convergent. The whole series converges
+by Proposition~\ref{prop:7.2.13}(c).
+
+Now suppose $\alpha>1$. For every $N\ge m$, Chapter 6 gives $n\ge N$ with
+$|a_n|^{1/n}>1$. Then $|a_n|>1$. So $(a_n)$ is not eventually $1$-close to
+zero, and hence does not converge to zero. The zero test shows that
+$\sum_{n=m}^{\infty}a_n$ diverges. For $\alpha=1$, see
+Exercise~\ref{exc:7.5.3}.
+\end{proof}
+
+The root test uses the limit superior. If the limit of $|a_n|^{1/n}$ exists,
+then it equals the limit superior. So one can state the root test with the
+limit in that case.
+
+We can replace roots by ratios using the next lemma.
+
+\begin{lemma}
+\label{lem:7.5.2}
+Let $(c_n)_{n=m}^{\infty}$ be a sequence of positive numbers. Then
+\[
+  \liminf_{n\to\infty}\frac{c_{n+1}}{c_n}
+  \le\liminf_{n\to\infty}c_n^{1/n}
+  \le\limsup_{n\to\infty}c_n^{1/n}
+  \le\limsup_{n\to\infty}\frac{c_{n+1}}{c_n}.
+\]
+\end{lemma}
+
+\begin{proof}
+The middle inequality is general. We prove the last inequality and leave the
+first to Exercise~\ref{exc:7.5.1}. Let
+$L=\limsup_{n\to\infty}c_{n+1}/c_n$. If $L=+\infty$, there is nothing to
+prove. So assume $L$ is finite. Since $c_{n+1}/c_n>0$, we have $L\ge0$. Let
+$\varepsilon>0$. Choose $N\ge\max(m,1)$ with $c_{n+1}/c_n\le L+\varepsilon$
+for all $n\ge N$. Then $c_{n+1}\le c_n(L+\varepsilon)$ for $n\ge N$.
+Induction gives $c_n\le c_N(L+\varepsilon)^{n-N}$ for $n\ge N$. Write
+$A=c_N(L+\varepsilon)^{-N}$. Then $c_n\le A(L+\varepsilon)^n$, so
+\[
+  c_n^{1/n}\le A^{1/n}(L+\varepsilon).
+\]
+Also $A^{1/n}\to1$, so $A^{1/n}(L+\varepsilon)\to L+\varepsilon$. The
+comparison principle for limits superior gives
+$\limsup c_n^{1/n}\le L+\varepsilon$. Since $\varepsilon>0$ was arbitrary,
+$\limsup c_n^{1/n}\le L$.
+\end{proof}
+
+\begin{corollary}[Ratio test]
+\label{cor:7.5.3}
+Let $\sum_{n=m}^{\infty}a_n$ be a series of non-zero numbers. The ratios
+$|a_{n+1}|/|a_n|$ below are well-defined.
+\begin{itemize}
+  \item If $\limsup_{n\to\infty}|a_{n+1}|/|a_n|<1$, then the series
+  $\sum_{n=m}^{\infty}a_n$ is absolutely convergent, and hence convergent.
+  \item If $\liminf_{n\to\infty}|a_{n+1}|/|a_n|>1$, then the series
+  $\sum_{n=m}^{\infty}a_n$ is not convergent, and thus cannot be absolutely
+  convergent.
+  \item In the remaining cases, we cannot assert any conclusion.
+\end{itemize}
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:7.5.2} with $c_n=|a_n|$ and then Theorem~\ref{thm:7.5.1}.
+\end{proof}
+
+Another consequence of Lemma~\ref{lem:7.5.2} is a useful limit.
+
+\begin{proposition}
+\label{prop:7.5.4}
+We have $\lim_{n\to\infty}n^{1/n}=1$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:7.5.2},
+\[
+  \limsup_{n\to\infty}n^{1/n}
+  \le\limsup_{n\to\infty}\frac{n+1}{n}
+  =\limsup_{n\to\infty}\left(1+\frac1n\right)=1.
+\]
+Similarly, $\liminf_{n\to\infty}n^{1/n}\ge1$. The claim follows from the
+definition of limit superior and limit inferior.
+\end{proof}
+
+\begin{remark}
+\label{rem:7.5.5}
+Another useful convergence test is the integral test. We cover it in
+Proposition 11.6.4 of \cite{analysis-i}.
+\end{remark}
+
+\begin{exercise}
+\label{exc:7.5.1}
+Prove the first inequality in Lemma~\ref{lem:7.5.2}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.5.2}
+Let $x$ be a real number with $|x|<1$, and let $q$ be a real number. Show
+that the series $\sum_{n=1}^{\infty}n^qx^n$ is absolutely convergent, and
+that $\lim_{n\to\infty}n^qx^n=0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:7.5.3}
+Give a divergent series $\sum_{n=1}^{\infty}a_n$ of positive numbers $a_n$
+with $\lim_{n\to\infty}a_{n+1}/a_n=\lim_{n\to\infty}a_n^{1/n}=1$. Give a
+convergent series $\sum_{n=1}^{\infty}b_n$ of positive numbers $b_n$ with the
+same two limits equal to $1$. Hint: use Corollary~\ref{cor:7.3.7}.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\paragraph{Exercise~\ref{exc:7.1.1}.}
+Use induction on the upper index. For (a), the base case $n=m$ is
+$a_m+\sum_{i=m+1}^{p}a_i=\sum_{i=m}^{p}a_i$, which follows from the
+recursion. For (c), (d), (e), and (f), write the sum for $n+1$ as the sum
+for $n$ plus the last term. Apply the equality for $n$ and the usual rule for
+real numbers.
+
+\paragraph{Exercise~\ref{exc:7.1.4}.}
+For $n=0$, both sides are $1$. Suppose the formula holds for $n$. Multiply by
+$x+y$. The term for $j$ becomes two terms, with indices $j+1$ and $j$. Collect
+the terms with the same index using Pascal's identity
+$\binom{n}{j}+\binom{n}{j-1}=\binom{n+1}{j}$.
+
+\paragraph{Exercise~\ref{exc:7.2.1}.}
+The terms $(-1)^n$ do not tend to zero. So the series diverges by the zero
+test.
+
+\paragraph{Exercise~\ref{exc:7.2.6}.}
+The partial sums equal $a_0-a_{N+1}$, so the limit is $a_0$. If $a_n\to L$,
+the series converges to $a_0-L$.
+
+\paragraph{Exercise~\ref{exc:7.3.2}.}
+If $|x|\ge1$, then $|x^n|\ge1$, so the zero test applies. For $|x|<1$,
+prove $\sum_{n=0}^{N}x^n=(1-x^{N+1})/(1-x)$ by induction. Then
+$x^{N+1}\to0$.
+
+\paragraph{Exercise~\ref{exc:7.5.3}.}
+Take $a_n=1/n$; it diverges by Corollary~\ref{cor:7.3.7}, and both limits
+equal $1$. Take $b_n=1/n^2$; it converges by Corollary~\ref{cor:7.3.7}, and
+both limits equal $1$.

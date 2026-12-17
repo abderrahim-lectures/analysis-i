@@ -1,0 +1,3171 @@
+\chapter{Continuous Functions on R}
+\label{chap:9}
+
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+Earlier chapters studied sequences. A sequence $(a_n)_{n=0}^{\infty}$ is a
+function from $\mathbb{N}$ to $\mathbb{R}$. It assigns the real number $a_n$
+to each natural number $n$. We took limits of such sequences, formed their
+suprema and infima, and summed their terms under convergence conditions.
+
+In this chapter we study functions on a continuous domain. The domain is a
+subset of the real line $\mathbb{R}$, or of the extended real line
+$\mathbb{R}^*$. The domain may be the whole line or an interval such as
+$\{x\in\mathbb{R}: a\le x\le b\}$. We define limits of functions, continuous
+functions, and the basic properties of continuous functions on an interval.
+We prove the maximum principle, the intermediate value theorem, and the
+theorem that a continuous function on a closed interval is uniformly
+continuous. We also study monotone functions and limits at infinity. This
+chapter follows \cite[Chapter 9]{analysis-i}.
+
+\section{Subsets of the Real Line}
+\label{sec:9.1}
+\setcounter{exercise}{0}
+
+We often work on a smaller subset of the real line instead of the whole line.
+A typical example is the positive real axis $\{x\in\mathbb{R}:x>0\}$. The
+simplest subsets of this kind are the intervals. For example, the closed
+interval from $2$ to $3$ is the set of real numbers $x$ with $2\le x\le 3$.
+We write this set as $[2,3]$. The half-open interval $[2,3)$ contains $2$
+and excludes $3$. We also work with the extended real line $\mathbb{R}^*$
+from Definition~\ref{def:6.2.1}. We now give the general definition.
+
+\begin{definition}[Intervals]
+\label{def:9.1.1}
+Let $a,b\in\mathbb{R}^*$ be extended real numbers. We define the closed
+interval $[a,b]$ by
+\[
+  [a,b]:=\{x\in\mathbb{R}^*: a\le x\le b\}.
+\]
+We define the half-open intervals $[a,b)$ and $(a,b]$ by
+\[
+  [a,b):=\{x\in\mathbb{R}^*: a\le x<b\},\qquad
+  (a,b]:=\{x\in\mathbb{R}^*: a<x\le b\},
+\]
+and the open interval $(a,b)$ by
+\[
+  (a,b):=\{x\in\mathbb{R}^*: a<x<b\}.
+\]
+We call $a$ the left endpoint of these intervals and $b$ the right endpoint.
+\end{definition}
+
+\begin{remark}
+\label{rem:9.1.2}
+The notation $(a,b)$ now has two meanings. It can denote an open interval
+from $a$ to $b$, or an ordered pair in the plane $\mathbb{R}^2$. The
+context usually makes the meaning clear. Some texts avoid the problem by
+writing reversed brackets, such as $[a,b[$. We keep the usual parenthesis
+notation.
+\end{remark}
+
+\begin{example}
+\label{ex:9.1.3}
+If $a$ and $b$ are real numbers, then all four intervals are subsets of the
+real line. For instance, $[2,3)=\{x\in\mathbb{R}:2\le x<3\}$. The positive
+real axis $\{x\in\mathbb{R}:x>0\}$ is the open interval $(0,+\infty)$, and
+the non-negative real axis is $[0,+\infty)$. The negative real axis is
+$(-\infty,0)$, and the non-positive real axis is $(-\infty,0]$. The real
+line $\mathbb{R}$ is the open interval $(-\infty,+\infty)$, and the extended
+real line $\mathbb{R}^*$ is the closed interval $[-\infty,+\infty]$. An
+interval with one infinite endpoint is a half-infinite interval. An interval
+with both endpoints infinite is a doubly infinite interval. All other
+intervals are bounded intervals. Thus $[2,3)$ is bounded, the positive real
+axis is half-infinite, and $\mathbb{R}$ is doubly infinite.
+\end{example}
+
+\begin{example}
+\label{ex:9.1.4}
+If $a>b$, then all four intervals $[a,b]$, $[a,b)$, $(a,b]$, and $(a,b)$ are
+empty. Suppose for example that $x\in[a,b]$. Then $a\le x\le b<a$, which is
+impossible. If $a=b$, then $[a,b)$, $(a,b]$, and $(a,b)$ are empty, while
+$[a,b]=\{a\}$. We call such intervals degenerate. Most of our results below
+concern non-degenerate intervals.
+\end{example}
+
+There are many other useful subsets of the real line. Examples include the
+natural numbers $\mathbb{N}$, the integers $\mathbb{Z}$, and the rationals
+$\mathbb{Q}$. We can form new sets by unions and intersections. For example,
+$(1,2)\cup[3,4]$ is a union of two separate intervals. The set $[-1,1]\cap
+\mathbb{Q}$ consists of the rational numbers between $-1$ and $1$.
+
+Sequences have limit points. Subsets of the real line have a similar notion,
+called an adherent point. We begin with a finite version of it.
+
+\begin{definition}[$\varepsilon$-adherent points]
+\label{def:9.1.5}
+Let $X$ be a subset of $\mathbb{R}$, let $\varepsilon>0$, and let
+$x\in\mathbb{R}$. We say that $x$ is $\varepsilon$-adherent to $X$ if there
+exists a point $y\in X$ which is $\varepsilon$-close to $x$. Thus
+$|x-y|\le\varepsilon$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.EpsAdherent}
+\leancaption{Lean definition: ε-adherent points (Definition 9.1.5)}
+\begin{leancode}
+-- Lean definition: ε-adherent points (Definition 9.1.5).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{remark}
+\label{rem:9.1.6}
+The term $\varepsilon$-adherent is not standard in the literature. We use it
+only to define adherent points, which are standard.
+\end{remark}
+
+\begin{example}
+\label{ex:9.1.7}
+The point $1.1$ is $0.5$-adherent to the open interval $(0,1)$. Take
+$y=0.9\in(0,1)$; then $|1.1-0.9|=0.2\le0.5$. The point $1.1$ is not
+$0.1$-adherent to $(0,1)$. Every $y\in(0,1)$ satisfies $|1.1-y|>0.1$. The
+point $1.1$ is $0.5$-adherent to $\{1,2,3\}$, because $|1.1-1|=0.1\le0.5$.
+The point $1$ is $0.5$-adherent to $\{1,2,3\}$, because $1\in\{1,2,3\}$.
+\end{example}
+
+\begin{definition}[Adherent points]
+\label{def:9.1.8}
+Let $X$ be a subset of $\mathbb{R}$, and let $x\in\mathbb{R}$. We say that
+$x$ is an adherent point of $X$ if $x$ is $\varepsilon$-adherent to $X$ for
+every $\varepsilon>0$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.AdherentPoint}
+\leancaption{Lean definition: adherent points (Definition 9.1.8)}
+\begin{leancode}
+-- Lean definition: adherent points (Definition 9.1.8).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{example}
+\label{ex:9.1.9}
+The number $1$ is $\varepsilon$-adherent to the open interval $(0,1)$ for
+every $\varepsilon>0$. Take $y=1-\varepsilon/2$ when $\varepsilon\le2$. Then
+$y\in(0,1)$ and $|1-y|=\varepsilon/2<\varepsilon$. Hence $1$ is an adherent
+point of $(0,1)$. The point $0.5$ is also an adherent point of $(0,1)$,
+since $0.5\in(0,1)$. However, $2$ is not $0.5$-adherent to $(0,1)$. Every
+$y\in(0,1)$ satisfies $|2-y|>1$. Thus $2$ is not an adherent point of
+$(0,1)$.
+\end{example}
+
+\begin{definition}[Closure]
+\label{def:9.1.10}
+Let $X$ be a subset of $\mathbb{R}$. The closure of $X$, denoted
+$\overline{X}$, is the set of all adherent points of $X$.
+\end{definition}
+
+\begin{lemma}[Elementary properties of closures]
+\label{lem:9.1.11}
+Let $X$ and $Y$ be arbitrary subsets of $\mathbb{R}$. Then
+\[
+  X\subseteq\overline{X},\qquad
+  \overline{X\cup Y}=\overline{X}\cup\overline{Y},\qquad
+  \overline{X\cap Y}\subseteq\overline{X}\cap\overline{Y}.
+\]
+If $X\subseteq Y$, then $\overline{X}\subseteq\overline{Y}$.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:9.1.1}.
+\end{proof}
+
+We now compute some closures.
+
+\begin{lemma}[Closures of intervals]
+\label{lem:9.1.12}
+Let $a<b$ be real numbers, and let $I$ be one of the four intervals
+$(a,b)$, $(a,b]$, $[a,b)$, or $[a,b]$. Then the closure of $I$ is $[a,b]$.
+The closure of $(a,\infty)$ or $[a,\infty)$ is $[a,\infty)$. The closure of
+$(-\infty,a)$ or $(-\infty,a]$ is $(-\infty,a]$. The closure of
+$(-\infty,\infty)$ is $(-\infty,\infty)$.
+\end{lemma}
+
+\begin{proof}
+We prove the first claim. Let $x\in[a,b]$. If $x\in(a,b)$, then $x$ is an
+adherent point, because every $\varepsilon>0$ gives points of $(a,b)$ close
+to $x$. If $x=a$, take the points $a+1/n$ for large $n$. They lie in
+$(a,b)$, and they are $1/n$-close to $a$. Hence $a$ is adherent to $(a,b)$.
+A similar argument with $b-1/n$ handles $x=b$. Thus $[a,b]\subseteq
+\overline{(a,b)}$.
+
+Conversely, let $x\in\overline{(a,b)}$. Suppose that $x\notin[a,b]$. Then
+either $x>b$ or $x<a$. If $x>b$, then every $y\in(a,b)$ satisfies
+$|x-y|>x-b$. Take $\varepsilon=x-b>0$. Then $x$ is not
+$\varepsilon$-adherent to $(a,b)$, a contradiction. If $x<a$, take
+$\varepsilon=a-x>0$. Again $x$ is not $\varepsilon$-adherent to $(a,b)$.
+Thus $x\in[a,b]$. This proves $\overline{(a,b)}=[a,b]$. The statements for
+$(a,b]$, $[a,b)$, and $[a,b]$ follow by the same argument. The half-infinite
+and infinite cases are similar. For example, every $x\ge a$ is a limit of
+points of $(a,\infty)$, and no $x<a$ is close to $(a,\infty)$ for small
+$\varepsilon$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:9.1.13}
+The closure of $\mathbb{N}$ is $\mathbb{N}$. The closure of $\mathbb{Z}$
+is $\mathbb{Z}$. The closure of $\mathbb{Q}$ is $\mathbb{R}$, and the
+closure of $\mathbb{R}$ is $\mathbb{R}$. The closure of the empty set
+$\emptyset$ is $\emptyset$.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:9.1.2}.
+\end{proof}
+
+The next lemma expresses adherent points through sequences.
+
+\begin{lemma}
+\label{lem:9.1.14}
+Let $X$ be a subset of $\mathbb{R}$, and let $x\in\mathbb{R}$. Then $x$ is
+an adherent point of $X$ if and only if there is a sequence
+$(a_n)_{n=0}^{\infty}$ of elements of $X$ which converges to $x$.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:9.1.4}.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter9.adherentPoint_iff_seq_limit}
+\leancaption{Lean proof: adherent points and sequences (Lemma 9.1.14)}
+\begin{leancode}
+-- Lean proof: adherent points and sequences (Lemma 9.1.14).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+/-- Definition 9.1.8: an adherent point lies in the closure of the set. -/
+theorem adherentPoint_iff_mem_closure {X : Set ℝ} {x : ℝ} :
+    AdherentPoint X x ↔ x ∈ closure X := by
+  rw [Metric.mem_closure_iff]
+  constructor
+  · intro h ε hε
+    obtain ⟨y, hy, hxy⟩ := h (ε / 2) (by positivity)
+    refine ⟨y, hy, ?_⟩
+    rw [Real.dist_eq]
+    linarith [abs_sub_comm x y]
+  · intro h ε hε
+    obtain ⟨y, hy, hxy⟩ := h ε hε
+    refine ⟨y, hy, ?_⟩
+    rw [Real.dist_eq] at hxy
+    linarith [abs_sub_comm x y]
+
+/-- Lemma 9.1.14: a point is adherent to `X` exactly when a sequence in `X`
+converges to it. -/
+theorem adherentPoint_iff_seq_limit {X : Set ℝ} {x : ℝ} :
+    AdherentPoint X x ↔ ∃ a : ℕ → ℝ, (∀ n, a n ∈ X) ∧ Tendsto a atTop (𝓝 x) := by
+  rw [adherentPoint_iff_mem_closure]
+  exact mem_closure_iff_seq_limit
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{definition}
+\label{def:9.1.15}
+A subset $E\subseteq\mathbb{R}$ is closed if $E=\overline{E}$. Thus a
+closed set contains all of its adherent points.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.IsClosedSet}
+\leancaption{Lean definition: closed sets (Definition 9.1.15)}
+\begin{leancode}
+-- Lean definition: closed sets (Definition 9.1.15).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+/-- Definition 9.1.15: a set is closed when it contains every adherent
+point. -/
+def IsClosedSet (X : Set ℝ) : Prop :=
+  ∀ x, AdherentPoint X x → x ∈ X
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+\lean{AnalysisIBook.Chapter9.isClosedSet_iff_isClosed}
+\leancaption{Lean proof: closed sets and closure (Definition 9.1.15)}
+\begin{leancode}
+-- Lean proof: closed sets and closure (Definition 9.1.15).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+/-- Definition 9.1.8: an adherent point lies in the closure of the set. -/
+theorem adherentPoint_iff_mem_closure {X : Set ℝ} {x : ℝ} :
+    AdherentPoint X x ↔ x ∈ closure X := by
+  rw [Metric.mem_closure_iff]
+  constructor
+  · intro h ε hε
+    obtain ⟨y, hy, hxy⟩ := h (ε / 2) (by positivity)
+    refine ⟨y, hy, ?_⟩
+    rw [Real.dist_eq]
+    linarith [abs_sub_comm x y]
+  · intro h ε hε
+    obtain ⟨y, hy, hxy⟩ := h ε hε
+    refine ⟨y, hy, ?_⟩
+    rw [Real.dist_eq] at hxy
+    linarith [abs_sub_comm x y]
+
+/-- Definition 9.1.15: a set is closed when it contains every adherent
+point. -/
+def IsClosedSet (X : Set ℝ) : Prop :=
+  ∀ x, AdherentPoint X x → x ∈ X
+
+/-- Definition 9.1.15: the condition of containing all adherent points is
+the usual closed-set condition. -/
+theorem isClosedSet_iff_isClosed {X : Set ℝ} :
+    IsClosedSet X ↔ IsClosed X := by
+  rw [← closure_subset_iff_isClosed]
+  constructor
+  · intro h x hx
+    rw [← adherentPoint_iff_mem_closure] at hx
+    exact h x hx
+  · intro h x hx
+    exact h (adherentPoint_iff_mem_closure.mp hx)
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{example}
+\label{ex:9.1.16}
+Let $a<b$ be real numbers. Lemma~\ref{lem:9.1.12} shows that $[a,b]$,
+$[a,+\infty)$, $(-\infty,a]$, and $(-\infty,+\infty)$ are closed. It also
+shows that $(a,b)$, $(a,b]$, $[a,b)$, $(a,+\infty)$, and $(-\infty,a)$ are
+not closed. Lemma~\ref{lem:9.1.13} shows that $\mathbb{N}$, $\mathbb{Z}$,
+$\mathbb{R}$, and $\emptyset$ are closed. The rational numbers $\mathbb{Q}$
+are not closed, because their closure is $\mathbb{R}$.
+\end{example}
+
+Lemma~\ref{lem:9.1.14} gives a sequential description of closed sets.
+
+\begin{corollary}
+\label{cor:9.1.17}
+Let $X$ be a subset of $\mathbb{R}$. If $X$ is closed, and
+$(a_n)_{n=0}^{\infty}$ is a convergent sequence of elements of $X$, then
+$\lim_{n\to\infty}a_n$ lies in $X$. Conversely, if every convergent
+sequence of elements of $X$ has its limit in $X$, then $X$ is closed.
+\end{corollary}
+
+\begin{proof}
+Suppose that $X$ is closed, and that $(a_n)$ is a sequence in $X$ with
+limit $L$. By Lemma~\ref{lem:9.1.14}, the point $L$ is adherent to $X$.
+Since $X$ is closed, $L\in X$. Conversely, suppose that every convergent
+sequence in $X$ has its limit in $X$. Let $x$ be an adherent point of $X$.
+By Lemma~\ref{lem:9.1.14}, there is a sequence in $X$ which converges to
+$x$. By hypothesis, $x\in X$. Thus $X$ contains all its adherent points,
+and $X$ is closed.
+\end{proof}
+
+We soon need a related notion, a limit point. It appears in the definition
+of the derivative in the next chapter.
+
+\begin{definition}[Limit points]
+\label{def:9.1.18}
+Let $X$ be a subset of the real line. We say that $x$ is a limit point (or
+cluster point) of $X$ if $x$ is an adherent point of $X\setminus\{x\}$. We
+say that $x$ is an isolated point of $X$ if $x\in X$ and there exists
+$\varepsilon>0$ such that $|x-y|>\varepsilon$ for every $y\in X\setminus\{x\}$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.IsLimitPoint}
+\leancaption{Lean definition: limit points (Definition 9.1.18)}
+\begin{leancode}
+-- Lean definition: limit points (Definition 9.1.18).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+/-- Definition 9.1.18: a limit point of `X` is an adherent point of `X`
+without the point itself. -/
+def IsLimitPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  AdherentPoint (X \ {x}) x
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{example}
+\label{ex:9.1.19}
+Let $X=(1,2)\cup\{3\}$. Then $3$ is an adherent point of $X$. However, $3$
+is not a limit point of $X$. Indeed, $X\setminus\{3\}=(1,2)$, and $3$ is not
+adherent to $(1,2)$. The point $3$ is an isolated point of $X$. On the other
+hand, $2$ is a limit point of $X$. The set $X\setminus\{2\}$ is $X$ itself,
+and $2$ is adherent to $X$. Also $2$ is not isolated, because
+$X\setminus\{2\}$ contains points near $2$.
+\end{example}
+
+\begin{remark}
+\label{rem:9.1.20}
+By Lemma~\ref{lem:9.1.14}, the point $x$ is a limit point of $X$ if and only
+if there is a sequence $(a_n)_{n=0}^{\infty}$ in $X$, with every $a_n\ne x$,
+which converges to $x$. The adherent points of $X$ are the limit points and
+the isolated points of $X$. This is Exercise~\ref{exc:9.1.9}.
+\end{remark}
+
+\lean{AnalysisIBook.Chapter9.isLimitPoint_iff_distinct_seq}
+\leancaption{Lean proof: limit points and sequences (Remark 9.1.20)}
+\begin{leancode}
+-- Lean proof: limit points and sequences (Remark 9.1.20).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+/-- Definition 9.1.8: an adherent point lies in the closure of the set. -/
+theorem adherentPoint_iff_mem_closure {X : Set ℝ} {x : ℝ} :
+    AdherentPoint X x ↔ x ∈ closure X := by
+  rw [Metric.mem_closure_iff]
+  constructor
+  · intro h ε hε
+    obtain ⟨y, hy, hxy⟩ := h (ε / 2) (by positivity)
+    refine ⟨y, hy, ?_⟩
+    rw [Real.dist_eq]
+    linarith [abs_sub_comm x y]
+  · intro h ε hε
+    obtain ⟨y, hy, hxy⟩ := h ε hε
+    refine ⟨y, hy, ?_⟩
+    rw [Real.dist_eq] at hxy
+    linarith [abs_sub_comm x y]
+
+/-- Lemma 9.1.14: a point is adherent to `X` exactly when a sequence in `X`
+converges to it. -/
+theorem adherentPoint_iff_seq_limit {X : Set ℝ} {x : ℝ} :
+    AdherentPoint X x ↔ ∃ a : ℕ → ℝ, (∀ n, a n ∈ X) ∧ Tendsto a atTop (𝓝 x) := by
+  rw [adherentPoint_iff_mem_closure]
+  exact mem_closure_iff_seq_limit
+
+/-- Definition 9.1.18: a limit point of `X` is an adherent point of `X`
+without the point itself. -/
+def IsLimitPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  AdherentPoint (X \ {x}) x
+
+/-- Remark 9.1.20: a point is a limit point of `X` exactly when a sequence
+of points of `X`, all distinct from the point, converges to it. -/
+theorem isLimitPoint_iff_distinct_seq {X : Set ℝ} {x : ℝ} :
+    IsLimitPoint X x ↔
+      ∃ a : ℕ → ℝ, (∀ n, a n ∈ X ∧ a n ≠ x) ∧ Tendsto a atTop (𝓝 x) := by
+  unfold IsLimitPoint
+  rw [adherentPoint_iff_seq_limit]
+  constructor
+  · rintro ⟨a, ha, hlim⟩
+    refine ⟨a, fun n => ?_, hlim⟩
+    have hmem := ha n
+    simp only [Set.mem_sdiff, Set.mem_singleton_iff] at hmem
+    exact hmem
+  · rintro ⟨a, ha, hlim⟩
+    refine ⟨a, fun n => ?_, hlim⟩
+    simp only [Set.mem_sdiff, Set.mem_singleton_iff]
+    exact ⟨(ha n).1, (ha n).2⟩
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{lemma}
+\label{lem:9.1.21}
+Let $I$ be an interval of the form $(a,b)$, $(a,b]$, $[a,b)$, or $[a,b]$,
+or one of $(a,+\infty)$, $[a,+\infty)$, $(-\infty,a)$, $(-\infty,a]$, with
+$a<b$ in the first four cases. Then every element of $I$ is a limit point
+of $I$.
+\end{lemma}
+
+\begin{proof}
+We consider the case $I=[a,b]$. Let $x\in[a,b]$. There are three cases.
+\begin{enumerate}[label=(\arabic*)]
+\item Suppose that $x=a$. The sequence $(a+1/n)_{n=1}^{\infty}$ converges
+  to $a$. For large $n$, its terms lie in $(a,b]=[a,b]\setminus\{a\}$. By
+  Remark~\ref{rem:9.1.20}, the point $a$ is a limit point of $[a,b]$.
+\item Suppose that $a<x<b$. Then $x-1/n$ lies in $[a,b]$ and is distinct
+  from $x$ for large $n$. These points converge to $x$. Thus $x$ is a limit
+  point.
+\item Suppose that $x=b$. Use the sequence $(b-1/n)_{n=1}^{\infty}$ in
+  $[a,b)\subseteq[a,b]\setminus\{b\}$. It converges to $b$. Hence $b$ is a
+  limit point.
+\end{enumerate}
+The other intervals are similar. We use $x+1/n$ at a left endpoint, $x-1/n$
+at a right endpoint, and $x-1/n$ or $x+1/n$ at an interior point.
+\end{proof}
+
+Next we define bounded sets.
+
+\begin{definition}[Bounded sets]
+\label{def:9.1.22}
+A subset $X$ of the real line is bounded if there is a real number $M>0$
+such that $X\subseteq[-M,M]$. A subset $X$ is unbounded if it is not
+bounded.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.IsBoundedSet}
+\leancaption{Lean definition: bounded sets (Definition 9.1.22)}
+\begin{leancode}
+-- Lean definition: bounded sets (Definition 9.1.22).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.22: a subset of the real line is bounded when it lies in
+some interval `[-M, M]` with `M > 0`. -/
+def IsBoundedSet (X : Set ℝ) : Prop :=
+  ∃ M > 0, ∀ x ∈ X, |x| ≤ M
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+\lean{AnalysisIBook.Chapter9.isBoundedSet_iff_bornology}
+\leancaption{Lean proof: bounded sets and metric boundedness (Definition 9.1.22)}
+\begin{leancode}
+-- Lean proof: bounded sets and metric boundedness (Definition 9.1.22).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.22: a subset of the real line is bounded when it lies in
+some interval `[-M, M]` with `M > 0`. -/
+def IsBoundedSet (X : Set ℝ) : Prop :=
+  ∃ M > 0, ∀ x ∈ X, |x| ≤ M
+
+/-- Definition 9.1.22: bounded subsets of the real line are exactly the sets
+bounded for the metric on `ℝ`. -/
+theorem isBoundedSet_iff_bornology {X : Set ℝ} :
+    IsBoundedSet X ↔ Bornology.IsBounded X := by
+  constructor
+  · rintro ⟨M, hM, hMX⟩
+    rw [Metric.isBounded_iff]
+    refine ⟨2 * M, ?_⟩
+    intro x hx y hy
+    rw [Real.dist_eq]
+    calc |x - y| ≤ |x| + |y| := abs_sub x y
+      _ ≤ M + M := add_le_add (hMX x hx) (hMX y hy)
+      _ = 2 * M := by ring
+  · intro hX
+    rw [Metric.isBounded_iff] at hX
+    obtain ⟨C, hC⟩ := hX
+    by_cases hne : X.Nonempty
+    · obtain ⟨x0, hx0⟩ := hne
+      refine ⟨|x0| + |C| + 1, by positivity, ?_⟩
+      intro x hx
+      have hdist0 : |x - x0| ≤ C := by
+        simpa [Real.dist_eq] using hC hx hx0
+      have hdist : |x - x0| ≤ |C| := le_trans hdist0 (le_abs_self C)
+      calc |x| = |(x - x0) + x0| := by rw [sub_add_cancel]
+        _ ≤ |x - x0| + |x0| := abs_add_le (x - x0) x0
+        _ ≤ |C| + |x0| := by gcongr
+        _ ≤ |x0| + |C| + 1 := by linarith
+    · refine ⟨1, one_pos, ?_⟩
+      intro x hx
+      exact (hne ⟨x, hx⟩).elim
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{example}
+\label{ex:9.1.23}
+For any real numbers $a$ and $b$, the interval $[a,b]$ is bounded. It lies
+in $[-M,M]$, where $M:=\max(|a|,|b|)$. The half-infinite interval
+$[0,+\infty)$ is unbounded. For every $M>0$, the number $M+1$ lies in
+$[0,+\infty)$ but not in $[-M,M]$. In fact, no half-infinite interval and
+no doubly infinite interval is bounded. The sets $\mathbb{N}$,
+$\mathbb{Z}$, $\mathbb{Q}$, and $\mathbb{R}$ are also unbounded.
+\end{example}
+
+The next theorem relates closed and bounded sets to convergent
+subsequences. Recall the Bolzano--Weierstrass theorem,
+Theorem~\ref{thm:6.6.8}.
+
+\begin{theorem}[Heine--Borel theorem for the line]
+\label{thm:9.1.24}
+Let $X$ be a subset of $\mathbb{R}$. The following two statements are
+equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $X$ is closed and bounded.
+\item Every sequence $(a_n)_{n=0}^{\infty}$ of real numbers with $a_n\in X$
+  for all $n$ has a subsequence $(a_{n_j})_{j=0}^{\infty}$ which converges
+  to some number $L\in X$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+See Exercise~\ref{exc:9.1.13}.
+\end{proof}
+
+\begin{remark}
+\label{rem:9.1.25}
+This theorem plays a key role in later sections. In the language of metric
+spaces, it says that a subset of the real line is compact exactly when it is
+closed and bounded. A more general version, due to Eduard Heine
+(1821--1881) and Emile Borel (1871--1956), appears in Analysis II.
+\end{remark}
+
+\begin{exercise}
+\label{exc:9.1.1}
+Prove Lemma~\ref{lem:9.1.11}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.2}
+Prove Lemma~\ref{lem:9.1.13}. Hint: for the closure of $\mathbb{Q}$, use
+Proposition~\ref{prop:5.4.14}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.3}
+Give an example of two subsets $X$ and $Y$ of the real line such that
+$\overline{X\cap Y}\ne\overline{X}\cap\overline{Y}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.4}
+Prove Lemma~\ref{lem:9.1.14}. Hint: use the axiom of choice, as in
+Lemma~\ref{lem:8.4.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.5}
+Let $X$ be a subset of $\mathbb{R}$. Show that $\overline{X}$ is closed.
+Also show that if $Y$ is a closed set containing $X$, then $Y$ contains
+$\overline{X}$. Thus $\overline{X}$ is the smallest closed set which contains
+$X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.6}
+Let $X$ be a subset of the real line, and let $Y$ be a set with
+$X\subseteq Y\subseteq\overline{X}$. Show that $\overline{Y}=\overline{X}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.7}
+Let $n\ge1$ be a positive integer, and let $X_1,\dots,X_n$ be closed subsets
+of $\mathbb{R}$. Show that $X_1\cup\cdots\cup X_n$ is closed.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.8}
+Let $I$ be a non-empty set, possibly infinite. For each $\alpha\in I$, let
+$X_\alpha$ be a closed subset of $\mathbb{R}$. Show that the intersection
+$\bigcap_{\alpha\in I}X_\alpha$ is closed.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.9}
+Let $X$ be a subset of the real line. Show that every adherent point of $X$
+is either a limit point or an isolated point of $X$, but not both.
+Conversely, show that every limit point and every isolated point of $X$ is
+an adherent point of $X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.10}
+Let $X$ be a non-empty subset of $\mathbb{R}$. Show that $X$ is bounded if
+and only if $\inf(X)$ and $\sup(X)$ are finite.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.11}
+Show that if $X$ is a bounded subset of $\mathbb{R}$, then its closure
+$\overline{X}$ is also bounded.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.12}
+Show that the union of any finite collection of bounded subsets of
+$\mathbb{R}$ is bounded. Is the statement still true for an infinite
+collection of bounded subsets of $\mathbb{R}$?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.13}
+Prove Theorem~\ref{thm:9.1.24}. Hint: for (a) implies (b), use the
+Bolzano--Weierstrass theorem (Theorem~\ref{thm:6.6.8}) and
+Corollary~\ref{cor:9.1.17}. For (b) implies (a), argue by contradiction.
+Use Corollary~\ref{cor:9.1.17} to show that $X$ is closed. You will need
+the axiom of choice to show that $X$ is bounded, as in Lemma~\ref{lem:8.4.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.14}
+Show that every finite subset of $\mathbb{R}$ is closed and bounded.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.1.15}
+Let $E$ be a bounded non-empty subset of $\mathbb{R}$, and let $S:=\sup(E)$.
+By Theorem~\ref{thm:5.5.9}, the number $S$ is real. Show that $S$ is an
+adherent point of $E$, and that $S$ is also an adherent point of
+$\mathbb{R}\setminus E$.
+\end{exercise}
+
+\section{The Algebra of Real-Valued Functions}
+\label{sec:9.2}
+\setcounter{exercise}{0}
+
+We know many functions $f\colon\mathbb{R}\to\mathbb{R}$. For example,
+\[
+  f(x):=x^2+3x+5,\qquad f(x):=\frac{2x}{x^2+1},\qquad f(x):=\sin(x)e^x.
+\]
+Each of these assigns one real number $f(x)$ to each real number $x$. We can
+also consider less regular functions. For instance,
+\[
+  f(x):=\begin{cases}
+    1, & \text{if } x\in\mathbb{Q},\\
+    0, & \text{if } x\notin\mathbb{Q}.
+  \end{cases}
+\]
+This function assigns a value to every real number $x$. It has no simple
+formula using the standard operations, but it is still a function from
+$\mathbb{R}$ to $\mathbb{R}$.
+
+Given a function $f\colon\mathbb{R}\to\mathbb{R}$, we can restrict its
+domain to a smaller set $X\subseteq\mathbb{R}$. The new function $f|_X$
+sends $x\in X$ to $f(x)$, and it is undefined outside $X$. For example, the
+function $x\mapsto x^2$ can be restricted to $[1,2]$. We can also restrict
+the range to a smaller subset when all values lie inside it. For instance,
+the function $f(x):=x^2$ from $\mathbb{R}$ to $\mathbb{R}$ can also be
+viewed as a function from $\mathbb{R}$ to $[0,\infty)$. Strictly speaking,
+these are different functions, because their ranges differ. We will often
+ignore this small distinction.
+
+We should also separate a function $f$ from its value $f(x)$ at a point
+$x$. The first is a function, and the second is a number depending on $x$.
+For example, let $f(x):=x^2$ and let $g:=f|_{[1,2]}$. Then $f(x)=g(x)=x^2$
+for $x\in[1,2]$, but $f$ and $g$ are different functions because their
+domains differ. This distinction matters later. The derivative of $f$ at
+$3$ is $6$, while the derivative of the number $9$ is $0$.
+
+For a function $f\colon X\to\mathbb{R}$, the set
+\[
+  \{(x,f(x)):x\in X\}
+\]
+is the graph of $f$. It is a subset of the plane $\mathbb{R}^2$. One can
+study a function through its graph, using geometry and tangents. We take an
+analytic approach and use the properties of the real numbers. The two
+approaches help each other. Geometry gives intuition, and analysis gives
+precision.
+
+Numbers can be added and multiplied. Functions can be combined in the same
+ways.
+
+\begin{definition}[Arithmetic operations on functions]
+\label{def:9.2.1}
+Let $f\colon X\to\mathbb{R}$ and $g\colon X\to\mathbb{R}$ be two functions.
+We define their sum $f+g\colon X\to\mathbb{R}$ by
+\[
+  (f+g)(x):=f(x)+g(x),
+\]
+their difference $f-g\colon X\to\mathbb{R}$ by
+\[
+  (f-g)(x):=f(x)-g(x),
+\]
+their maximum $\max(f,g)\colon X\to\mathbb{R}$ by
+\[
+  \max(f,g)(x):=\max(f(x),g(x)),
+\]
+their minimum $\min(f,g)\colon X\to\mathbb{R}$ by
+\[
+  \min(f,g)(x):=\min(f(x),g(x)),
+\]
+and their product $fg\colon X\to\mathbb{R}$ by
+\[
+  (fg)(x):=f(x)g(x).
+\]
+If $g(x)\ne0$ for every $x\in X$, their quotient $f/g\colon X\to\mathbb{R}$
+is defined by
+\[
+  (f/g)(x):=f(x)/g(x).
+\]
+Finally, for any real number $c$, the function $cf\colon X\to\mathbb{R}$ is
+defined by
+\[
+  (cf)(x):=c\cdot f(x).
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:9.2.2}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be $f(x):=x^2$, and let
+$g\colon\mathbb{R}\to\mathbb{R}$ be $g(x):=2x$. Then
+\[
+  (f+g)(x)=x^2+2x,\qquad (fg)(x)=2x^3.
+\]
+Also,
+\[
+  (f-g)(x)=x^2-2x,\qquad (6f)(x)=6x^2.
+\]
+The product $fg$ differs from the composition $f\circ g$, which sends $x$ to
+$(2x)^2=4x^2$. It also differs from $g\circ f$, which sends $x$ to $2x^2$.
+Multiplication and composition are different operations on functions.
+\end{example}
+
+\begin{exercise}
+\label{exc:9.2.1}
+Let $f\colon\mathbb{R}\to\mathbb{R}$, $g\colon\mathbb{R}\to\mathbb{R}$,
+and $h\colon\mathbb{R}\to\mathbb{R}$ be functions. Which of the following
+identities are true, and which are false? Prove the true ones and give a
+counterexample for each false one.
+\[
+  (f+g)\circ h=(f\circ h)+(g\circ h),
+\]
+\[
+  f\circ(g+h)=(f\circ g)+(f\circ h),
+\]
+\[
+  (f+g)\cdot h=(f\cdot h)+(g\cdot h),
+\]
+\[
+  f\cdot(g+h)=(f\cdot g)+(f\cdot h).
+\]
+\end{exercise}
+
+\section{Limiting Values of Functions}
+\label{sec:9.3}
+\setcounter{exercise}{0}
+
+In Chapter~6 we defined the limit of a sequence. We now define the limit of a
+function at a point. Consider the function $f(x):=x^2$ near $x_0=2$. As $x$
+gets close to $2$, the value $f(x)$ gets close to $4$. We will describe this
+by writing $\lim_{x\to2}f(x)=4$. The definition is similar in spirit to the
+definition of a limit of a sequence. We begin with closeness on a whole set.
+
+\begin{definition}[$\varepsilon$-closeness]
+\label{def:9.3.1}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, let $L$ be a real number, and let $\varepsilon>0$ be a real
+number. We say that $f$ is $\varepsilon$-close to $L$ if $f(x)$ is
+$\varepsilon$-close to $L$ for every $x\in X$. Thus
+$|f(x)-L|\le\varepsilon$ for every $x\in X$.
+\end{definition}
+
+\begin{example}
+\label{ex:9.3.2}
+Let $f(x):=x^2$. When $f$ is restricted to the interval $[1,3]$, it is
+$5$-close to $4$. Indeed, for $x\in[1,3]$ we have $1\le f(x)\le9$, and
+hence $|f(x)-4|\le5$. When $f$ is restricted to the smaller interval
+$[1.9,2.1]$, it is $0.41$-close to $4$. For $x\in[1.9,2.1]$, we have
+$3.61\le f(x)\le4.41$, and hence $|f(x)-4|\le0.41$.
+\end{example}
+
+A function can be close to a value on a small interval around a point, even
+when it is far from that value elsewhere.
+
+\begin{definition}[Local $\varepsilon$-closeness]
+\label{def:9.3.3}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, let $L\in\mathbb{R}$, let $x_0$ be an adherent point of $X$, and
+let $\varepsilon>0$. We say that $f$ is $\varepsilon$-close to $L$ near
+$x_0$ if there exists $\delta>0$ such that $f$ is $\varepsilon$-close to
+$L$ when restricted to the set
+\[
+  \{x\in X:|x-x_0|<\delta\}.
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:9.3.4}
+Let $f\colon[1,3]\to\mathbb{R}$ be $f(x):=x^2$. This function is not
+$0.1$-close to $4$. For instance, $f(1)=1$ is not $0.1$-close to $4$.
+However, $f$ is $0.1$-close to $4$ near $2$. Restrict $f$ to
+$\{x\in[1,3]:|x-2|<0.01\}$. For such $x$ we have $1.99<x<2.01$, and hence
+$3.9601<f(x)<4.0401$. Thus $|f(x)-4|<0.1$.
+\end{example}
+
+\begin{example}
+\label{ex:9.3.5}
+We use the same function $f(x):=x^2$ on $[1,3]$. The function $f$ is not
+$0.1$-close to $9$, because $f(1)=1$ is far from $9$. However, $f$ is
+$0.1$-close to $9$ near $3$. Restrict $f$ to
+$\{x\in[1,3]:|x-3|<0.01\}$. This set is $(2.99,3]$. If $x$ lies in this
+set, then $8.9401<f(x)\le9$, and hence $|f(x)-9|<0.1$.
+\end{example}
+
+We can now define the limit of a function at a point. Let $X$ be a subset of
+$\mathbb{R}$ and let $E\subseteq X$. We restrict $f$ to $E$ and look at
+points of $E$ near $x_0$. The point $x_0$ must be an adherent point of $E$;
+otherwise no points of $E$ approach $x_0$.
+
+\begin{definition}[Convergence of functions at a point]
+\label{def:9.3.6}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, let $E\subseteq X$, let $x_0$ be an adherent point of $E$, and
+let $L\in\mathbb{R}$. We say that $f$ converges to $L$ at $x_0$ in $E$, and
+we write
+\[
+  \lim_{x\to x_0;\,x\in E}f(x)=L,
+\]
+if $f$ restricted to $E$ is $\varepsilon$-close to $L$ near $x_0$ for every
+$\varepsilon>0$. If $f$ does not converge to any real number at $x_0$ in
+$E$, we say that $f$ diverges at $x_0$, and we leave the limit undefined.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.LimitAt}
+\leancaption{Lean definition: convergence of a function at a point (Definition 9.3.6)}
+\begin{leancode}
+-- Lean definition: convergence of a function at a point (Definition 9.3.6).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.3.6: `f` converges to `L` at `x0` in `E` when its values on
+`E` are `ε`-close to `L` near `x0` for every positive `ε`. -/
+def LimitAt (f : ℝ → ℝ) (E : Set ℝ) (x0 L : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ E, |x - x0| < δ → |f x - L| ≤ ε
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+In other words, $\lim_{x\to x_0;\,x\in E}f(x)=L$ if and only if, for every
+$\varepsilon>0$, there exists $\delta>0$ such that $|f(x)-L|\le\varepsilon$
+for all $x\in E$ with $|x-x_0|<\delta$.
+
+\begin{remark}
+\label{rem:9.3.7}
+We often omit the set $E$ and write $\lim_{x\to x_0}f(x)=L$. This can be
+dangerous. For example, let $f\colon\mathbb{R}\to\mathbb{R}$ be defined by
+$f(x):=1$ for $x=0$ and $f(x):=0$ for $x\ne0$. Then
+\[
+  \lim_{x\to0;\,x\in\mathbb{R}\setminus\{0\}}f(x)=0,
+\]
+but $\lim_{x\to0;\,x\in\mathbb{R}}f(x)$ is undefined. Some authors define
+the limit only when $E$ does not contain $x_0$. We allow the possibility
+that $x_0\in E$.
+\end{remark}
+
+\begin{example}
+\label{ex:9.3.8}
+Let $f\colon[1,3]\to\mathbb{R}$ be $f(x):=x^2$. We saw that $f$ is
+$0.1$-close to $4$ near $2$. The same argument shows that $f$ is
+$0.01$-close to $4$ near $2$. One only has to choose a smaller value of
+$\delta$. In fact, $\lim_{x\to2;\,x\in[1,3]}f(x)=4$.
+\end{example}
+
+The next proposition lets us use sequences to compute limits of functions.
+
+\begin{proposition}
+\label{prop:9.3.9}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, let $E\subseteq X$, let $x_0$ be an adherent point of $E$, and
+let $L\in\mathbb{R}$. Then the following two statements are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $f$ converges to $L$ at $x_0$ in $E$.
+\item For every sequence $(a_n)_{n=0}^{\infty}$ of elements of $E$ which
+  converges to $x_0$, the sequence $(f(a_n))_{n=0}^{\infty}$ converges to
+  $L$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.limitAt_iff_seq}
+\leancaption{Lean proof: limits of functions and sequences (Proposition 9.3.9)}
+\begin{leancode}
+-- Lean proof: limits of functions and sequences (Proposition 9.3.9).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.3.6: `f` converges to `L` at `x0` in `E` when its values on
+`E` are `ε`-close to `L` near `x0` for every positive `ε`. -/
+def LimitAt (f : ℝ → ℝ) (E : Set ℝ) (x0 L : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ E, |x - x0| < δ → |f x - L| ≤ ε
+
+/-- Proposition 9.3.9: convergence of a function at a point is equivalent to
+sequential convergence. -/
+theorem limitAt_iff_seq {f : ℝ → ℝ} {E : Set ℝ} {x0 L : ℝ} :
+    LimitAt f E x0 L ↔
+      ∀ a : ℕ → ℝ, (∀ n, a n ∈ E) → Tendsto a atTop (𝓝 x0) →
+        Tendsto (fun n => f (a n)) atTop (𝓝 L) := by
+  constructor
+  · intro h a ha hlim
+    rw [Metric.tendsto_nhds] at hlim ⊢
+    intro ε hε
+    obtain ⟨δ, hδ, hf⟩ := h (ε / 2) (by positivity)
+    filter_upwards [hlim δ hδ] with n hn
+    have hn' : |a n - x0| < δ := by simpa [Real.dist_eq] using hn
+    have hle := hf (a n) (ha n) hn'
+    rw [Real.dist_eq]
+    linarith
+  · intro h ε hε
+    by_contra hno
+    push_neg at hno
+    have hchoose : ∀ n : ℕ, ∃ x ∈ E, |x - x0| < 1 / (n + 1 : ℝ) ∧ ε < |f x - L| := by
+      intro n
+      exact hno (1 / (n + 1 : ℝ)) (by positivity)
+    choose a haE hax haf using hchoose
+    have hxa : Tendsto a atTop (𝓝 x0) := by
+      rw [Metric.tendsto_nhds]
+      intro δ hδ
+      have hsmall : ∀ᶠ n : ℕ in atTop, 1 / ((n : ℝ) + 1) < δ :=
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).eventually (gt_mem_nhds hδ)
+      filter_upwards [hsmall] with n hn
+      rw [Real.dist_eq]
+      exact lt_trans (hax n) hn
+    have hconv := h a haE hxa
+    rw [Metric.tendsto_nhds] at hconv
+    obtain ⟨N, hN⟩ := eventually_atTop.mp (hconv ε hε)
+    have hlt : |f (a N) - L| < ε := by
+      have := hN N le_rfl
+      simpa [Real.dist_eq] using this
+    linarith [haf N]
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+See Exercise~\ref{exc:9.3.1}.
+\end{proof}
+
+By this proposition, we sometimes write $f(x)\to L$ as $x\to x_0$ in $E$,
+or say that $f$ has a limit $L$ at $x_0$ in $E$.
+
+\begin{remark}
+\label{rem:9.3.10}
+With the notation of Proposition~\ref{prop:9.3.9}, we have the following
+consequence. If $\lim_{x\to x_0;\,x\in E}f(x)=L$, and
+$\lim_{n\to\infty}a_n=x_0$ with all $a_n\in E$, then
+$\lim_{n\to\infty}f(a_n)=L$.
+\end{remark}
+
+\begin{remark}
+\label{rem:9.3.11}
+We only define a limit at $x_0$ when $x_0$ is an adherent point of $E$. If
+$x_0$ is not an adherent point of $E$, then there are no points of $E$ near
+$x_0$. Any value $L$ would then make the defining condition true.
+\end{remark}
+
+\begin{remark}
+\label{rem:9.3.12}
+The variable $x$ in a limit is a dummy variable. Replacing $x$ by another
+variable does not change the limit. Thus
+$\lim_{x\to x_0;\,x\in E}f(x)=L$ is the same statement as
+$\lim_{y\to x_0;\,y\in E}f(y)=L$.
+\end{remark}
+
+A function can have at most one limit at a point.
+
+\begin{corollary}
+\label{cor:9.3.13}
+Let $X$ be a subset of $\mathbb{R}$, let $E\subseteq X$, let $x_0$ be an
+adherent point of $E$, and let $f\colon X\to\mathbb{R}$ be a function. Then
+$f$ has at most one limit at $x_0$ in $E$.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter9.limitAt_unique}
+\leancaption{Lean proof: uniqueness of a function limit (Corollary 9.3.13)}
+\begin{leancode}
+-- Lean proof: uniqueness of a function limit (Corollary 9.3.13).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+/-- Definition 9.3.6: `f` converges to `L` at `x0` in `E` when its values on
+`E` are `ε`-close to `L` near `x0` for every positive `ε`. -/
+def LimitAt (f : ℝ → ℝ) (E : Set ℝ) (x0 L : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ E, |x - x0| < δ → |f x - L| ≤ ε
+
+/-- Corollary 9.3.13: a function has at most one limit at a point in a
+set. -/
+theorem limitAt_unique {f : ℝ → ℝ} {E : Set ℝ} {x0 L L' : ℝ}
+    (hE : AdherentPoint E x0) (hL : LimitAt f E x0 L)
+    (hL' : LimitAt f E x0 L') : L = L' := by
+  refine eq_of_forall_dist_le ?_
+  intro ε hε
+  obtain ⟨δ1, hδ1, hf1⟩ := hL (ε / 2) (by positivity)
+  obtain ⟨δ2, hδ2, hf2⟩ := hL' (ε / 2) (by positivity)
+  have hδpos : 0 < min δ1 δ2 / 2 := by positivity
+  obtain ⟨y, hyE, hyx⟩ := hE (min δ1 δ2 / 2) hδpos
+  have hyx' : |y - x0| ≤ min δ1 δ2 / 2 := by rwa [abs_sub_comm]
+  have h1 : |y - x0| < δ1 := by
+    have : min δ1 δ2 / 2 < δ1 := by
+      have := min_le_left δ1 δ2
+      linarith
+    exact lt_of_le_of_lt hyx' this
+  have h2 : |y - x0| < δ2 := by
+    have : min δ1 δ2 / 2 < δ2 := by
+      have := min_le_right δ1 δ2
+      linarith
+    exact lt_of_le_of_lt hyx' this
+  rw [Real.dist_eq]
+  have hle1 : |L - f y| ≤ ε / 2 := by
+    have h1' := hf1 y hyE h1
+    rwa [abs_sub_comm] at h1'
+  have hle2 : |f y - L'| ≤ ε / 2 := hf2 y hyE h2
+  calc |L - L'| = |(L - f y) + (f y - L')| := by ring_nf
+    _ ≤ |L - f y| + |f y - L'| := abs_add_le _ _
+    _ ≤ ε / 2 + ε / 2 := add_le_add hle1 hle2
+    _ = ε := by ring
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+Suppose that $f$ has limits $L$ and $L'$ at $x_0$ in $E$. Since $x_0$ is an
+adherent point of $E$, Lemma~\ref{lem:9.1.14} gives a sequence $(a_n)$ in
+$E$ which converges to $x_0$. By Proposition~\ref{prop:9.3.9}, the sequence
+$(f(a_n))$ converges to $L$ and also to $L'$. Proposition~\ref{prop:6.1.7}
+gives $L=L'$.
+\end{proof}
+
+The limit laws for sequences give limit laws for functions.
+
+\begin{proposition}[Limit laws for functions]
+\label{prop:9.3.14}
+Let $X$ be a subset of $\mathbb{R}$, let $E\subseteq X$, let $x_0$ be an
+adherent point of $E$, and let $f\colon X\to\mathbb{R}$ and
+$g\colon X\to\mathbb{R}$ be functions. Suppose that $f$ has limit $L$ at
+$x_0$ in $E$, and that $g$ has limit $M$ at $x_0$ in $E$. Then $f+g$ has
+limit $L+M$ at $x_0$ in $E$, $f-g$ has limit $L-M$, $\max(f,g)$ has limit
+$\max(L,M)$, $\min(f,g)$ has limit $\min(L,M)$, and $fg$ has limit $LM$ at
+$x_0$ in $E$. If $c\in\mathbb{R}$, then $cf$ has limit $cL$. Finally, if
+$g(x)\ne0$ for all $x\in E$ and $M\ne0$, then $f/g$ has limit $L/M$ at
+$x_0$ in $E$.
+\end{proposition}
+
+\begin{proof}
+We prove the claim for $f+g$. The other claims have similar proofs; see
+Exercise~\ref{exc:9.3.2}. Let $(a_n)_{n=0}^{\infty}$ be any sequence of
+elements of $E$ which converges to $x_0$. Since $f$ has limit $L$ at $x_0$
+in $E$, Proposition~\ref{prop:9.3.9} shows that $(f(a_n))$ converges to
+$L$. Similarly, $(g(a_n))$ converges to $M$. The limit laws for sequences
+(Theorem~\ref{thm:6.1.19}) show that $((f+g)(a_n))$ converges to $L+M$. By
+Proposition~\ref{prop:9.3.9} again, $f+g$ has limit $L+M$ at $x_0$ in $E$.
+\end{proof}
+
+\begin{remark}
+\label{rem:9.3.15}
+Informally, Proposition~\ref{prop:9.3.14} says that
+\[
+  \lim_{x\to x_0}(f\pm g)(x)=\lim_{x\to x_0}f(x)\pm\lim_{x\to x_0}g(x),
+\]
+\[
+  \lim_{x\to x_0}\max(f,g)(x)=\max\left(\lim_{x\to x_0}f(x),
+  \lim_{x\to x_0}g(x)\right),
+\]
+\[
+  \lim_{x\to x_0}\min(f,g)(x)=\min\left(\lim_{x\to x_0}f(x),
+  \lim_{x\to x_0}g(x)\right),
+\]
+\[
+  \lim_{x\to x_0}(fg)(x)=\left(\lim_{x\to x_0}f(x)\right)
+  \left(\lim_{x\to x_0}g(x)\right),
+\]
+and
+\[
+  \lim_{x\to x_0}(f/g)(x)
+  =\frac{\lim_{x\to x_0}f(x)}{\lim_{x\to x_0}g(x)}.
+\]
+These identities hold only when the right side is defined. For the last
+identity, we need $g(x)\ne0$ on $E$ and $\lim_{x\to x_0}g(x)\ne0$.
+\end{remark}
+
+These laws give many limits at once. For any real numbers $x_0$ and $c$,
+\[
+  \lim_{x\to x_0;\,x\in\mathbb{R}}c=c,\qquad
+  \lim_{x\to x_0;\,x\in\mathbb{R}}x=x_0.
+\]
+The limit laws then give
+\[
+  \lim_{x\to x_0;\,x\in\mathbb{R}}x^2=x_0^2,\qquad
+  \lim_{x\to x_0;\,x\in\mathbb{R}}cx=cx_0,
+\]
+and
+\[
+  \lim_{x\to x_0;\,x\in\mathbb{R}}(x^2+cx+d)=x_0^2+cx_0+d.
+\]
+The same argument handles every polynomial.
+
+If $f$ converges to $L$ at $x_0$ in $X$, and $Y\subseteq X$ contains $x_0$
+as an adherent point, then $f$ also converges to $L$ at $x_0$ in $Y$. A
+smaller set imposes fewer points to check. The converse can fail.
+
+\begin{example}
+\label{ex:9.3.16}
+The sign function $\operatorname{sgn}\colon\mathbb{R}\to\mathbb{R}$ is
+defined by
+\[
+  \operatorname{sgn}(x):=
+  \begin{cases}
+    1, & x>0,\\
+    0, & x=0,\\
+    -1, & x<0.
+  \end{cases}
+\]
+On $(0,\infty)$ the function is constant and equal to $1$. Thus
+\[
+  \lim_{x\to0;\,x\in(0,\infty)}\operatorname{sgn}(x)=1.
+\]
+Similarly, $\lim_{x\to0;\,x\in(-\infty,0)}\operatorname{sgn}(x)=-1$. The
+limit $\lim_{x\to0;\,x\in\mathbb{R}}\operatorname{sgn}(x)$ is undefined,
+because the sequence $1/n$ gives $1$ and the sequence $-1/n$ gives $-1$.
+Hence we must be careful when we drop the set $E$ from the notation. In many
+cases, such as the polynomial $x^2$, the limit is the same on every set
+$E$ with $x_0$ as an adherent point.
+\end{example}
+
+\begin{example}
+\label{ex:9.3.17}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be defined by $f(x):=1$ for $x=0$,
+and $f(x):=0$ for $x\ne0$. Then
+\[
+  \lim_{x\to0;\,x\in\mathbb{R}\setminus\{0\}}f(x)=0,
+\]
+but $\lim_{x\to0;\,x\in\mathbb{R}}f(x)$ is undefined. We say that $f$ has a
+removable singularity or a removable discontinuity at $0$. Some authors
+exclude $x_0$ from the set by convention, so that $\lim_{x\to x_0}f(x)$
+means $\lim_{x\to x_0;\,x\in X\setminus\{x_0\}}f(x)$.
+\end{example}
+
+The limit at $x_0$ should depend only on the values of $f$ near $x_0$. The
+next result makes this precise.
+
+\begin{proposition}[Limits are local]
+\label{prop:9.3.18}
+Let $X$ be a subset of $\mathbb{R}$, let $E\subseteq X$, let $x_0$ be an
+adherent point of $E$, let $f\colon X\to\mathbb{R}$ be a function, and let
+$L\in\mathbb{R}$. Let $\delta>0$. Then
+\[
+  \lim_{x\to x_0;\,x\in E}f(x)=L
+\]
+if and only if
+\[
+  \lim_{x\to x_0;\,x\in E\cap(x_0-\delta,x_0+\delta)}f(x)=L.
+\]
+\end{proposition}
+
+\begin{proof}
+See Exercise~\ref{exc:9.3.3}.
+\end{proof}
+
+We now give more examples of limits.
+
+\begin{example}
+\label{ex:9.3.19}
+Let $f(x):=x+2$ and $g(x):=x+1$ on $\mathbb{R}$. Then
+\[
+  \lim_{x\to2;\,x\in\mathbb{R}}f(x)=4,\qquad
+  \lim_{x\to2;\,x\in\mathbb{R}}g(x)=3.
+\]
+We would like to conclude that $\lim_{x\to2}f(x)/g(x)=4/3$. Strictly
+speaking, Proposition~\ref{prop:9.3.14} does not apply directly, because
+$g(-1)=0$. Thus $f/g$ is not defined on all of $\mathbb{R}$. We restrict
+the domain to $\mathbb{R}\setminus\{-1\}$. Then the limit laws apply, and
+\[
+  \lim_{x\to2;\,x\in\mathbb{R}\setminus\{-1\}}\frac{x+2}{x+1}=\frac43.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:9.3.20}
+Let $f\colon\mathbb{R}\setminus\{1\}\to\mathbb{R}$ be defined by
+\[
+  f(x):=\frac{x^2-1}{x-1}.
+\]
+The function is defined for every real number except $1$. So $f(1)$ is
+undefined. However, $1$ is an adherent point of $\mathbb{R}\setminus\{1\}$.
+For $x\ne1$ we have
+\[
+  \frac{x^2-1}{x-1}=\frac{(x+1)(x-1)}{x-1}=x+1.
+\]
+Hence
+\[
+  \lim_{x\to1;\,x\in\mathbb{R}\setminus\{1\}}\frac{x^2-1}{x-1}
+  =\lim_{x\to1;\,x\in\mathbb{R}\setminus\{1\}}(x+1)=2.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:9.3.21}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be the function which is $1$ on
+$\mathbb{Q}$ and $0$ outside $\mathbb{Q}$. We show that $f$ has no limit
+at $0$ in $\mathbb{R}$. Suppose for contradiction that $f$ has limit $L$
+at $0$ in $\mathbb{R}$. The sequence $(1/n)_{n=1}^{\infty}$ converges to
+$0$, and all its terms are rational. Thus
+\[
+  L=\lim_{n\to\infty}f(1/n)=\lim_{n\to\infty}1=1.
+\]
+The sequence $(\sqrt2/n)_{n=1}^{\infty}$ also converges to $0$, and all its
+terms are irrational. Thus
+\[
+  L=\lim_{n\to\infty}f(\sqrt2/n)=\lim_{n\to\infty}0=0.
+\]
+This gives $1=0$, a contradiction. Hence $f$ has no limit at $0$.
+\end{example}
+
+\begin{exercise}
+\label{exc:9.3.1}
+Prove Proposition~\ref{prop:9.3.9}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.3.2}
+Prove the remaining claims of Proposition~\ref{prop:9.3.14}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.3.3}
+Prove Proposition~\ref{prop:9.3.18}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.3.4}
+Define the limit superior
+\[
+  \limsup_{x\to x_0;\,x\in E}f(x)
+\]
+and the limit inferior
+\[
+  \liminf_{x\to x_0;\,x\in E}f(x)
+\]
+of a function. Propose and prove an analogue of
+Proposition~\ref{prop:9.3.9} for your definition.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.3.5}
+Let $X$ be a subset of $\mathbb{R}$, let $E\subseteq X$, let $x_0$ be an
+adherent point of $E$, and let $f,g,h\colon X\to\mathbb{R}$ satisfy
+$f(x)\le g(x)\le h(x)$ for all $x\in E$. Suppose that
+\[
+  \lim_{x\to x_0;\,x\in E}f(x)=\lim_{x\to x_0;\,x\in E}h(x)=L
+\]
+for some real number $L$. Show that $\lim_{x\to x_0;\,x\in E}g(x)=L$.
+\end{exercise}
+
+\section{Continuous Functions}
+\label{sec:9.4}
+\setcounter{exercise}{0}
+
+We now introduce one of the central notions in the theory of functions:
+continuity. Consider the function $f(x):=x^2$ at $x_0=2$. We saw that
+$\lim_{x\to2}f(x)=4=f(2)$. The limit exists and equals the value of the
+function. We call such a function continuous at $2$.
+
+\begin{definition}[Continuity]
+\label{def:9.4.1}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, and let $x_0\in X$. We say that $f$ is continuous at $x_0$ if
+\[
+  \lim_{x\to x_0;\,x\in X}f(x)=f(x_0).
+\]
+That is, the limit of $f(x)$ as $x$ converges to $x_0$ in $X$ exists and
+equals $f(x_0)$. We say that $f$ is continuous on $X$, or simply continuous,
+if $f$ is continuous at every $x_0\in X$. We say that $f$ is discontinuous
+at $x_0$ if it is not continuous at $x_0$. If a function $f\colon X\to Y$
+takes values in a subset $Y\subseteq\mathbb{R}$, we identify it with the
+function $X\to\mathbb{R}$ which has the same values.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.ContinuousAtOn}
+\leancaption{Lean definition: continuity at a point (Definition 9.4.1)}
+\begin{leancode}
+-- Lean definition: continuity at a point (Definition 9.4.1).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.4.1: a function is continuous at `x0` in `X` when it
+converges to `f x0` at `x0` in `X`. -/
+def ContinuousAtOn (f : ℝ → ℝ) (X : Set ℝ) (x0 : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ X, |x - x0| < δ → |f x - f x0| ≤ ε
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{example}
+\label{ex:9.4.2}
+Let $c\in\mathbb{R}$, and let $f\colon\mathbb{R}\to\mathbb{R}$ be the
+constant function $f(x):=c$. For every $x_0\in\mathbb{R}$,
+\[
+  \lim_{x\to x_0;\,x\in\mathbb{R}}f(x)
+  =\lim_{x\to x_0;\,x\in\mathbb{R}}c=c=f(x_0).
+\]
+Thus $f$ is continuous at every point of $\mathbb{R}$.
+\end{example}
+
+\begin{example}
+\label{ex:9.4.3}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be the identity function $f(x):=x$.
+For every $x_0\in\mathbb{R}$,
+\[
+  \lim_{x\to x_0;\,x\in\mathbb{R}}f(x)
+  =\lim_{x\to x_0;\,x\in\mathbb{R}}x=x_0=f(x_0).
+\]
+Thus $f$ is continuous on $\mathbb{R}$.
+\end{example}
+
+\begin{example}
+\label{ex:9.4.4}
+Let $\operatorname{sgn}\colon\mathbb{R}\to\mathbb{R}$ be the sign function
+from Example~\ref{ex:9.3.16}. The function is continuous at every non-zero
+$x$. For example, at $1$, Proposition~\ref{prop:9.3.18} gives
+\[
+  \lim_{x\to1;\,x\in\mathbb{R}}\operatorname{sgn}(x)
+  =\lim_{x\to1;\,x\in(0.9,1.1)}\operatorname{sgn}(x)
+  =\lim_{x\to1;\,x\in(0.9,1.1)}1=1=\operatorname{sgn}(1).
+\]
+On the other hand, $\operatorname{sgn}$ is not continuous at $0$. The limit
+$\lim_{x\to0;\,x\in\mathbb{R}}\operatorname{sgn}(x)$ does not exist.
+\end{example}
+
+\begin{example}
+\label{ex:9.4.5}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be $1$ on $\mathbb{Q}$ and $0$ outside
+$\mathbb{Q}$. By Example~\ref{ex:9.3.21}, $f$ is not continuous at $0$. In
+fact, $f$ is not continuous at any real number $x_0$. Use the sequences
+$x_0+1/n$ and $x_0+\sqrt2/n$, or shift to rational and irrational points
+near $x_0$.
+\end{example}
+
+\begin{example}
+\label{ex:9.4.6}
+Let $f\colon\mathbb{R}\to\mathbb{R}$ be $1$ for $x\ge0$ and $0$ for $x<0$.
+The function is continuous at every non-zero real number. However, $f$ is
+not continuous at $0$, because the left limit is $0$ and the right limit is
+$1$. If we restrict $f$ to $[0,\infty)$, then the new function is continuous
+everywhere on its domain, including at $0$. Thus restricting the domain can
+make a discontinuous function continuous.
+\end{example}
+
+We can express continuity at a point in several equivalent ways.
+
+\begin{proposition}[Equivalent formulations of continuity]
+\label{prop:9.4.7}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, and let $x_0\in X$. The following four statements are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $f$ is continuous at $x_0$.
+\item For every sequence $(a_n)_{n=0}^{\infty}$ of elements of $X$ with
+  $\lim_{n\to\infty}a_n=x_0$, we have
+  $\lim_{n\to\infty}f(a_n)=f(x_0)$.
+\item For every $\varepsilon>0$, there exists $\delta>0$ such that
+  $|f(x)-f(x_0)|<\varepsilon$ for all $x\in X$ with $|x-x_0|<\delta$.
+\item For every $\varepsilon>0$, there exists $\delta>0$ such that
+  $|f(x)-f(x_0)|\le\varepsilon$ for all $x\in X$ with $|x-x_0|\le\delta$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.continuousAtOn_iff_seq}
+\leancaption{Lean proof: sequential criterion for continuity (Proposition 9.4.7)}
+\begin{leancode}
+-- Lean proof: sequential criterion for continuity (Proposition 9.4.7).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.3.6: `f` converges to `L` at `x0` in `E` when its values on
+`E` are `ε`-close to `L` near `x0` for every positive `ε`. -/
+def LimitAt (f : ℝ → ℝ) (E : Set ℝ) (x0 L : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ E, |x - x0| < δ → |f x - L| ≤ ε
+
+/-- Proposition 9.3.9: convergence of a function at a point is equivalent to
+sequential convergence. -/
+theorem limitAt_iff_seq {f : ℝ → ℝ} {E : Set ℝ} {x0 L : ℝ} :
+    LimitAt f E x0 L ↔
+      ∀ a : ℕ → ℝ, (∀ n, a n ∈ E) → Tendsto a atTop (𝓝 x0) →
+        Tendsto (fun n => f (a n)) atTop (𝓝 L) := by
+  constructor
+  · intro h a ha hlim
+    rw [Metric.tendsto_nhds] at hlim ⊢
+    intro ε hε
+    obtain ⟨δ, hδ, hf⟩ := h (ε / 2) (by positivity)
+    filter_upwards [hlim δ hδ] with n hn
+    have hn' : |a n - x0| < δ := by simpa [Real.dist_eq] using hn
+    have hle := hf (a n) (ha n) hn'
+    rw [Real.dist_eq]
+    linarith
+  · intro h ε hε
+    by_contra hno
+    push_neg at hno
+    have hchoose : ∀ n : ℕ, ∃ x ∈ E, |x - x0| < 1 / (n + 1 : ℝ) ∧ ε < |f x - L| := by
+      intro n
+      exact hno (1 / (n + 1 : ℝ)) (by positivity)
+    choose a haE hax haf using hchoose
+    have hxa : Tendsto a atTop (𝓝 x0) := by
+      rw [Metric.tendsto_nhds]
+      intro δ hδ
+      have hsmall : ∀ᶠ n : ℕ in atTop, 1 / ((n : ℝ) + 1) < δ :=
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).eventually (gt_mem_nhds hδ)
+      filter_upwards [hsmall] with n hn
+      rw [Real.dist_eq]
+      exact lt_trans (hax n) hn
+    have hconv := h a haE hxa
+    rw [Metric.tendsto_nhds] at hconv
+    obtain ⟨N, hN⟩ := eventually_atTop.mp (hconv ε hε)
+    have hlt : |f (a N) - L| < ε := by
+      have := hN N le_rfl
+      simpa [Real.dist_eq] using this
+    linarith [haf N]
+
+/-- Definition 9.4.1: a function is continuous at `x0` in `X` when it
+converges to `f x0` at `x0` in `X`. -/
+def ContinuousAtOn (f : ℝ → ℝ) (X : Set ℝ) (x0 : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ X, |x - x0| < δ → |f x - f x0| ≤ ε
+
+/-- Definition 9.4.1: continuity at `x0` in `X` is convergence to `f x0` at
+`x0` in `X`. -/
+theorem continuousAtOn_iff_limitAt {f : ℝ → ℝ} {X : Set ℝ} {x0 : ℝ} :
+    ContinuousAtOn f X x0 ↔ LimitAt f X x0 (f x0) :=
+  Iff.rfl
+
+/-- Proposition 9.4.7: continuity at a point is equivalent to sequential
+continuity there. -/
+theorem continuousAtOn_iff_seq {f : ℝ → ℝ} {X : Set ℝ} {x0 : ℝ}
+    (_hx : x0 ∈ X) :
+    ContinuousAtOn f X x0 ↔
+      ∀ a : ℕ → ℝ, (∀ n, a n ∈ X) → Tendsto a atTop (𝓝 x0) →
+        Tendsto (fun n => f (a n)) atTop (𝓝 (f x0)) := by
+  rw [continuousAtOn_iff_limitAt]
+  exact limitAt_iff_seq
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+See Exercise~\ref{exc:9.4.1}.
+\end{proof}
+
+\begin{remark}
+\label{rem:9.4.8}
+A useful consequence of Proposition~\ref{prop:9.4.7} is the following. If
+$f$ is continuous at $x_0$ and $a_n\to x_0$ as $n\to\infty$, then
+$f(a_n)\to f(x_0)$ as $n\to\infty$. We need all $a_n$ to lie in the domain
+of $f$. Continuous functions therefore help us compute limits.
+\end{remark}
+
+The limit laws in Proposition~\ref{prop:9.3.14} now give a result on
+arithmetic.
+
+\begin{proposition}[Arithmetic preserves continuity]
+\label{prop:9.4.9}
+Let $X$ be a subset of $\mathbb{R}$, let $f,g\colon X\to\mathbb{R}$ be
+functions, and let $x_0\in X$. If $f$ and $g$ are both continuous at $x_0$,
+then $f+g$, $f-g$, $\max(f,g)$, $\min(f,g)$, and $fg$ are also continuous
+at $x_0$. If $g(x)\ne0$ on $X$, then $f/g$ is also continuous at $x_0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.continuousWithinAt_add_mul}
+\leancaption{Lean proof: arithmetic preserves continuity (Proposition 9.4.9)}
+\begin{leancode}
+-- Lean proof: arithmetic preserves continuity (Proposition 9.4.9).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Proposition 9.4.9: sums and products of functions continuous at a point
+are continuous there. -/
+theorem continuousWithinAt_add_mul {f g : ℝ → ℝ} {X : Set ℝ} {x0 : ℝ}
+    (hf : ContinuousWithinAt f X x0) (hg : ContinuousWithinAt g X x0) :
+    ContinuousWithinAt (fun x => f x + g x) X x0 ∧
+      ContinuousWithinAt (fun x => f x * g x) X x0 :=
+  ⟨hf.add hg, hf.mul hg⟩
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+In particular, sums, differences, maxima, minima, and products of
+continuous functions are continuous. A quotient of two continuous functions
+is continuous where the denominator is non-zero. Thus, starting from the
+constant functions and the identity function, many functions are continuous.
+For example,
+\[
+  x\mapsto\frac{\max(x^3+4x^2+x+5,\ x^4-x^3)}{x^2-4}
+\]
+is continuous at every point of $\mathbb{R}$ except $2$ and $-2$, where the
+denominator is zero.
+
+We list more examples of continuous functions.
+
+\begin{proposition}[Exponentiation is continuous, I]
+\label{prop:9.4.10}
+Let $a>0$ be a positive real number. Then the function $f\colon\mathbb{R}\to
+\mathbb{R}$ defined by $f(x):=a^x$ is continuous.
+\end{proposition}
+
+\begin{proof}
+See Exercise~\ref{exc:9.4.3}.
+\end{proof}
+
+\begin{proposition}[Exponentiation is continuous, II]
+\label{prop:9.4.11}
+Let $p\in\mathbb{R}$. Then the function $f\colon(0,\infty)\to\mathbb{R}$
+defined by $f(x):=x^p$ is continuous.
+\end{proposition}
+
+\begin{proof}
+See Exercise~\ref{exc:9.4.4}.
+\end{proof}
+
+There is a stronger statement than Propositions~\ref{prop:9.4.10} and
+\ref{prop:9.4.11}: the power map $(a,x)\mapsto a^x$ is jointly continuous in the base and in
+the exponent. Its proof is harder; see Analysis II.
+
+\begin{proposition}[Absolute value is continuous]
+\label{prop:9.4.12}
+The function $f\colon\mathbb{R}\to\mathbb{R}$ defined by $f(x):=|x|$ is
+continuous.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.abs_continuous}
+\leancaption{Lean proof: the absolute value function is continuous (Proposition 9.4.12)}
+\begin{leancode}
+-- Lean proof: the absolute value function is continuous (Proposition 9.4.12).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Proposition 9.4.12: the absolute value function is continuous. -/
+theorem abs_continuous : Continuous (fun x : ℝ => |x|) :=
+  continuous_abs
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+We have $|x|=\max(x,-x)$. The identity function $x\mapsto x$ and the
+function $x\mapsto-x$ are continuous. Therefore $|x|$ is continuous by
+Proposition~\ref{prop:9.4.9}.
+\end{proof}
+
+The class of continuous functions is also closed under composition.
+
+\begin{proposition}[Composition preserves continuity]
+\label{prop:9.4.13}
+Let $X$ and $Y$ be subsets of $\mathbb{R}$, and let $f\colon X\to Y$ and
+$g\colon Y\to\mathbb{R}$ be functions. Let $x_0\in X$. If $f$ is continuous
+at $x_0$, and $g$ is continuous at $f(x_0)$, then $g\circ f\colon X\to
+\mathbb{R}$ is continuous at $x_0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.continuousWithinAt_comp}
+\leancaption{Lean proof: composition preserves continuity (Proposition 9.4.13)}
+\begin{leancode}
+-- Lean proof: composition preserves continuity (Proposition 9.4.13).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Proposition 9.4.13: a composition of continuous functions at a point is
+continuous there. -/
+theorem continuousWithinAt_comp {f g : ℝ → ℝ} {X Y : Set ℝ} {x0 : ℝ}
+    (hf : ContinuousWithinAt f X x0) (hmap : Set.MapsTo f X Y)
+    (hg : ContinuousWithinAt g Y (f x0)) :
+    ContinuousWithinAt (g ∘ f) X x0 :=
+  hg.comp hf hmap
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+See Exercise~\ref{exc:9.4.5}.
+\end{proof}
+
+\begin{example}
+\label{ex:9.4.14}
+The function $f(x):=3x+1$ is continuous on $\mathbb{R}$, and so is
+$g(x):=5x$. Thus $g\circ f(x)=5^{3x+1}$ is continuous on $\mathbb{R}$.
+Several applications of the results above show that more complicated
+functions are continuous. For instance,
+\[
+  h(x):=\frac{|x^2-8x+7|^{1/2}}{x^2+1}
+\]
+is continuous on $\mathbb{R}$, because each piece is continuous and the
+denominator is never zero. Some functions, such as $k(x):=x^x$, are easier
+to handle after we introduce the logarithm in Analysis II.
+\end{example}
+
+\begin{exercise}
+\label{exc:9.4.1}
+Prove Proposition~\ref{prop:9.4.7}. Hint: apply the earlier results and
+lemmas. To prove that (a), (b), and (c) are equivalent, you need at least
+three implications. For instance, show that (a) implies (b), (b) implies
+(c), and (c) implies (a).
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.4.2}
+Let $X$ be a subset of $\mathbb{R}$, and let $c\in\mathbb{R}$. Show that
+the constant function $f\colon X\to\mathbb{R}$ defined by $f(x):=c$ is
+continuous. Also show that the identity function $g\colon X\to\mathbb{R}$
+defined by $g(x):=x$ is continuous.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.4.3}
+Prove Proposition~\ref{prop:9.4.10}. Hint: use Lemma~\ref{lem:6.5.3}, the
+squeeze test (Corollary~\ref{cor:6.4.14}), and Proposition~\ref{prop:6.7.3}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.4.4}
+Prove Proposition~\ref{prop:9.4.11}. Hint: use the limit laws
+(Proposition~\ref{prop:9.3.14}) to show that $\lim_{x\to1}x^n=1$ for every
+integer $n$. From this and the squeeze test (Corollary~\ref{cor:6.4.14}),
+deduce that $\lim_{x\to1}x^p=1$ for every real $p$. Then apply
+Proposition~\ref{prop:6.7.3}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.4.5}
+Prove Proposition~\ref{prop:9.4.13}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.4.6}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+continuous function. If $Y\subseteq X$, show that the restriction
+$f|_Y\colon Y\to\mathbb{R}$ is also continuous. Hint: follow the
+definitions carefully.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.4.7}
+Let $n\ge0$ be an integer, and for each $0\le i\le n$ let $c_i\in\mathbb{R}$.
+Define $P\colon\mathbb{R}\to\mathbb{R}$ by
+\[
+  P(x):=\sum_{i=0}^{n}c_ix^i.
+\]
+Such a function is a polynomial in one variable. A typical example is
+$P(x)=6x^4-3x^2+4$. Show that $P$ is continuous.
+\end{exercise}
+
+\section{Left and Right Limits}
+\label{sec:9.5}
+\setcounter{exercise}{0}
+
+A limit at a point looks at the function from both sides. For the sign
+function at $0$, the right side and the left side give different values.
+We now study the two one-sided limits separately.
+
+\begin{definition}[Left and right limits]
+\label{def:9.5.1}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+function, and let $x_0\in\mathbb{R}$. If $x_0$ is an adherent point of
+$X\cap(x_0,\infty)$, we define the right limit $f(x_0+)$ of $f$ at $x_0$ by
+\[
+  f(x_0+):=\lim_{x\to x_0;\,x\in X\cap(x_0,\infty)}f(x),
+\]
+provided that this limit exists. Similarly, if $x_0$ is an adherent point of
+$X\cap(-\infty,x_0)$, we define the left limit $f(x_0-)$ of $f$ at $x_0$ by
+\[
+  f(x_0-):=\lim_{x\to x_0;\,x\in X\cap(-\infty,x_0)}f(x),
+\]
+provided that this limit exists. In many cases, $f(x_0+)$ and $f(x_0-)$ are
+not defined.
+\end{definition}
+
+Sometimes we use the shorter notations
+\[
+  \lim_{x\to x_0+}f(x):=\lim_{x\to x_0;\,x\in X\cap(x_0,\infty)}f(x),
+\]
+\[
+  \lim_{x\to x_0-}f(x):=\lim_{x\to x_0;\,x\in X\cap(-\infty,x_0)}f(x),
+\]
+when the domain $X$ of $f$ is clear from the context.
+
+\begin{example}
+\label{ex:9.5.2}
+Consider the sign function $\operatorname{sgn}\colon\mathbb{R}\to\mathbb{R}$
+from Example~\ref{ex:9.3.16}. We have
+\[
+  \operatorname{sgn}(0+)
+  =\lim_{x\to0;\,x\in\mathbb{R}\cap(0,\infty)}\operatorname{sgn}(x)
+  =\lim_{x\to0;\,x\in\mathbb{R}\cap(0,\infty)}1=1
+\]
+and
+\[
+  \operatorname{sgn}(0-)
+  =\lim_{x\to0;\,x\in\mathbb{R}\cap(-\infty,0)}\operatorname{sgn}(x)
+  =\lim_{x\to0;\,x\in\mathbb{R}\cap(-\infty,0)}(-1)=-1.
+\]
+On the other hand, $\operatorname{sgn}(0)=0$ by definition.
+\end{example}
+
+The function need not be defined at $x_0$ for a one-sided limit to exist.
+For example, let $f\colon\mathbb{R}\setminus\{0\}\to\mathbb{R}$ be
+$f(x):=x/|x|$. Then $f(0+)=1$ and $f(0-)=-1$, although $f(0)$ is
+undefined.
+
+Proposition~\ref{prop:9.3.9} has a one-sided version. If $f(x_0+)$ exists
+and $(a_n)$ is a sequence in $X$ converging to $x_0$ from the right (that
+is, $a_n>x_0$ for all $n$), then $f(a_n)\to f(x_0+)$. Similarly, if $(b_n)$
+converges to $x_0$ from the left, then $f(b_n)\to f(x_0-)$.
+
+Let $x_0$ be an adherent point of both $X\cap(x_0,\infty)$ and
+$X\cap(-\infty,x_0)$. If $f$ is continuous at $x_0$, then $f(x_0+)$ and
+$f(x_0-)$ both exist and equal $f(x_0)$. The converse also holds.
+
+\begin{proposition}
+\label{prop:9.5.3}
+Let $X$ be a subset of $\mathbb{R}$ containing a real number $x_0$, and
+suppose that $x_0$ is an adherent point of both $X\cap(x_0,\infty)$ and
+$X\cap(-\infty,x_0)$. Let $f\colon X\to\mathbb{R}$ be a function. If
+$f(x_0+)$ and $f(x_0-)$ both exist and both equal $f(x_0)$, then $f$ is
+continuous at $x_0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.continuousAtOn_of_left_right}
+\leancaption{Lean proof: left and right limits give continuity (Proposition 9.5.3)}
+\begin{leancode}
+-- Lean proof: left and right limits give continuity (Proposition 9.5.3).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.1.5: a point is `ε`-adherent to a set when it lies within
+distance `ε` of a point of the set. -/
+def EpsAdherent (X : Set ℝ) (ε x : ℝ) : Prop :=
+  ∃ y ∈ X, |x - y| ≤ ε
+
+/-- Definition 9.1.8: an adherent point of a set is `ε`-adherent for every
+positive `ε`. -/
+def AdherentPoint (X : Set ℝ) (x : ℝ) : Prop :=
+  ∀ ε > 0, EpsAdherent X ε x
+
+/-- Definition 9.3.6: `f` converges to `L` at `x0` in `E` when its values on
+`E` are `ε`-close to `L` near `x0` for every positive `ε`. -/
+def LimitAt (f : ℝ → ℝ) (E : Set ℝ) (x0 L : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ E, |x - x0| < δ → |f x - L| ≤ ε
+
+/-- Definition 9.4.1: a function is continuous at `x0` in `X` when it
+converges to `f x0` at `x0` in `X`. -/
+def ContinuousAtOn (f : ℝ → ℝ) (X : Set ℝ) (x0 : ℝ) : Prop :=
+  ∀ ε > 0, ∃ δ > 0, ∀ x ∈ X, |x - x0| < δ → |f x - f x0| ≤ ε
+
+/-- Definition 9.5.1: the right limit of `f` at `x0` in `X` is the limit of
+`f` over `X ∩ (x0, ∞)`. -/
+def RightLimit (f : ℝ → ℝ) (X : Set ℝ) (x0 L : ℝ) : Prop :=
+  LimitAt f (X ∩ Set.Ioi x0) x0 L
+
+/-- Definition 9.5.1: the left limit of `f` at `x0` in `X` is the limit of
+`f` over `X ∩ (-∞, x0)`. -/
+def LeftLimit (f : ℝ → ℝ) (X : Set ℝ) (x0 L : ℝ) : Prop :=
+  LimitAt f (X ∩ Set.Iio x0) x0 L
+
+/-- Proposition 9.5.3: a function is continuous at `x0` when its left and
+right limits both exist and equal its value at `x0`. -/
+theorem continuousAtOn_of_left_right {X : Set ℝ} {x0 : ℝ} (_hx : x0 ∈ X)
+    (_hright : AdherentPoint (X ∩ Set.Ioi x0) x0)
+    (_hleft : AdherentPoint (X ∩ Set.Iio x0) x0) {f : ℝ → ℝ}
+    (hr : RightLimit f X x0 (f x0)) (hl : LeftLimit f X x0 (f x0)) :
+    ContinuousAtOn f X x0 := by
+  intro ε hε
+  obtain ⟨δr, hδr, hfr⟩ := hr ε hε
+  obtain ⟨δl, hδl, hfl⟩ := hl ε hε
+  refine ⟨min δr δl, lt_min hδr hδl, ?_⟩
+  intro x hxX hxd
+  have hxr : |x - x0| < δr := lt_of_lt_of_le hxd (min_le_left _ _)
+  have hxl : |x - x0| < δl := lt_of_lt_of_le hxd (min_le_right _ _)
+  rcases lt_trichotomy x x0 with hlt | heq | hgt
+  · exact hfl x ⟨hxX, hlt⟩ hxl
+  · subst heq
+    rw [sub_self, abs_zero]
+    exact le_of_lt hε
+  · exact hfr x ⟨hxX, hgt⟩ hxr
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+Write $L:=f(x_0)$. By hypothesis,
+\[
+  \lim_{x\to x_0;\,x\in X\cap(x_0,\infty)}f(x)=L
+\]
+and
+\[
+  \lim_{x\to x_0;\,x\in X\cap(-\infty,x_0)}f(x)=L.
+\]
+Let $\varepsilon>0$. From the first limit and Definitions~\ref{def:9.3.6}
+and \ref{def:9.3.3}, there exists $\delta_+>0$ such that
+$|f(x)-L|<\varepsilon$ for every $x\in X\cap(x_0,\infty)$ with
+$|x-x_0|<\delta_+$. From the second limit, there exists $\delta_->0$ such
+that $|f(x)-L|<\varepsilon$ for every $x\in X\cap(-\infty,x_0)$ with
+$|x-x_0|<\delta_-$. Let $\delta:=\min(\delta_-,\delta_+)$. Then
+$\delta>0$. Suppose that $x\in X$ satisfies $|x-x_0|<\delta$. There are
+three cases: $x>x_0$, $x=x_0$, and $x<x_0$. In every case,
+$|f(x)-L|<\varepsilon$. For $x=x_0$, the left side is zero. By
+Proposition~\ref{prop:9.4.7}, the function $f$ is continuous at $x_0$.
+\end{proof}
+
+As the sign function shows, the left and right limits of a function at a
+point can both exist and be unequal. We then say that $f$ has a jump
+discontinuity at $x_0$. The sign function has a jump discontinuity at zero.
+It is also possible that the left and right limits exist and are equal,
+but differ from $f(x_0)$. Then $f$ has a removable discontinuity or
+removable singularity at $x_0$. For example, let $f(x):=1$ at $x=0$ and
+$f(x):=0$ at $x\ne0$. Then $f(0+)=f(0-)=0$, while $f(0)=1$. Thus $f$ has a
+removable discontinuity at $0$.
+
+\begin{remark}
+\label{rem:9.5.4}
+A jump or a removable singular point is not the only kind of
+discontinuity. A function can also go to infinity at the discontinuity. For
+instance, $f\colon\mathbb{R}\setminus\{0\}\to\mathbb{R}$ defined by
+$f(x):=1/x$ has no jump discontinuity and no removable singularity at $0$.
+As $x$ approaches $0$ from the right, $f(x)$ grows without bound; from the
+left, $f(x)$ tends to $-\infty$. Such a point is an asymptotic
+discontinuity. There are also points where the function stays bounded and
+still has no limit. The function which is $1$ on
+$\mathbb{Q}$ and $0$ outside $\mathbb{Q}$ has such a discontinuity at $0$.
+Its left and right limits at $0$ do not exist. A full study of
+such points belongs to later courses, such as complex analysis.
+\end{remark}
+
+\begin{exercise}
+\label{exc:9.5.1}
+Let $E$ be a subset of $\mathbb{R}$, let $f\colon E\to\mathbb{R}$ be a
+function, and let $x_0$ be an adherent point of $E$. Define precisely what
+it means for the limit $\lim_{x\to x_0;\,x\in E}f(x)$ to exist and equal
+$+\infty$ or $-\infty$. If $f\colon\mathbb{R}\setminus\{0\}\to\mathbb{R}$
+is $f(x):=1/x$, use your definition to conclude that $f(0+)=+\infty$ and
+$f(0-)=-\infty$. Also state and prove an analogue of
+Proposition~\ref{prop:9.3.9} when $L=+\infty$ or $L=-\infty$.
+\end{exercise}
+
+\section{The Maximum Principle}
+\label{sec:9.6}
+\setcounter{exercise}{0}
+
+We have seen that many functions are continuous. Continuous functions have
+useful properties, especially on a closed interval. For example, a
+continuous function on $[a,b]$ cannot grow without bound. Its values stay
+inside some interval $[-M,M]$. We prove this and a stronger statement in
+this section. The Heine--Borel theorem (Theorem~\ref{thm:9.1.24}) plays a
+central role.
+
+\begin{definition}
+\label{def:9.6.1}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+function. We say that $f$ is bounded from above if there exists $M\in
+\mathbb{R}$ such that $f(x)\le M$ for all $x\in X$. We say that $f$ is
+bounded from below if there exists $M\in\mathbb{R}$ such that $f(x)\ge
+-M$ for all $x\in X$. We say that $f$ is bounded if there exists
+$M\in\mathbb{R}$ such that $|f(x)|\le M$ for all $x\in X$.
+\end{definition}
+
+\begin{remark}
+\label{rem:9.6.2}
+A function is bounded if and only if it is bounded from above and from
+below. One direction is clear. For the other, use the two bounds and take
+their maximum absolute value. Also, a function $f\colon X\to\mathbb{R}$ is
+bounded if and only if its image $f(X)$ is a bounded set in the sense of
+Definition~\ref{def:9.1.22}.
+\end{remark}
+
+Not every continuous function is bounded. For example, $f(x):=x$ is
+continuous and unbounded on $\mathbb{R}$, but it is bounded on $[1,2]$. The
+function $f(x):=1/x$ is continuous and unbounded on $(0,1)$, but continuous
+and bounded on $[1,2]$. However, a continuous function on a closed bounded
+interval is always bounded.
+
+\begin{lemma}
+\label{lem:9.6.3}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+function continuous on $[a,b]$. Then $f$ is bounded.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter9.boundedOn_of_continuousOn_Icc}
+\leancaption{Lean proof: a continuous function on a closed interval is bounded (Lemma 9.6.3)}
+\begin{leancode}
+-- Lean proof: a continuous function on a closed interval is bounded (Lemma 9.6.3).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.6.1: a function is bounded on `X` when its values there
+have a common absolute bound. -/
+def BoundedOn (f : ℝ → ℝ) (X : Set ℝ) : Prop :=
+  ∃ M : ℝ, ∀ x ∈ X, |f x| ≤ M
+
+/-- Lemma 9.6.3: a continuous function on a closed bounded interval is
+bounded. -/
+theorem boundedOn_of_continuousOn_Icc {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.Icc a b)) : BoundedOn f (Set.Icc a b) := by
+  have hne : (Set.Icc a b).Nonempty := ⟨a, le_rfl, hab⟩
+  obtain ⟨xmax, _hxmax, hmax⟩ := isCompact_Icc.exists_isMaxOn hne hf
+  obtain ⟨xmin, _hxmin, hmin⟩ := isCompact_Icc.exists_isMinOn hne hf
+  refine ⟨max |f xmax| |f xmin|, ?_⟩
+  intro x hx
+  have hup : f x ≤ f xmax := hmax hx
+  have hlow : f xmin ≤ f x := hmin hx
+  refine abs_le.mpr ⟨?_, ?_⟩
+  · have h1 : -|f xmin| ≤ f xmin := neg_abs_le (f xmin)
+    have h2 : -max |f xmax| |f xmin| ≤ -|f xmin| := by
+      have := le_max_right |f xmax| |f xmin|
+      linarith
+    linarith
+  · have h1 : f xmax ≤ |f xmax| := le_abs_self (f xmax)
+    have h2 : |f xmax| ≤ max |f xmax| |f xmin| := le_max_left _ _
+    linarith
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+Suppose for contradiction that $f$ is not bounded. Then for every real
+number $M$ there exists $x\in[a,b]$ with $|f(x)|\ge M$. In particular, for
+every natural number $n$ the set $\{x\in[a,b]:|f(x)|\ge n\}$ is non-empty.
+Choose a sequence $(x_n)_{n=0}^{\infty}$ in $[a,b]$ such that
+$|f(x_n)|\ge n$ for all $n$. The sequence lies in $[a,b]$. By
+Theorem~\ref{thm:9.1.24}, it has a subsequence $(x_{n_j})_{j=0}^{\infty}$
+which converges to some $L\in[a,b]$, where $n_0<n_1<n_2<\cdots$. We have
+$n_j\ge j$ for all $j$, by induction on $j$. Since $f$ is continuous at
+$L$, we have
+\[
+  \lim_{j\to\infty}f(x_{n_j})=f(L).
+\]
+Thus the sequence $(f(x_{n_j}))_{j=0}^{\infty}$ converges, and hence it is
+bounded. On the other hand, $|f(x_{n_j})|\ge n_j\ge j$ for all $j$. Thus
+this sequence is not bounded, a contradiction. Therefore $f$ is bounded.
+\end{proof}
+
+\begin{remark}
+\label{rem:9.6.4}
+The proof uses the Heine--Borel theorem in an essential way. It is also an
+indirect proof. It shows that an unbounded continuous function on $[a,b]$
+leads to a contradiction, but it does not give a formula for the bound.
+\end{remark}
+
+We now improve Lemma~\ref{lem:9.6.3}. Not only is the function bounded; it
+attains the largest and smallest values.
+
+\begin{definition}[Maxima and minima]
+\label{def:9.6.5}
+Let $X$ be a set, let $f\colon X\to\mathbb{R}$ be a function, and let
+$x_0\in X$. We say that $f$ attains its maximum at $x_0$ if $f(x_0)\ge
+f(x)$ for all $x\in X$. We say that $f$ attains its minimum at $x_0$ if
+$f(x_0)\le f(x)$ for all $x\in X$.
+\end{definition}
+
+\begin{remark}
+\label{rem:9.6.6}
+If a function attains its maximum somewhere, then it is bounded from above.
+Similarly, if it attains its minimum somewhere, then it is bounded from
+below. These notions are global. Their local versions appear in
+Definition~\ref{def:10.2.1}.
+\end{remark}
+
+\begin{proposition}[Maximum principle]
+\label{prop:9.6.7}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+function continuous on $[a,b]$. Then $f$ attains its maximum at some point
+$x_{\max}\in[a,b]$, and it also attains its minimum at some point
+$x_{\min}\in[a,b]$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.exists_attains_max_and_min}
+\leancaption{Lean proof: the maximum principle (Proposition 9.6.7)}
+\begin{leancode}
+-- Lean proof: the maximum principle (Proposition 9.6.7).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Proposition 9.6.7 (maximum principle): a continuous function on a closed
+bounded interval attains a maximum and a minimum. -/
+theorem exists_attains_max_and_min {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.Icc a b)) :
+    (∃ xmax ∈ Set.Icc a b, ∀ x ∈ Set.Icc a b, f x ≤ f xmax) ∧
+      (∃ xmin ∈ Set.Icc a b, ∀ x ∈ Set.Icc a b, f xmin ≤ f x) := by
+  have hne : (Set.Icc a b).Nonempty := ⟨a, le_rfl, hab⟩
+  constructor
+  · obtain ⟨x, hx, hmax⟩ := isCompact_Icc.exists_isMaxOn hne hf
+    exact ⟨x, hx, fun y hy => hmax hy⟩
+  · obtain ⟨x, hx, hmin⟩ := isCompact_Icc.exists_isMinOn hne hf
+    exact ⟨x, hx, fun y hy => hmin hy⟩
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+We prove the claim for the maximum. The proof for the minimum is similar;
+see Exercise~\ref{exc:9.6.1} and the proof below.
+
+By Lemma~\ref{lem:9.6.3}, the function $f$ is bounded. Choose $M$ such that
+$-M\le f(x)\le M$ for every $x\in[a,b]$. Let
+\[
+  E:=\{f(x):x\in[a,b]\}=f([a,b]).
+\]
+Then $E\subseteq[-M,M]$, and $E$ is non-empty because it contains $f(a)$.
+By the least upper bound principle (Theorem~\ref{thm:5.5.9}), the supremum
+$m:=\sup(E)$ is a real number. By definition of supremum, $f(x)\le m$ for
+all $x\in[a,b]$. It remains to find $x_{\max}\in[a,b]$ with
+$f(x_{\max})=m$.
+
+Let $n\ge1$ be an integer. Since $m-1/n<m=\sup(E)$, the number $m-1/n$ is
+not an upper bound for $E$. Thus there is $y\in E$ with $m-1/n<y$. By
+definition of $E$, there exists $x\in[a,b]$ with $m-1/n<f(x)$. Choose such
+a point $x_n$ for each $n$. The sequence $(x_n)_{n=1}^{\infty}$ lies in
+$[a,b]$. By Theorem~\ref{thm:9.1.24}, it has a subsequence
+$(x_{n_j})_{j=1}^{\infty}$ which converges to some $x_{\max}\in[a,b]$, with
+$n_1<n_2<\cdots$. Since $f$ is continuous at $x_{\max}$,
+\[
+  \lim_{j\to\infty}f(x_{n_j})=f(x_{\max}).
+\]
+By construction,
+\[
+  f(x_{n_j})>m-\frac1{n_j}\ge m-\frac1j.
+\]
+Taking limits of both sides gives
+\[
+  f(x_{\max})=\lim_{j\to\infty}f(x_{n_j})\ge\lim_{j\to\infty}
+  \left(m-\frac1j\right)=m.
+\]
+On the other hand, $f(x_{\max})\le m$. Hence $f(x_{\max})=m$. The same
+argument with $\inf$ in place of $\sup$ gives a point $x_{\min}$ with
+$f(x_{\min})=\inf(E)$.
+\end{proof}
+
+\begin{remark}
+\label{rem:9.6.8}
+The name maximum principle is not quite accurate, because the result also
+concerns the minimum. A more precise name would mention both the maximum and the minimum.
+We use the same word for a maximum or a minimum.
+\end{remark}
+
+The maximum principle allows several points to attain the maximum. For
+example, $f(x):=x^2$ on $[-2,2]$ attains its maximum at both $-2$ and
+$2$. We write $\sup_{x\in[a,b]}f(x)$ for $\sup\{f(x):x\in[a,b]\}$, and
+similarly $\inf_{x\in[a,b]}f(x)$. The principle says that
+$m:=\sup_{x\in[a,b]}f(x)$ is the maximum value of $f$ on $[a,b]$. There is
+a point $x_{\max}\in[a,b]$ with $f(x_{\max})=m$, and $f(x)\le m$ for every
+other $x\in[a,b]$. Similarly, $\inf_{x\in[a,b]}f(x)$ is the minimum value
+of $f$ on $[a,b]$.
+
+The conclusion can fail on open or infinite intervals; see
+Exercise~\ref{exc:9.6.1}.
+
+\begin{remark}
+\label{rem:9.6.9}
+In complex analysis or partial differential equations, one meets another
+maximum principle. It concerns analytic functions or harmonic functions
+instead of continuous functions. Those principles are different from this
+one, although they also ask whether maxima exist and where they lie.
+\end{remark}
+
+\begin{exercise}
+\label{exc:9.6.1}
+Give examples of the following functions. Explain why none of them
+contradicts the maximum principle.
+\begin{enumerate}[label=(\alph*)]
+\item A function $f\colon(1,2)\to\mathbb{R}$ which is continuous and
+  bounded, attains its minimum, but attains no maximum.
+\item A function $f\colon[0,\infty)\to\mathbb{R}$ which is continuous and
+  bounded, attains its maximum, but attains no minimum.
+\item A function $f\colon[-1,1]\to\mathbb{R}$ which is bounded but attains
+  neither its minimum nor its maximum.
+\item A function $f\colon[-1,1]\to\mathbb{R}$ which has no upper bound and
+  no lower bound.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.6.2}
+If $f,g\colon X\to\mathbb{R}$ are bounded functions, show that $f+g$,
+$f-g$, and $fg$ are also bounded. If we also assume that $g(x)\ne0$ for
+all $x\in X$, is $f/g$ bounded? Prove this or give a counterexample.
+\end{exercise}
+
+\section{The Intermediate Value Theorem}
+\label{sec:9.7}
+\setcounter{exercise}{0}
+
+We showed that a continuous function attains its maximum and its minimum.
+It also attains every value between them. For example, if $f(1)<0$ and
+$f(2)>0$, then $f$ takes the value $0$ somewhere between $1$ and $2$. We
+prove this next.
+
+\begin{theorem}[Intermediate value theorem]
+\label{thm:9.7.1}
+Let $a<b$, and let $f\colon[a,b]\to\mathbb{R}$ be continuous on $[a,b]$.
+Let $y$ be a real number between $f(a)$ and $f(b)$. That is, either
+$f(a)\le y\le f(b)$ or $f(a)\ge y\ge f(b)$. Then there exists
+$c\in[a,b]$ with $f(c)=y$.
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter9.intermediate_value}
+\leancaption{Lean proof: the intermediate value theorem (Theorem 9.7.1)}
+\begin{leancode}
+-- Lean proof: the intermediate value theorem (Theorem 9.7.1).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Theorem 9.7.1 (intermediate value theorem): a continuous function on
+`[a, b]` attains every value between its endpoint values. -/
+theorem intermediate_value {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.Icc a b)) {y : ℝ}
+    (hy : (f a ≤ y ∧ y ≤ f b) ∨ (f b ≤ y ∧ y ≤ f a)) :
+    ∃ c ∈ Set.Icc a b, f c = y := by
+  rcases hy with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have hmem : y ∈ f '' Set.Icc a b :=
+      intermediate_value_Icc (le_of_lt hab) hf ⟨h1, h2⟩
+    obtain ⟨c, hc, hfc⟩ := hmem
+    exact ⟨c, hc, hfc⟩
+  · have hmem : y ∈ f '' Set.Icc a b :=
+      intermediate_value_Icc' (le_of_lt hab) hf ⟨h1, h2⟩
+    obtain ⟨c, hc, hfc⟩ := hmem
+    exact ⟨c, hc, hfc⟩
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+There are two cases: $f(a)\le y\le f(b)$ or $f(a)\ge y\ge f(b)$. We prove
+the first case; the second is similar. If $y=f(a)$ or $y=f(b)$, then we can
+take $c=a$ or $c=b$. So assume that $f(a)<y<f(b)$.
+
+Let
+\[
+  E:=\{x\in[a,b]:f(x)<y\}.
+\]
+Then $E\subseteq[a,b]$ is bounded, and $a\in E$ because $f(a)<y$. By the
+least upper bound principle (Theorem~\ref{thm:5.5.9}), the supremum
+\[
+  c:=\sup(E)
+\]
+is finite. Since $E\subseteq[a,b]$ and $a\in E$, we have $a\le c\le b$,
+so $c\in[a,b]$. We show that $f(c)=y$. We prove first that $f(c)\le y$,
+using points from the left, and then that $f(c)\ge y$, using points from
+the right.
+
+Let $n\ge1$ be an integer. The number $c-1/n$ is less than
+$c=\sup(E)$, and so it is not an upper bound for $E$. Thus there is a
+point $x_n\in E$ with $c-1/n<x_n$. Since $c$ is an upper bound for $E$, we
+also have $x_n\le c$. Hence
+\[
+  c-\frac1n\le x_n\le c.
+\]
+By the squeeze test (Corollary~\ref{cor:6.4.14}), we have
+$\lim_{n\to\infty}x_n=c$. Since $f$ is continuous at $c$,
+\[
+  \lim_{n\to\infty}f(x_n)=f(c).
+\]
+But $x_n\in E$ gives $f(x_n)<y$ for every $n$. By the comparison principle
+(Lemma~\ref{lem:6.4.13}), we get $f(c)\le y$.
+
+Since $f(b)>y\ge f(c)$, we have $c\ne b$. As $c\in[a,b]$, this gives
+$c<b$. Choose $N>0$ such that $c+1/n<b$ for all $n>N$. This is possible
+because $c+1/n\to c$. Since $c$ is the supremum of $E$ and $c+1/n>c$, the
+point $c+1/n$ is not in $E$ for $n>N$. Also $c+1/n\in[a,b]$, so
+$f(c+1/n)\ge y$ for all $n>N$. Since $c+1/n$ converges to $c$ and $f$ is
+continuous at $c$, we get $f(c)\ge y$. Together with $f(c)\le y$, this
+gives $f(c)=y$.
+\end{proof}
+
+The intermediate value theorem says that a continuous function takes every
+value between its endpoint values. Without continuity, the theorem can
+fail. For example, let $f\colon[-1,1]\to\mathbb{R}$ be $-1$ for $x\le0$ and
+$1$ for $x>0$. Then $f(-1)=-1$ and $f(1)=1$, but there is no $c\in[-1,1]$
+with $f(c)=0$. A discontinuous function can jump over intermediate values;
+a continuous function cannot.
+
+\begin{remark}
+\label{rem:9.7.2}
+A continuous function may take an intermediate value several times. For
+example, let $f\colon[-2,2]\to\mathbb{R}$ be $f(x):=x^3-x$. Then
+$f(-2)=-6$ and $f(2)=6$, so there is $c\in[-2,2]$ with $f(c)=0$. In fact,
+there are three such values: $f(-1)=f(0)=f(1)=0$.
+\end{remark}
+
+\begin{remark}
+\label{rem:9.7.3}
+The intermediate value theorem gives another way to construct $n$th roots.
+For example, to build $\sqrt2$, consider $f\colon[0,2]\to\mathbb{R}$ given
+by $f(x):=x^2$. This function is continuous, with $f(0)=0$ and $f(2)=4$.
+Thus there is $c\in[0,2]$ with $f(c)=2$, so $c^2=2$. This argument shows
+that a square root of $2$ exists. It does not show that there is only one.
+\end{remark}
+
+\begin{corollary}[Images of continuous functions]
+\label{cor:9.7.4}
+Let $a<b$, and let $f\colon[a,b]\to\mathbb{R}$ be continuous on $[a,b]$.
+Let $M:=\sup_{x\in[a,b]}f(x)$ be the maximum value of $f$, and let
+$m:=\inf_{x\in[a,b]}f(x)$ be the minimum value. Let $y$ be a real number
+between $m$ and $M$. Then there exists $c\in[a,b]$ with $f(c)=y$.
+Also, $f([a,b])=[m,M]$.
+\end{corollary}
+
+\begin{proof}
+See Exercise~\ref{exc:9.7.1}.
+\end{proof}
+
+\begin{exercise}
+\label{exc:9.7.1}
+Prove Corollary~\ref{cor:9.7.4}. Hint: use Exercise~\ref{exc:9.4.6} and
+the intermediate value theorem.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.7.2}
+Let $f\colon[0,1]\to[0,1]$ be a continuous function. Show that there is a
+real number $x\in[0,1]$ such that $f(x)=x$. Hint: apply the intermediate
+value theorem to the function $f(x)-x$. The point $x$ is a fixed point of
+$f$. This is a basic fixed point theorem.
+\end{exercise}
+
+\section{Monotonic Functions}
+\label{sec:9.8}
+\setcounter{exercise}{0}
+
+We now discuss a class of functions which differs from the continuous
+functions but shares some properties with them: the monotone functions. On
+$[0,\infty)$ the function $x\mapsto x^2$ always grows. On $(-\infty,0]$ it
+always falls. We make this idea precise.
+
+\begin{definition}[Monotonic functions]
+\label{def:9.8.1}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+function. We say that $f$ is monotone increasing if $f(y)\ge f(x)$
+whenever $x,y\in X$ and $y>x$. We say that $f$ is strictly monotone
+increasing if $f(y)>f(x)$ whenever $x,y\in X$ and $y>x$. Similarly, $f$ is
+monotone decreasing if $f(y)\le f(x)$ whenever $x,y\in X$ and $y>x$, and
+strictly monotone decreasing if $f(y)<f(x)$ whenever $x,y\in X$ and $y>x$.
+We say that $f$ is monotone if it is monotone increasing or monotone
+decreasing, and strictly monotone if it is strictly monotone increasing or
+strictly monotone decreasing.
+\end{definition}
+
+\begin{example}
+\label{ex:9.8.2}
+The function $f(x):=x^2$ is strictly monotone increasing on $[0,\infty)$.
+For $0\le x<y$ we have $y^2-x^2=(y-x)(y+x)>0$. The same function is
+strictly monotone decreasing on $(-\infty,0]$. For $x<y\le0$ we have
+$y^2-x^2=(y-x)(y+x)<0$. Thus $f$ is strictly monotone on each of these two
+domains. It is not monotone on all of $\mathbb{R}$, because $f(-1)=f(1)$
+with $-1<1$, while $f(-2)>f(1)$ with $-2<1$. A strictly monotone function
+is automatically monotone. The constant function $f(x):=6$ on any domain
+$X\subseteq\mathbb{R}$ is both monotone increasing and monotone decreasing.
+It is not strictly monotone unless $X$ has at most one point.
+\end{example}
+
+Continuous functions need not be monotone; consider $x^2$ on $\mathbb{R}$.
+Monotone functions need not be continuous either. For example, the
+function $f\colon[-1,1]\to\mathbb{R}$ which is $-1$ for $x\le0$ and $1$
+for $x>0$ is monotone increasing but not continuous at $0$. Monotone
+functions satisfy the maximum principle (Exercise~\ref{exc:9.8.1}), but
+they can fail the intermediate value theorem (Exercise~\ref{exc:9.8.2}).
+They can also fail to be continuous at many points (Exercise~\ref{exc:9.8.5}).
+
+A function which is both strictly monotone and continuous is very well
+behaved. In particular, it has an inverse.
+
+\begin{proposition}
+\label{prop:9.8.3}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+function which is both continuous and strictly monotone increasing. Then
+$f$ is a bijection from $[a,b]$ to $[f(a),f(b)]$. The inverse
+$f^{-1}\colon[f(a),f(b)]\to[a,b]$ is also continuous and strictly monotone
+increasing.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.bijOn_of_strictMonoOn_continuous}
+\leancaption{Lean proof: continuous strictly monotone functions are bijections (Proposition 9.8.3)}
+\begin{leancode}
+-- Lean proof: continuous strictly monotone functions are bijections (Proposition 9.8.3).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Proposition 9.8.3 (first part): a continuous strictly increasing function
+on `[a, b]` is a bijection onto `[f a, f b]`. -/
+theorem bijOn_of_strictMonoOn_continuous {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.Icc a b)) (hmono : StrictMonoOn f (Set.Icc a b)) :
+    Set.BijOn f (Set.Icc a b) (Set.Icc (f a) (f b)) := by
+  have himage : f '' Set.Icc a b = Set.Icc (f a) (f b) :=
+    hf.image_Icc_of_monotoneOn hab hmono.monotoneOn
+  refine ⟨?_, hmono.injOn, ?_⟩
+  · intro x hx
+    rw [← himage]
+    exact mem_image_of_mem f hx
+  · intro y hy
+    rw [← himage] at hy
+    exact hy
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+See Exercise~\ref{exc:9.8.4}.
+\end{proof}
+
+There is a similar proposition for strictly monotone decreasing functions;
+see Exercise~\ref{exc:9.8.4}.
+
+\begin{example}
+\label{ex:9.8.4}
+Let $n$ be a positive integer and let $R>0$. The function $f(x):=x^n$ is
+strictly increasing on $[0,R]$. For $0\le x<y\le R$, we have
+$y^n-x^n>0$. By Proposition~\ref{prop:9.8.3}, $f$ is a bijection from
+$[0,R]$ to $[0,R^n]$. Thus an inverse from $[0,R^n]$ to $[0,R]$ exists.
+This gives another way to construct the $n$th root $x^{1/n}$ of
+$x\in[0,R]$, different from Lemma~\ref{lem:5.6.5}.
+\end{example}
+
+\begin{exercise}
+\label{exc:9.8.1}
+Explain why the maximum principle remains true if the hypothesis that $f$
+is continuous is replaced by the hypothesis that $f$ is monotone, or by
+the hypothesis that $f$ is strictly monotone. The same explanation works
+for both cases.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.8.2}
+Give an example to show that the intermediate value theorem fails if
+continuity is replaced by the condition that $f$ is monotone, or strictly
+monotone. The same counterexample works for both cases.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.8.3}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+function which is both continuous and one-to-one. Show that $f$ is
+strictly monotone. Hint: consider the three cases $f(a)<f(b)$, $f(a)=f(b)$,
+and $f(a)>f(b)$. The second case gives a contradiction. In the first case,
+use the intermediate value theorem to show that $f$ is strictly monotone
+increasing. The third case is similar and gives a strictly monotone
+decreasing function.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.8.4}
+Prove Proposition~\ref{prop:9.8.3}. Hint: to show that $f^{-1}$ is
+continuous, use the $\varepsilon$-$\delta$ definition of continuity,
+Proposition~\ref{prop:9.4.7}(c). Is the proposition still true if the
+continuity assumption is dropped? What if we assume only that $f$ is
+monotone instead of strictly monotone? How should the proposition be
+changed for strictly monotone decreasing functions?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.8.5}
+In this exercise we construct a function which is discontinuous at every
+rational point and continuous at every irrational point. Since
+$\mathbb{Q}$ is countable, write
+\[
+  \mathbb{Q}=\{q(0),q(1),q(2),\dots\},
+\]
+where $q\colon\mathbb{N}\to\mathbb{Q}$ is a bijection. Define
+$g\colon\mathbb{Q}\to\mathbb{R}$ by $g(q(n)):=2^{-n}$ for each
+$n\in\mathbb{N}$. Thus $g(q(0))=1$, $g(q(1))=2^{-1}$, and so on. The
+series $\sum_{n=0}^{\infty}2^{-n}$ is absolutely convergent, so
+$\sum_{r\in\mathbb{Q}}g(r)$ is absolutely convergent. Define
+$f\colon\mathbb{R}\to\mathbb{R}$ by
+\[
+  f(x):=\sum_{r\in\mathbb{Q}:\,r<x}g(r).
+\]
+The sum converges absolutely, so $f(x)$ is defined for every real $x$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $f$ is strictly monotone increasing. Hint: use
+  Proposition~\ref{prop:5.4.14}.
+\item Show that $f$ is discontinuous at every rational number $r$. Hint:
+  write $r=q(n)$ and show that $f(x)\ge f(r)+2^{-n}$ for every $x>r$.
+\item Show that $f$ is continuous at every irrational number $x$. Hint:
+  first show that the functions
+  \[
+    f_n(x):=\sum_{r\in\mathbb{Q}:\,r<x,\ g(r)\ge2^{-n}}g(r)
+  \]
+  are continuous at $x$, and that $|f(x)-f_n(x)|\le2^{-n}$.
+\end{enumerate}
+\end{exercise}
+
+\section{Uniform Continuity}
+\label{sec:9.9}
+\setcounter{exercise}{0}
+
+A continuous function on a closed interval $[a,b]$ is bounded, and attains
+its maximum and minimum. On an open interval, a continuous function need
+not be bounded. The function $f(x):=1/x$ is continuous on $(0,2)$ but
+unbounded. The reason is that continuity becomes worse and worse as $x$
+approaches $0$. We make this idea precise with uniform continuity.
+
+\begin{example}
+\label{ex:9.9.1}
+Consider the function $f(x):=1/x$ at the point $x_0=1$. To ensure that
+$f(x)$ is $0.1$-close to $f(1)=1$, it is enough to take $x$ to be
+$1/11$-close to $1$. If $|x-1|\le1/11$, then $10/11\le x\le12/11$, so
+$11/12\le f(x)\le11/10$, and hence $|f(x)-1|\le0.1$. Thus the required
+$\delta$ at $x_0=1$ is about $1/11$.
+
+Now take $x_0=0.1$. The function is still continuous here, but the
+situation is worse. To ensure that $f(x)$ is $0.1$-close to $f(0.1)=10$,
+we need $x$ to be about $1/1010$-close to $0.1$. For such $x$ we have
+$9.9<f(x)<10.1$. Thus a much smaller $\delta$ is needed for the same
+$\varepsilon$. The function is less stable near $0.1$ than near $1$.
+\end{example}
+
+Other functions do not have this problem. Let $g(x):=2x$ on $(0,2)$. Fix
+$\varepsilon=0.1$. If $|x-x_0|\le0.05$, then
+$|g(x)-g(x_0)|=2|x-x_0|\le0.1$. The same $\delta=0.05$ works for every
+$x_0$ in the domain. We say that $g$ is uniformly continuous.
+
+\begin{definition}[Uniform continuity]
+\label{def:9.9.2}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+function. We say that $f$ is uniformly continuous if, for every
+$\varepsilon>0$, there exists $\delta>0$ such that $f(x)$ and $f(x_0)$
+are $\varepsilon$-close whenever $x,x_0\in X$ satisfy $|x-x_0|\le\delta$.
+\end{definition}
+
+\begin{remark}
+\label{rem:9.9.3}
+Compare this definition with continuity. By
+Proposition~\ref{prop:9.4.7}(c), a function $f$ is continuous if, for every
+$\varepsilon>0$ and every $x_0\in X$, there is $\delta>0$ such that
+$f(x)$ and $f(x_0)$ are $\varepsilon$-close whenever $x\in X$ is
+$\delta$-close to $x_0$. The difference is that uniform continuity uses one
+$\delta$ which works for all $x_0\in X$. For ordinary continuity, each
+$x_0$ may use a different $\delta$. Thus every uniformly continuous
+function is continuous, but the converse can fail.
+\end{remark}
+
+\begin{example}
+\label{ex:9.9.4}
+The function $f\colon(0,2)\to\mathbb{R}$ defined by $f(x):=1/x$ is
+continuous on $(0,2)$, but it is not uniformly continuous. The continuity
+gets worse as $x$ approaches $0$. We make this precise in
+Example~\ref{ex:9.9.10}.
+\end{example}
+
+We can also describe uniform continuity through sequences. We first define
+a notion of closeness for whole sequences.
+
+\begin{definition}[Equivalent sequences]
+\label{def:9.9.5}
+Let $m$ be an integer, let $(a_n)_{n=m}^{\infty}$ and
+$(b_n)_{n=m}^{\infty}$ be sequences of real numbers, and let $\varepsilon>0$.
+We say that $(a_n)_{n=m}^{\infty}$ is $\varepsilon$-close to
+$(b_n)_{n=m}^{\infty}$ if $a_n$ is $\varepsilon$-close to $b_n$ for each
+$n\ge m$. We say that $(a_n)_{n=m}^{\infty}$ is eventually
+$\varepsilon$-close to $(b_n)_{n=m}^{\infty}$ if there exists $N\ge m$
+such that $(a_n)_{n=N}^{\infty}$ and $(b_n)_{n=N}^{\infty}$ are
+$\varepsilon$-close. Two sequences $(a_n)_{n=m}^{\infty}$ and
+$(b_n)_{n=m}^{\infty}$ are equivalent if, for each $\varepsilon>0$, they
+are eventually $\varepsilon$-close.
+\end{definition}
+
+\begin{remark}
+\label{rem:9.9.6}
+One could ask whether $\varepsilon$ should be rational or real. A minor
+change in Proposition~\ref{prop:6.1.4} shows that this choice does not
+affect the definition.
+\end{remark}
+
+Equivalence of sequences can be stated using limits.
+
+\begin{lemma}
+\label{lem:9.9.7}
+Let $(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ be sequences of real
+numbers, not necessarily bounded or convergent. Then they are equivalent
+if and only if $\lim_{n\to\infty}(a_n-b_n)=0$.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:9.9.1}.
+\end{proof}
+
+Uniform continuity can now be described through equivalent sequences.
+
+\begin{proposition}
+\label{prop:9.9.8}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+function. Then the following two statements are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $f$ is uniformly continuous on $X$.
+\item Whenever $(x_n)_{n=0}^{\infty}$ and $(y_n)_{n=0}^{\infty}$ are two
+  equivalent sequences of elements of $X$, the sequences
+  $(f(x_n))_{n=0}^{\infty}$ and $(f(y_n))_{n=0}^{\infty}$ are also
+  equivalent.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+See Exercise~\ref{exc:9.9.2}.
+\end{proof}
+
+\begin{remark}
+\label{rem:9.9.9}
+Compare this with Proposition~\ref{prop:9.3.9}. That proposition says that
+a continuous function sends convergent sequences to convergent sequences.
+Here, uniform continuity sends equivalent pairs of sequences to equivalent
+pairs. By Lemma~\ref{lem:9.9.7}, the sequence $(x_n)$ converges to $x^*$
+if and only if $(x_n)$ and the constant sequence $(x^*)$ are equivalent.
+\end{remark}
+
+\begin{example}
+\label{ex:9.9.10}
+Consider $f\colon(0,2)\to\mathbb{R}$ defined by $f(x):=1/x$. The sequences
+$(1/n)_{n=1}^{\infty}$ and $(1/(2n))_{n=1}^{\infty}$ lie in $(0,2)$ and
+are equivalent. By Lemma~\ref{lem:9.9.7}, their difference tends to $0$.
+However, the sequences $(f(1/n))=(n)$ and $(f(1/(2n)))=(2n)$ are not
+equivalent. Their difference is $n$, which is unbounded. By
+Proposition~\ref{prop:9.9.8}, $f$ is not uniformly continuous.
+\end{example}
+
+\begin{example}
+\label{ex:9.9.11}
+Consider $f\colon\mathbb{R}\to\mathbb{R}$ defined by $f(x):=x^2$. This
+function is continuous on $\mathbb{R}$, but it is not uniformly continuous.
+The continuity becomes worse as we approach infinity. To see this, take
+the sequences $(n)_{n=1}^{\infty}$ and $(n+1/n)_{n=1}^{\infty}$. By
+Lemma~\ref{lem:9.9.7}, they are equivalent, because their difference is
+$1/n\to0$. But
+\[
+  f(n+1/n)=n^2+2+\frac1{n^2}=f(n)+2+\frac1{n^2}.
+\]
+Thus $f(n+1/n)$ does not become eventually $2$-close to $f(n)$. By
+Proposition~\ref{prop:9.9.8}, $f$ is not uniformly continuous.
+\end{example}
+
+Uniformly continuous functions also send Cauchy sequences to Cauchy
+sequences.
+
+\begin{proposition}
+\label{prop:9.9.12}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+uniformly continuous function. Let $(x_n)_{n=0}^{\infty}$ be a Cauchy
+sequence of elements of $X$. Then $(f(x_n))_{n=0}^{\infty}$ is also a
+Cauchy sequence.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter9.cauchySeq_of_uniformContinuousOn}
+\leancaption{Lean proof: uniform continuity preserves Cauchy sequences (Proposition 9.9.12)}
+\begin{leancode}
+-- Lean proof: uniform continuity preserves Cauchy sequences (Proposition 9.9.12).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Proposition 9.9.12: a uniformly continuous function maps Cauchy
+sequences to Cauchy sequences. -/
+theorem cauchySeq_of_uniformContinuousOn {f : ℝ → ℝ} {X : Set ℝ}
+    (hf : UniformContinuousOn f X) {a : ℕ → ℝ} (ha : ∀ n, a n ∈ X)
+    (hcauchy : CauchySeq a) : CauchySeq (fun n => f (a n)) := by
+  rw [Metric.cauchySeq_iff] at hcauchy ⊢
+  intro ε hε
+  rw [Metric.uniformContinuousOn_iff] at hf
+  obtain ⟨δ, hδ, hfδ⟩ := hf ε hε
+  obtain ⟨N, hN⟩ := hcauchy δ hδ
+  refine ⟨N, fun m hm n hn => ?_⟩
+  have hmn : dist (a m) (a n) < δ := hN m hm n hn
+  exact hfδ (a m) (ha m) (a n) (ha n) hmn
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+See Exercise~\ref{exc:9.9.3}.
+\end{proof}
+
+\begin{example}
+\label{ex:9.9.13}
+We show again that $f\colon(0,2)\to\mathbb{R}$ defined by $f(x):=1/x$ is
+not uniformly continuous. The sequence $(1/n)_{n=1}^{\infty}$ is a Cauchy
+sequence in $(0,2)$. However, the sequence $(f(1/n))=(n)$ is not Cauchy,
+because it is unbounded. Thus Proposition~\ref{prop:9.9.12} shows that $f$
+is not uniformly continuous.
+\end{example}
+
+\begin{corollary}
+\label{cor:9.9.14}
+Let $X$ be a subset of $\mathbb{R}$, let $f\colon X\to\mathbb{R}$ be a
+uniformly continuous function, and let $x_0$ be an adherent point of $X$.
+Then the limit $\lim_{x\to x_0;\,x\in X}f(x)$ exists and is a real number.
+\end{corollary}
+
+\begin{proof}
+See Exercise~\ref{exc:9.9.4}.
+\end{proof}
+
+We now show that a uniformly continuous function sends bounded sets to
+bounded sets.
+
+\begin{proposition}
+\label{prop:9.9.15}
+Let $X$ be a subset of $\mathbb{R}$, and let $f\colon X\to\mathbb{R}$ be a
+uniformly continuous function. Suppose that $E$ is a bounded subset of
+$X$. Then $f(E)$ is also bounded.
+\end{proposition}
+
+\begin{proof}
+See Exercise~\ref{exc:9.9.5}.
+\end{proof}
+
+Not every continuous function is uniformly continuous. However, on a
+closed interval, every continuous function is uniformly continuous.
+
+\begin{theorem}
+\label{thm:9.9.16}
+Let $a<b$ be real numbers, and let $f\colon[a,b]\to\mathbb{R}$ be a
+function which is continuous on $[a,b]$. Then $f$ is uniformly continuous.
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter9.uniformContinuousOn_of_continuousOn_Icc}
+\leancaption{Lean proof: continuous functions on a closed interval are uniformly continuous (Theorem 9.9.16)}
+\begin{leancode}
+-- Lean proof: continuous functions on a closed interval are uniformly continuous (Theorem 9.9.16).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Theorem 9.9.16: a continuous function on a closed bounded interval is
+uniformly continuous. -/
+theorem uniformContinuousOn_of_continuousOn_Icc {a b : ℝ} (hab : a ≤ b)
+    {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc a b)) :
+    UniformContinuousOn f (Set.Icc a b) := by
+  haveI : Fact (a ≤ b) := ⟨hab⟩
+  exact isCompact_Icc.uniformContinuousOn_of_continuous hf
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{proof}
+Suppose for contradiction that $f$ is not uniformly continuous. By
+Proposition~\ref{prop:9.9.8}, there are two equivalent sequences
+$(x_n)_{n=0}^{\infty}$ and $(y_n)_{n=0}^{\infty}$ in $[a,b]$ such that
+$(f(x_n))$ and $(f(y_n))$ are not equivalent. Thus there exists
+$\varepsilon>0$ such that $(f(x_n))$ and $(f(y_n))$ are not eventually
+$\varepsilon$-close.
+
+Fix this $\varepsilon$, and let
+\[
+  E:=\{n\in\mathbb{N}:f(x_n)\text{ and }f(y_n)\text{ are not
+  }\varepsilon\text{-close}\}.
+\]
+The set $E$ is infinite. If $E$ were finite, then $(f(x_n))$ and
+$(f(y_n))$ would be eventually $\varepsilon$-close. By
+Proposition~\ref{prop:8.1.5}, $E$ is countable. From the proof of that
+proposition, we can find an increasing sequence
+\[
+  n_0<n_1<n_2<\cdots
+\]
+of elements of $E$. Hence
+\[
+  |f(x_{n_j})-f(y_{n_j})|>\varepsilon\qquad\text{for every }j\in\mathbb{N}.
+\]
+The sequence $(x_{n_j})_{j=0}^{\infty}$ lies in $[a,b]$. By the
+Heine--Borel theorem (Theorem~\ref{thm:9.1.24}), it has a subsequence
+$(x_{n_{j_k}})_{k=0}^{\infty}$ which converges to some $L\in[a,b]$. Since
+$f$ is continuous at $L$, Proposition~\ref{prop:9.4.7} gives
+\[
+  \lim_{k\to\infty}f(x_{n_{j_k}})=f(L).
+\]
+The sequence $(x_{n_{j_k}})_{k=0}^{\infty}$ is a subsequence of
+$(x_n)_{n=0}^{\infty}$, and $(y_{n_{j_k}})_{k=0}^{\infty}$ is a
+subsequence of $(y_n)_{n=0}^{\infty}$; this follows from
+Lemma~\ref{lem:6.6.4}. By Lemma~\ref{lem:9.9.7}, we have
+$\lim_{n\to\infty}(x_n-y_n)=0$. By Proposition~\ref{prop:6.6.5},
+\[
+  \lim_{k\to\infty}(x_{n_{j_k}}-y_{n_{j_k}})=0.
+\]
+Since $x_{n_{j_k}}\to L$, the limit laws give $y_{n_{j_k}}\to L$.
+Continuity of $f$ at $L$ gives
+\[
+  \lim_{k\to\infty}f(y_{n_{j_k}})=f(L).
+\]
+Subtracting this from the limit of $f(x_{n_{j_k}})$ and using the limit
+laws, we obtain
+\[
+  \lim_{k\to\infty}(f(x_{n_{j_k}})-f(y_{n_{j_k}}))=0.
+\]
+This contradicts $|f(x_{n_j})-f(y_{n_j})|>\varepsilon$ for every $j$.
+Therefore $f$ is uniformly continuous.
+\end{proof}
+
+\begin{remark}
+\label{rem:9.9.17}
+Compare Lemma~\ref{lem:9.6.3} with Proposition~\ref{prop:9.9.15} and
+with Theorem~\ref{thm:9.9.16}. In particular, Lemma~\ref{lem:9.6.3}
+follows from Proposition~\ref{prop:9.9.15} and Theorem~\ref{thm:9.9.16}.
+\end{remark}
+
+\begin{exercise}
+\label{exc:9.9.1}
+Prove Lemma~\ref{lem:9.9.7}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.9.2}
+Prove Proposition~\ref{prop:9.9.8}. Hint: avoid Lemma~\ref{lem:9.9.7} and
+use the definition of equivalent sequences in Definition~\ref{def:9.9.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.9.3}
+Prove Proposition~\ref{prop:9.9.12}. Hint: use Definition~\ref{def:9.9.2}
+directly.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.9.4}
+Use Proposition~\ref{prop:9.9.12} to prove Corollary~\ref{cor:9.9.14}. Use
+the corollary to give another proof of the result in
+Example~\ref{ex:9.9.10}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.9.5}
+Prove Proposition~\ref{prop:9.9.15}. Hint: follow the proof of
+Lemma~\ref{lem:9.6.3}. At some point you need Proposition~\ref{prop:9.9.12}
+or Corollary~\ref{cor:9.9.14}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:9.9.6}
+Let $X,Y,Z$ be subsets of $\mathbb{R}$. Let $f\colon X\to Y$ be uniformly
+continuous on $X$, and let $g\colon Y\to Z$ be uniformly continuous on $Y$.
+Show that $g\circ f\colon X\to Z$ is uniformly continuous on $X$.
+\end{exercise}
+
+\section{Limits at Infinity}
+\label{sec:9.10}
+\setcounter{exercise}{0}
+
+Until now we took limits as $x$ approaches a real number $x_0$. We can also
+let $x$ grow without bound. For example, $1/x$ tends to $0$ as $x\to
++\infty$. We define this notion in the same way as before. First we say
+what it means for $+\infty$ or $-\infty$ to be adherent to a set.
+
+\begin{definition}[Infinite adherent points]
+\label{def:9.10.1}
+Let $X$ be a subset of $\mathbb{R}$. We say that $+\infty$ is adherent to
+$X$ if, for every $M\in\mathbb{R}$, there exists $x\in X$ with $x>M$. We
+say that $-\infty$ is adherent to $X$ if, for every $M\in\mathbb{R}$,
+there exists $x\in X$ with $x<M$.
+\end{definition}
+
+Thus $+\infty$ is adherent to $X$ if and only if $X$ has no upper bound,
+or, in other words, $\sup(X)=+\infty$ in the extended real line. Similarly,
+$-\infty$ is adherent to $X$ if and only if $X$ has no lower bound. Hence
+a set is bounded if and only if neither $+\infty$ nor $-\infty$ is
+adherent to it.
+
+\begin{remark}
+\label{rem:9.10.2}
+This definition looks different from Definition~\ref{def:9.1.8}. One can
+combine the two definitions using the topology of the extended real line
+$\mathbb{R}^*$.
+\end{remark}
+
+\begin{definition}[Limits at infinity]
+\label{def:9.10.3}
+Let $X$ be a subset of $\mathbb{R}$ with $+\infty$ as an adherent point,
+and let $f\colon X\to\mathbb{R}$ be a function. We say that $f(x)$
+converges to $L$ as $x\to+\infty$ in $X$, and we write
+$\lim_{x\to+\infty;\,x\in X}f(x)=L$, if for every $\varepsilon>0$ there
+exists $M\in\mathbb{R}$ such that $f$ is $\varepsilon$-close to $L$ on
+$X\cap(M,+\infty)$. That is, $|f(x)-L|\le\varepsilon$ for all $x\in X$
+with $x>M$. Similarly, $f(x)$ converges to $L$ as $x\to-\infty$ if for
+every $\varepsilon>0$ there exists $M\in\mathbb{R}$ such that $f$ is
+$\varepsilon$-close to $L$ on $X\cap(-\infty,M)$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter9.TendstoAtTopOn}
+\leancaption{Lean definition: limits at infinity (Definition 9.10.3)}
+\begin{leancode}
+-- Lean definition: limits at infinity (Definition 9.10.3).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.10.3: `f` converges to `L` at `+∞` on `X` when it is
+eventually `ε`-close to `L` for every positive `ε`. -/
+def TendstoAtTopOn (f : ℝ → ℝ) (X : Set ℝ) (L : ℝ) : Prop :=
+  ∀ ε > 0, ∃ M : ℝ, ∀ x ∈ X, M < x → |f x - L| ≤ ε
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+\begin{example}
+\label{ex:9.10.4}
+Let $f\colon(0,\infty)\to\mathbb{R}$ be the function $f(x):=1/x$. Then
+\[
+  \lim_{x\to+\infty;\,x\in(0,\infty)}\frac1x=0.
+\]
+To see this, let $\varepsilon>0$ and take $M=1/\varepsilon$. If $x>M$,
+then $0<1/x<\varepsilon$.
+\end{example}
+
+\lean{AnalysisIBook.Chapter9.tendstoAtTopOn_inv}
+\leancaption{Lean proof: the reciprocal function tends to zero at infinity (Example 9.10.4)}
+\begin{leancode}
+-- Lean proof: the reciprocal function tends to zero at infinity (Example 9.10.4).
+import Mathlib
+
+open Set Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter9
+
+/-- Definition 9.10.3: `f` converges to `L` at `+∞` on `X` when it is
+eventually `ε`-close to `L` for every positive `ε`. -/
+def TendstoAtTopOn (f : ℝ → ℝ) (X : Set ℝ) (L : ℝ) : Prop :=
+  ∀ ε > 0, ∃ M : ℝ, ∀ x ∈ X, M < x → |f x - L| ≤ ε
+
+/-- Example 9.10.4: the reciprocal function tends to zero at `+∞`. -/
+theorem tendstoAtTopOn_inv : TendstoAtTopOn (fun x : ℝ => x⁻¹) (Set.Ioi 0) 0 := by
+  intro ε hε
+  refine ⟨1 / ε, ?_⟩
+  intro x hx hM
+  have hxpos : 0 < x := hx
+  have hxinvpos : 0 < x⁻¹ := inv_pos.mpr hxpos
+  have hlt : x⁻¹ < ε := by
+    have hmul : 1 < x * ε := by
+      have h := mul_lt_mul_of_pos_right hM hε
+      rwa [one_div, inv_mul_cancel₀ hε.ne'] at h
+    rw [inv_eq_one_div, div_lt_iff₀ hxpos]
+    linarith
+  rw [sub_zero, abs_of_pos hxinvpos]
+  exact le_of_lt hlt
+
+end AnalysisIBook.Chapter9
+\end{leancode}
+
+Many results for limits at a point also hold for limits at infinity. For
+instance, the limit laws in Proposition~\ref{prop:9.3.14} remain true. We
+will not use limits at infinity much in this text, so we do not develop
+them further. We note that Definition~\ref{def:9.10.3} agrees with the
+definition of the limit of a sequence in Exercise~\ref{exc:9.10.1}.
+
+\begin{exercise}
+\label{exc:9.10.1}
+Let $(a_n)_{n=0}^{\infty}$ be a sequence of real numbers. It can be viewed
+as a function from $\mathbb{N}$ to $\mathbb{R}$ sending $n$ to $a_n$. Show
+that
+\[
+  \lim_{n\to+\infty;\,n\in\mathbb{N}}a_n=\lim_{n\to\infty}a_n,
+\]
+where the left-hand limit is defined by Definition~\ref{def:9.10.3} and
+the right-hand limit is Definition~\ref{def:6.1.8}. More precisely, show
+that if one of the two limits exists, then the other exists and has the
+same value. Thus the two notions of limit agree.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\paragraph{Exercise~\ref{exc:9.1.1}.}
+The inclusion $X\subseteq\overline{X}$ is clear: every $x\in X$ is
+$\varepsilon$-adherent to $X$ for every $\varepsilon>0$. Suppose that
+$x\in\overline{X\cup Y}$. For every $\varepsilon>0$ there is
+$y\in X\cup Y$ with $|x-y|\le\varepsilon$. Take $\varepsilon=1/n$ and
+choose $y_n$. Infinitely many $y_n$ lie in $X$ or infinitely many lie in
+$Y$. In the first case $x\in\overline{X}$, and in the second case
+$x\in\overline{Y}$. Thus $\overline{X\cup Y}\subseteq\overline{X}\cup
+\overline{Y}$. The reverse inclusion follows from
+$X,Y\subseteq X\cup Y$. If $x\in\overline{X\cap Y}$, then
+$X\cap Y\subseteq X$ and $X\cap Y\subseteq Y$ give $x\in\overline{X}$ and
+$x\in\overline{Y}$. Finally, if $X\subseteq Y$ and
+$x\in\overline{X}$, then $x$ is $\varepsilon$-adherent to $Y$ for every
+$\varepsilon>0$, so $x\in\overline{Y}$.
+
+\paragraph{Exercise~\ref{exc:9.1.2}.}
+For $\mathbb{N}$: every $x<0$ is not $\varepsilon$-adherent to
+$\mathbb{N}$ for $\varepsilon=-x/2$. Every $x\ge0$ lies within
+$\varepsilon$ of a natural number. A similar argument works for
+$\mathbb{Z}$. For $\mathbb{Q}$: given $x\in\mathbb{R}$ and
+$\varepsilon>0$, Proposition~\ref{prop:5.4.14} gives a rational
+$q\in(x-\varepsilon,x+\varepsilon)$, so $x$ is $\varepsilon$-adherent to
+$\mathbb{Q}$. Thus $\overline{\mathbb{Q}}=\mathbb{R}$. The closure of
+$\mathbb{R}$ is $\mathbb{R}$, because $\mathbb{R}$ is closed. The closure
+of $\emptyset$ is $\emptyset$, because no point is $\varepsilon$-adherent
+to $\emptyset$.
+
+\paragraph{Exercise~\ref{exc:9.1.4}.}
+Suppose that $x$ is adherent to $X$. For each $n\ge1$, choose
+$a_n\in X$ with $|x-a_n|\le1/n$. Then $a_n\to x$. This uses the axiom of
+choice. Conversely, if $a_n\in X$ and $a_n\to x$, then for every
+$\varepsilon>0$ some $a_n$ satisfies $|x-a_n|\le\varepsilon$. Thus $x$ is
+$\varepsilon$-adherent to $X$ for every $\varepsilon>0$.
+
+\paragraph{Exercise~\ref{exc:9.1.5}.}
+Let $x\in\overline{\overline{X}}$. For every $\varepsilon>0$ choose
+$y\in\overline{X}$ with $|x-y|\le\varepsilon/2$. Then choose $z\in X$ with
+$|y-z|\le\varepsilon/2$. The triangle inequality gives $|x-z|\le
+\varepsilon$, so $x\in\overline{X}$. Hence $\overline{X}$ is closed. If
+$Y$ is closed and contains $X$, let $x\in\overline{X}$. For every
+$\varepsilon>0$ there is $y\in X\subseteq Y$ with $|x-y|\le\varepsilon$.
+Thus $x\in\overline{Y}=Y$.
+
+\paragraph{Exercise~\ref{exc:9.1.9}.}
+Let $x$ be an adherent point of $X$. Either there is $\varepsilon>0$ with
+$|x-y|>\varepsilon$ for all $y\in X\setminus\{x\}$, or for every
+$\varepsilon>0$ there is such a $y$. In the first case, if $x\notin X$,
+then $x$ is not $\varepsilon$-adherent to $X$, which is impossible. So
+$x\in X$ is isolated. In the second case, $x$ is adherent to
+$X\setminus\{x\}$, so $x$ is a limit point. The two cases exclude each
+other. Conversely, a limit point is adherent to $X\setminus\{x\}\subseteq
+X$, so it is adherent to $X$. An isolated point lies in $X$, so it is
+adherent to $X$.
+
+\paragraph{Exercise~\ref{exc:9.1.11}.}
+Suppose that $X\subseteq[-M,M]$ with $M>0$. Let $x\in\overline{X}$. For
+every $\varepsilon>0$ there is $y\in X$ with $|x-y|\le\varepsilon$. Taking
+$\varepsilon=1$ gives $|x|\le|y|+1\le M+1$. Thus $x\in[-(M+1),M+1]$, and
+$\overline{X}$ is bounded.
+
+\paragraph{Exercise~\ref{exc:9.1.13}.}
+Suppose that $X$ is closed and bounded, so $X\subseteq[-M,M]$. Let $(a_n)$
+be a sequence in $X$. By the Bolzano--Weierstrass theorem
+(Theorem~\ref{thm:6.6.8}), it has a convergent subsequence $(a_{n_j})$ with
+limit $L\in[-M,M]$. By Corollary~\ref{cor:9.1.17}, $L\in X$. Conversely,
+suppose that every sequence in $X$ has a subsequence converging to a point
+of $X$. Then $X$ is closed by Corollary~\ref{cor:9.1.17}: a convergent
+sequence in $X$ has a subsequence with the same limit, and the limit lies
+in $X$. If $X$ were unbounded, then for each $n$ there would be $a_n\in X$
+with $|a_n|\ge n$. No subsequence of $(a_n)$ could converge, because a
+convergent sequence is bounded. This contradicts the hypothesis. Thus $X$
+is bounded.
+
+\paragraph{Exercise~\ref{exc:9.1.15}.}
+Let $\varepsilon>0$. By definition of $\sup$, $S-\varepsilon$ is not an
+upper bound for $E$. So there is $x\in E$ with $S-\varepsilon<x\le S$.
+Thus $|S-x|\le\varepsilon$ and $S$ is an adherent point of $E$. To see
+that $S$ is adherent to $\mathbb{R}\setminus E$, note that $S+1/n\notin E$
+for every $n\ge1$, and $S+1/n\to S$. Hence $S$ is an adherent point of
+$\mathbb{R}\setminus E$.

@@ -1,0 +1,3458 @@
+\chapter{Limits of Sequences}
+\label{chap:6}
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+In Chapter~5 we built the real numbers as formal limits
+$\LIM_{n\to\infty} a_n$ of Cauchy sequences of rationals. We defined
+addition, multiplication, order, and powers on them. We did not yet
+define the true limit $\lim_{n\to\infty} a_n$. This chapter defines
+limits and develops their basic theory, following \cite[Chapter
+6]{analysis-i}.
+
+We first repeat the definitions of distance, closeness, and Cauchy
+sequences for sequences of real numbers. These definitions replace the
+rational versions from Chapter~5. We then prove the limit laws and the
+uniqueness of limits. Next we add the symbols $+\infty$ and $-\infty$
+to form the extended real number system. We study suprema and infima of
+sequences, limit superior and limit inferior, limit points, and
+subsequences. We end with the Bolzano--Weierstrass theorem and the
+definition of $x^\alpha$ for real $\alpha$.
+
+\section{Convergence and Limit Laws}
+\label{sec:6.1}
+\setcounter{exercise}{0}
+
+We begin with distance between real numbers.
+
+\begin{definition}[Distance between two real numbers]
+\label{def:6.1.1}
+Given two real numbers $x$ and $y$, we define their \emph{distance} by
+\[
+  d(x,y):=|x-y|.
+\]
+\end{definition}
+
+This definition agrees with Definition~4.3.2. Proposition~4.3.3 works
+for real numbers as well, because the reals obey the same algebra laws
+as the rationals.
+
+\begin{definition}[$\varepsilon$-close real numbers]
+\label{def:6.1.2}
+Let $\varepsilon>0$ be a real number. We say that two real numbers
+$x,y$ are \emph{$\varepsilon$-close} when $d(x,y)\le\varepsilon$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter6.EpsilonClose}
+\leancaption{Lean definition of Definition 6.1.2 ($\varepsilon$-close real numbers)}
+\begin{leancode}
+-- Lean definition of Definition 6.1.2 (ε-close real numbers).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- Two real numbers are ε-close when their distance is at most ε
+(Definition 6.1.2). -/
+def EpsilonClose (x y ε : ℝ) : Prop :=
+  |x - y| ≤ ε
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+This definition agrees with Definition~4.3.4. Now let
+$(a_n)_{n=m}^{\infty}$ be a sequence of real numbers. Thus we assign a
+real number $a_n$ to every integer $n\ge m$. The starting index $m$ is
+an integer. Usually it is $1$, but sometimes we start elsewhere. The
+name of the index does not matter. The sequence $(a_k)_{k=m}^{\infty}$
+is the same sequence as $(a_n)_{n=m}^{\infty}$.
+
+\begin{definition}[Cauchy sequences of reals]
+\label{def:6.1.3}
+Let $\varepsilon>0$ be a real number. A sequence
+$(a_n)_{n=N}^{\infty}$ of real numbers is \emph{$\varepsilon$-steady}
+when $a_j$ and $a_k$ are $\varepsilon$-close for every $j,k\ge N$. A
+sequence $(a_n)_{n=m}^{\infty}$ is \emph{eventually $\varepsilon$-steady}
+when there is an $N\ge m$ such that $(a_n)_{n=N}^{\infty}$ is
+$\varepsilon$-steady. We say that $(a_n)_{n=m}^{\infty}$ is a
+\emph{Cauchy sequence} when it is eventually $\varepsilon$-steady for
+every real $\varepsilon>0$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter6.CauchySeqReal}
+\leancaption{Lean definition of Definition 6.1.3 (Cauchy sequences of reals)}
+\begin{leancode}
+-- Lean definition of Definition 6.1.3 (Cauchy sequences of reals).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers is Cauchy when it is eventually
+ε-steady for every ε > 0 (Definition 6.1.3). -/
+def CauchySeqReal (a : ℕ → ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+In other words, $(a_n)_{n=m}^{\infty}$ is Cauchy when, for every real
+$\varepsilon>0$, there is an $N\ge m$ such that
+$|a_n-a_{n'}|\le\varepsilon$ for all $n,n'\ge N$. This agrees with the
+rational definition (Definitions~5.1.3, 5.1.6, and 5.1.8), although we
+should check the agreement for Cauchy sequences.
+
+\begin{proposition}
+\label{prop:6.1.4}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of rational numbers starting
+at an integer index $m$. Then $(a_n)_{n=m}^{\infty}$ is a Cauchy
+sequence in the sense of Definition~\ref{def:5.1.8} if and only if it
+is a Cauchy sequence in the sense of Definition~\ref{def:6.1.3}.
+\end{proposition}
+
+\begin{proof}
+Suppose first that $(a_n)$ is Cauchy in the sense of
+Definition~\ref{def:6.1.3}. Then it is eventually $\varepsilon$-steady
+for every real $\varepsilon>0$. In particular, it is eventually
+$\varepsilon$-steady for every rational $\varepsilon>0$. Thus it is
+Cauchy in the sense of Definition~\ref{def:5.1.8}.
+
+Conversely, suppose $(a_n)$ is Cauchy in the sense of
+Definition~\ref{def:5.1.8}. Let $\varepsilon>0$ be a real number. By
+Proposition~\ref{prop:5.4.12}, there is a rational $\varepsilon'>0$
+with $\varepsilon'<\varepsilon$. Since $\varepsilon'$ is rational,
+$(a_n)$ is eventually $\varepsilon'$-steady. Since
+$\varepsilon'<\varepsilon$, it is also eventually
+$\varepsilon$-steady. As $\varepsilon$ was arbitrary, $(a_n)$ is
+Cauchy in the sense of Definition~\ref{def:6.1.3}.
+\end{proof}
+
+Because of this proposition, we no longer distinguish between the two
+definitions of a Cauchy sequence. Now we define convergence.
+
+\begin{definition}[Convergence of sequences]
+\label{def:6.1.5}
+Let $\varepsilon>0$ be a real number, and let $L$ be a real number. A
+sequence $(a_n)_{n=N}^{\infty}$ of real numbers is \emph{$\varepsilon$-close
+to $L$} when $|a_n-L|\le\varepsilon$ for every $n\ge N$. We say that
+$(a_n)_{n=m}^{\infty}$ is \emph{eventually $\varepsilon$-close to $L$}
+when there is an $N\ge m$ such that $(a_n)_{n=N}^{\infty}$ is
+$\varepsilon$-close to $L$. We say that $(a_n)_{n=m}^{\infty}$
+\emph{converges to $L$} when it is eventually $\varepsilon$-close to
+$L$ for every real $\varepsilon>0$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter6.ConvergesTo}
+\leancaption{Lean definition of Definition 6.1.5 (convergence of sequences)}
+\begin{leancode}
+-- Lean definition of Definition 6.1.5 (convergence of sequences).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.convergesTo_iff_tendsto}
+\leancaption{Lean lemma: convergence agrees with the Mathlib filter definition}
+\begin{leancode}
+-- Lean lemma: convergence agrees with the Mathlib filter definition.
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+One can write this definition without the word ``eventually''; see
+Exercise~\ref{exr:6.1.2}.
+
+\begin{example}
+\label{ex:6.1.6}
+The sequence
+\[
+  0.9,\ 0.99,\ 0.999,\ 0.9999,\ \dots
+\]
+is $0.1$-close to $1$. It is not $0.01$-close to $1$, because the first
+term is too far away. It is eventually $0.01$-close to $1$. For every
+real $\varepsilon>0$, it is eventually $\varepsilon$-close to $1$.
+Hence it converges to $1$.
+\end{example}
+
+\begin{proposition}[Uniqueness of limits]
+\label{prop:6.1.7}
+Let $(a_n)_{n=m}^{\infty}$ be a real sequence, and let $L\ne L'$ be
+two distinct real numbers. Then $(a_n)$ cannot converge to both $L$ and
+$L'$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.limits_unique}
+\leancaption{Lean proof of Proposition 6.1.7 (uniqueness of limits)}
+\begin{leancode}
+-- Lean proof of Proposition 6.1.7 (uniqueness of limits).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Limits are unique (Proposition 6.1.7). -/
+theorem limits_unique {a : ℕ → ℝ} {L L' : ℝ}
+    (hL : ConvergesTo a L) (hL' : ConvergesTo a L') : L = L' := by
+  by_contra hne
+  have hpos : 0 < |L - L'| := abs_pos.mpr (sub_ne_zero.mpr hne)
+  let ε := |L - L'| / 3
+  have hε : 0 < ε := by positivity
+  obtain ⟨N, hN⟩ := hL ε hε
+  obtain ⟨M, hM⟩ := hL' ε hε
+  let n := max N M
+  have hnN : N ≤ n := le_max_left _ _
+  have hnM : M ≤ n := le_max_right _ _
+  have h1 : |a n - L| ≤ ε := hN n hnN
+  have h2 : |a n - L'| ≤ ε := hM n hnM
+  have htri : |L - L'| ≤ |L - a n| + |a n - L'| := by
+    calc
+      |L - L'| = |(L - a n) + (a n - L')| := by ring_nf
+      _ ≤ |L - a n| + |a n - L'| := abs_add_le _ _
+  have hsym : |L - a n| = |a n - L| := abs_sub_comm _ _
+  rw [hsym] at htri
+  have h2ε : |L - L'| ≤ 2 * ε := by linarith
+  have hval : 2 * ε = 2 * |L - L'| / 3 := by
+    dsimp [ε]
+    ring
+  linarith
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Suppose for contradiction that $(a_n)$ converges to both $L$ and $L'$.
+Let $\varepsilon:=|L-L'|/3$. Since $L\ne L'$, we have $\varepsilon>0$.
+Because $(a_n)$ converges to $L$, it is eventually $\varepsilon$-close
+to $L$. Thus there is $N\ge m$ such that $d(a_n,L)\le\varepsilon$ for
+all $n\ge N$. In the same way, there is $M\ge m$ such that
+$d(a_n,L')\le\varepsilon$ for all $n\ge M$.
+
+Let $n_0:=\max(N,M)$. Then $d(a_{n_0},L)\le\varepsilon$ and
+$d(a_{n_0},L')\le\varepsilon$. The triangle inequality gives
+\[
+  |L-L'|\le d(L,a_{n_0})+d(a_{n_0},L')\le 2\varepsilon
+  =\frac{2|L-L'|}{3}.
+\]
+Since $|L-L'|>0$, this is impossible. Thus $(a_n)$ cannot converge to
+both $L$ and $L'$.
+\end{proof}
+
+Now that limits are unique, we can name them.
+
+\begin{definition}[Limits of sequences]
+\label{def:6.1.8}
+If a sequence $(a_n)_{n=m}^{\infty}$ converges to a real number $L$,
+we say that the sequence is \emph{convergent} and that its
+\emph{limit} is $L$. We write
+\[
+  L=\lim_{n\to\infty} a_n
+\]
+for this fact. If $(a_n)$ does not converge to any real number, we say
+that it is \emph{divergent} and we leave $\lim_{n\to\infty} a_n$
+undefined.
+\end{definition}
+
+Proposition~\ref{prop:6.1.7} ensures that a sequence has at most one
+limit. If the limit exists, it is a single real number. Otherwise it is
+undefined.
+
+\begin{remark}
+\label{rem:6.1.9}
+The notation $\lim_{n\to\infty} a_n$ does not show the starting index
+$m$. The starting index does not affect convergence; see
+Exercise~\ref{exr:6.1.3}. Thus in the rest of the chapter we are not
+careful about where a sequence starts.
+\end{remark}
+
+We sometimes write ``$a_n\to x$ as $n\to\infty$'' for ``$(a_n)$
+converges to $x$''. The pieces $a_n\to x$ and $n\to\infty$ have no
+separate meaning. The phrase is only a convention with suggestive
+form.
+
+\begin{remark}
+\label{rem:6.1.10}
+The letter used for the index does not matter. The phrase
+$\lim_{n\to\infty} a_n$ has the same meaning as
+$\lim_{k\to\infty} a_k$. Sometimes we change the index letter to avoid
+a conflict of notation. See Exercise~\ref{exr:6.1.4}.
+\end{remark}
+
+We give a first example of a limit.
+
+\begin{proposition}
+\label{prop:6.1.11}
+We have $\lim_{n\to\infty} 1/n=0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.one_div_nat_tendsto_zero}
+\leancaption{Lean proof of Proposition 6.1.11 ($\lim_{n\to\infty} 1/n = 0$)}
+\begin{leancode}
+-- Lean proof of Proposition 6.1.11 (the limit of 1/n is 0).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- The sequence 1/(n+1) converges to 0 (Proposition 6.1.11). -/
+theorem one_div_nat_tendsto_zero :
+    ConvergesTo (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) 0 := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+  refine ⟨N, ?_⟩
+  intro n hn
+  have hNpos : 0 < (N : ℝ) + 1 := by positivity
+  have hden : 0 < (n : ℝ) + 1 := by positivity
+  have hle : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) := by
+    apply one_div_le_one_div_of_le
+    · exact hNpos
+    · exact_mod_cast Nat.succ_le_succ hn
+  have hlt : 1 / ((N : ℝ) + 1) < ε := by
+    have h1 : (1 : ℝ) < ε * (N : ℝ) := by
+      have := (div_lt_iff₀ hε).mp hN
+      simpa [mul_comm] using this
+    have h2 : (1 : ℝ) < ε * ((N : ℝ) + 1) := by nlinarith
+    exact (div_lt_iff₀ hNpos).mpr h2
+  have habs : |(1 : ℝ) / ((n : ℝ) + 1) - 0| = 1 / ((n : ℝ) + 1) := by
+    rw [sub_zero, abs_of_nonneg]
+    positivity
+  rw [habs]
+  exact le_of_lt (lt_of_le_of_lt hle hlt)
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Let $a_n:=1/n$ for $n\ge 1$. We must show that $(a_n)$ converges to
+$0$. Let $\varepsilon>0$ be a real number. By the Archimedean property
+(Corollary~\ref{cor:5.4.13}), choose a positive integer $N$ with
+$N>1/\varepsilon$. Then $1/N<\varepsilon$. For every $n\ge N$,
+\[
+  |a_n-0|=\frac1n\le\frac1N<\varepsilon.
+\]
+Thus $(a_n)_{n=N}^{\infty}$ is $\varepsilon$-close to $0$. Since
+$\varepsilon$ was arbitrary, $(a_n)$ converges to $0$.
+\end{proof}
+
+\begin{proposition}[Convergent sequences are Cauchy]
+\label{prop:6.1.12}
+Suppose that $(a_n)_{n=m}^{\infty}$ is a convergent sequence of real
+numbers. Then $(a_n)_{n=m}^{\infty}$ is also a Cauchy sequence.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.convergent_isCauchy}
+\leancaption{Lean proof of Proposition 6.1.12 (convergent sequences are Cauchy)}
+\begin{leancode}
+-- Lean proof of Proposition 6.1.12 (convergent sequences are Cauchy).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- A sequence of real numbers is Cauchy when it is eventually
+ε-steady for every ε > 0 (Definition 6.1.3). -/
+def CauchySeqReal (a : ℕ → ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Every convergent sequence is Cauchy (Proposition 6.1.12). -/
+theorem convergent_isCauchy {a : ℕ → ℝ} {L : ℝ}
+    (h : ConvergesTo a L) : CauchySeqReal a := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+  refine ⟨N, ?_⟩
+  intro j k hj hk
+  have hj' : |a j - L| ≤ ε / 2 := hN j hj
+  have hk' : |a k - L| ≤ ε / 2 := hN k hk
+  have htri : |a j - a k| ≤ |a j - L| + |L - a k| := by
+    calc
+      |a j - a k| = |(a j - L) + (L - a k)| := by ring_nf
+      _ ≤ |a j - L| + |L - a k| := abs_add_le _ _
+  have hLk : |L - a k| = |a k - L| := abs_sub_comm _ _
+  rw [hLk] at htri
+  linarith
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Let $L:=\lim_{n\to\infty} a_n$, and let $\varepsilon>0$. By
+convergence, there is $N\ge m$ such that $|a_n-L|\le\varepsilon/2$ for
+all $n\ge N$. For $j,k\ge N$, the triangle inequality gives
+\[
+  |a_j-a_k|\le |a_j-L|+|L-a_k|
+  \le\frac{\varepsilon}{2}+\frac{\varepsilon}{2}
+  =\varepsilon.
+\]
+Thus the sequence is eventually $\varepsilon$-steady for every
+$\varepsilon>0$, so it is Cauchy.
+\end{proof}
+
+\begin{example}
+\label{ex:6.1.13}
+The sequence $1,-1,1,-1,1,-1,\dots$ is not Cauchy, because it is not
+eventually $1$-steady. By Proposition~\ref{prop:6.1.12}, it is not
+convergent.
+\end{example}
+
+\begin{remark}
+\label{rem:6.1.14}
+For a converse to Proposition~\ref{prop:6.1.12}, see
+Theorem~\ref{thm:6.4.18}.
+\end{remark}
+
+Formal limits are now replaced by true limits, as formal subtraction
+was replaced by true subtraction and formal division by true division.
+
+\begin{proposition}[Formal limits are genuine limits]
+\label{prop:6.1.15}
+Suppose that $(a_n)_{n=1}^{\infty}$ is a Cauchy sequence of rational
+numbers. Then $(a_n)$ converges to $\LIM_{n\to\infty} a_n$, that is,
+\[
+  \LIM_{n\to\infty} a_n=\lim_{n\to\infty} a_n.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $L:=\LIM_{n\to\infty} a_n$ and let $\varepsilon>0$ be real. We
+show that $(a_n)$ is eventually $\varepsilon$-close to $L$. Suppose
+for contradiction that it is not. Since $(a_n)$ is Cauchy, it is
+eventually $\varepsilon/2$-steady. Choose $N\ge 1$ such that
+$|a_n-a_m|\le\varepsilon/2$ for all $n,m\ge N$.
+
+For every $n\ge N$, the assumption of non-closeness says that
+$|a_n-L|>\varepsilon$. Thus either $a_n>L+\varepsilon$ or
+$a_n<L-\varepsilon$ (by the order properties of the reals). We cannot
+have both cases among terms $n\ge N$, because then a term above
+$L+\varepsilon$ and a term below $L-\varepsilon$ would differ by more
+than $\varepsilon$, contradicting that the tail is $\varepsilon/2$-steady. Hence
+one case holds for all $n\ge N$. In the first case, $a_n>L+\varepsilon/2$
+for all $n\ge N$, and in the second case $a_n<L-\varepsilon/2$ for all
+$n\ge N$.
+
+If $a_n>L+\varepsilon/2$ for all $n\ge N$, then Exercise~\ref{exr:6.1.6}
+below (or the proof of Exercise~5.4.8) applied to the shifted sequence
+gives $L=\LIM a_n\ge L+\varepsilon/2$, a contradiction. The second case
+similarly gives $L\le L-\varepsilon/2$. Hence $(a_n)$ is eventually
+$\varepsilon$-close to $L$. Since $\varepsilon$ was arbitrary, the
+sequence converges to $L$.
+\end{proof}
+
+\begin{definition}[Bounded sequences]
+\label{def:6.1.16}
+A sequence $(a_n)_{n=m}^{\infty}$ of real numbers is \emph{bounded by
+$M$} when $|a_n|\le M$ for all $n\ge m$. We say that $(a_n)$ is
+\emph{bounded} when it is bounded by some real number $M>0$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter6.BoundedSeq}
+\leancaption{Lean definition of Definition 6.1.16 (bounded sequences)}
+\begin{leancode}
+-- Lean definition of Definition 6.1.16 (bounded sequences).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers is bounded by M when |a n| ≤ M for all
+n (Definition 6.1.16). -/
+def BoundedSeq (a : ℕ → ℝ) : Prop :=
+  ∃ M : ℝ, 0 < M ∧ ∀ n : ℕ, |a n| ≤ M
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+This definition agrees with Definition~5.1.12; see
+Exercise~\ref{exr:6.1.7}. Lemma~\ref{lem:5.1.15} says that every
+Cauchy sequence of rationals is bounded. The same proof works for real
+numbers. Collecting this with Proposition~\ref{prop:6.1.12} gives the
+next result.
+
+\begin{corollary}
+\label{cor:6.1.17}
+Every convergent sequence of real numbers is bounded.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter6.finite_bounded}
+\leancaption{Lean lemma: every finite sequence of reals is bounded}
+\begin{leancode}
+-- Lean lemma: every finite sequence of reals is bounded.
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- Every finite sequence of reals is bounded. -/
+theorem finite_bounded (N : ℕ) (a : ℕ → ℝ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ n < N, |a n| ≤ M := by
+  induction N with
+  | zero =>
+      exact ⟨0, le_refl 0, by intro n hn; exact absurd hn (Nat.not_lt_zero n)⟩
+  | succ N ih =>
+      obtain ⟨M, hM0, hM⟩ := ih
+      refine ⟨max M |a N|, le_trans hM0 (le_max_left _ _), ?_⟩
+      intro n hn
+      have hle : n ≤ N := Nat.lt_succ_iff.mp hn
+      rcases lt_or_eq_of_le hle with h | h
+      · exact le_trans (hM n h) (le_max_left _ _)
+      · rw [h]
+        exact le_max_right _ _
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.bounded_of_convergent}
+\leancaption{Lean proof of Corollary 6.1.17 (every convergent sequence is bounded)}
+\begin{leancode}
+-- Lean proof of Corollary 6.1.17 (every convergent sequence is bounded).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- A sequence of real numbers is bounded by M when |a n| ≤ M for all
+n (Definition 6.1.16). -/
+def BoundedSeq (a : ℕ → ℝ) : Prop :=
+  ∃ M : ℝ, 0 < M ∧ ∀ n : ℕ, |a n| ≤ M
+
+/-- Every finite sequence of reals is bounded. -/
+theorem finite_bounded (N : ℕ) (a : ℕ → ℝ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ n < N, |a n| ≤ M := by
+  induction N with
+  | zero =>
+      exact ⟨0, le_refl 0, by intro n hn; exact absurd hn (Nat.not_lt_zero n)⟩
+  | succ N ih =>
+      obtain ⟨M, hM0, hM⟩ := ih
+      refine ⟨max M |a N|, le_trans hM0 (le_max_left _ _), ?_⟩
+      intro n hn
+      have hle : n ≤ N := Nat.lt_succ_iff.mp hn
+      rcases lt_or_eq_of_le hle with h | h
+      · exact le_trans (hM n h) (le_max_left _ _)
+      · rw [h]
+        exact le_max_right _ _
+
+/-- Every convergent sequence of reals is bounded (Corollary 6.1.17). -/
+theorem bounded_of_convergent {a : ℕ → ℝ} {L : ℝ}
+    (h : ConvergesTo a L) : BoundedSeq a := by
+  obtain ⟨N, hN⟩ := h 1 (by norm_num)
+  obtain ⟨M, hM0, hM⟩ := finite_bounded N a
+  have hTail : ∀ n ≥ N, |a n| ≤ |L| + 1 := by
+    intro n hn
+    have hclose : |a n - L| ≤ 1 := hN n hn
+    calc
+      |a n| = |(a n - L) + L| := by ring_nf
+      _ ≤ |a n - L| + |L| := abs_add_le _ _
+      _ ≤ 1 + |L| := by linarith
+      _ = |L| + 1 := by ring
+  refine ⟨max M (|L| + 1), ?_, ?_⟩
+  · have h2 : (0 : ℝ) < |L| + 1 := by
+      have := abs_nonneg L
+      linarith
+    exact lt_of_lt_of_le h2 (le_max_right _ _)
+  · intro n
+    by_cases hn : n < N
+    · exact le_trans (hM n hn) (le_max_left _ _)
+    · push Not at hn
+      exact le_trans (hTail n hn) (le_max_right _ _)
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{example}
+\label{ex:6.1.18}
+The sequence $1,2,3,4,5,\dots$ is not bounded. Hence it is not
+convergent.
+\end{example}
+
+We now prove the usual limit laws.
+
+\begin{theorem}[Limit laws]
+\label{thm:6.1.19}
+Let $(a_n)_{n=m}^{\infty}$ and $(b_n)_{n=m}^{\infty}$ be convergent
+sequences of real numbers. Let $x:=\lim_{n\to\infty} a_n$ and
+$y:=\lim_{n\to\infty} b_n$.
+\begin{enumerate}[label=(\alph*)]
+  \item The sequence $(a_n+b_n)_{n=m}^{\infty}$ converges to $x+y$:
+        \[
+          \lim_{n\to\infty}(a_n+b_n)
+          =\lim_{n\to\infty} a_n+\lim_{n\to\infty} b_n.
+        \]
+  \item The sequence $(a_nb_n)_{n=m}^{\infty}$ converges to $xy$:
+        \[
+          \lim_{n\to\infty}(a_nb_n)
+          =\Big(\lim_{n\to\infty} a_n\Big)\Big(\lim_{n\to\infty} b_n\Big).
+        \]
+  \item For every real number $c$, the sequence $(ca_n)_{n=m}^{\infty}$
+        converges to $cx$:
+        \[
+          \lim_{n\to\infty}(ca_n)=c\lim_{n\to\infty} a_n.
+        \]
+  \item The sequence $(a_n-b_n)_{n=m}^{\infty}$ converges to $x-y$:
+        \[
+          \lim_{n\to\infty}(a_n-b_n)
+          =\lim_{n\to\infty} a_n-\lim_{n\to\infty} b_n.
+        \]
+  \item Suppose that $y\ne 0$ and that $b_n\ne 0$ for all $n\ge m$.
+        Then $(b_n^{-1})_{n=m}^{\infty}$ converges to $y^{-1}$:
+        \[
+          \lim_{n\to\infty} b_n^{-1}
+          =\Big(\lim_{n\to\infty} b_n\Big)^{-1}.
+        \]
+  \item Suppose that $y\ne 0$ and that $b_n\ne 0$ for all $n\ge m$.
+        Then $(a_n/b_n)_{n=m}^{\infty}$ converges to $x/y$:
+        \[
+          \lim_{n\to\infty}\frac{a_n}{b_n}
+          =\frac{\lim_{n\to\infty} a_n}{\lim_{n\to\infty} b_n}.
+        \]
+  \item The sequence $(\max(a_n,b_n))_{n=m}^{\infty}$ converges to
+        $\max(x,y)$:
+        \[
+          \lim_{n\to\infty}\max(a_n,b_n)
+          =\max\Big(\lim_{n\to\infty} a_n,\lim_{n\to\infty} b_n\Big).
+        \]
+  \item The sequence $(\min(a_n,b_n))_{n=m}^{\infty}$ converges to
+        $\min(x,y)$:
+        \[
+          \lim_{n\to\infty}\min(a_n,b_n)
+          =\min\Big(\lim_{n\to\infty} a_n,\lim_{n\to\infty} b_n\Big).
+        \]
+\end{enumerate}
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter6.limit_add}
+\leancaption{Lean proof of Theorem 6.1.19(a) (limit of a sum)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(a) (limit of a sum).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (a) The limit of a sum is the sum of the limits (Theorem 6.1.19(a)). -/
+theorem limit_add {a b : ℕ → ℝ} {x y : ℝ}
+    (ha : ConvergesTo a x) (hb : ConvergesTo b y) :
+    ConvergesTo (fun n => a n + b n) (x + y) := by
+  rw [convergesTo_iff_tendsto] at ha hb ⊢
+  exact ha.add hb
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.limit_mul}
+\leancaption{Lean proof of Theorem 6.1.19(b) (limit of a product)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(b) (limit of a product).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (b) The limit of a product is the product of the limits
+(Theorem 6.1.19(b)). -/
+theorem limit_mul {a b : ℕ → ℝ} {x y : ℝ}
+    (ha : ConvergesTo a x) (hb : ConvergesTo b y) :
+    ConvergesTo (fun n => a n * b n) (x * y) := by
+  rw [convergesTo_iff_tendsto] at ha hb ⊢
+  exact ha.mul hb
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.limit_const_mul}
+\leancaption{Lean proof of Theorem 6.1.19(c) (limit of a constant multiple)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(c) (limit of a constant multiple).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (c) A constant multiple of a sequence converges to the constant
+multiple of the limit (Theorem 6.1.19(c)). -/
+theorem limit_const_mul {a : ℕ → ℝ} {x : ℝ} (c : ℝ)
+    (ha : ConvergesTo a x) :
+    ConvergesTo (fun n => c * a n) (c * x) := by
+  rw [convergesTo_iff_tendsto] at ha ⊢
+  exact ha.const_mul c
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.limit_sub}
+\leancaption{Lean proof of Theorem 6.1.19(d) (limit of a difference)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(d) (limit of a difference).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (d) The limit of a difference is the difference of the limits
+(Theorem 6.1.19(d)). -/
+theorem limit_sub {a b : ℕ → ℝ} {x y : ℝ}
+    (ha : ConvergesTo a x) (hb : ConvergesTo b y) :
+    ConvergesTo (fun n => a n - b n) (x - y) := by
+  rw [convergesTo_iff_tendsto] at ha hb ⊢
+  exact ha.sub hb
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.limit_inv}
+\leancaption{Lean proof of Theorem 6.1.19(e) (limit of a reciprocal)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(e) (limit of a reciprocal).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (e) The limit of a reciprocal is the reciprocal of the limit
+(Theorem 6.1.19(e)). -/
+theorem limit_inv {a : ℕ → ℝ} {x : ℝ}
+    (ha : ConvergesTo a x) (hx : x ≠ 0) :
+    ConvergesTo (fun n => (a n)⁻¹) x⁻¹ := by
+  rw [convergesTo_iff_tendsto] at ha ⊢
+  exact ha.inv₀ hx
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.limit_div}
+\leancaption{Lean proof of Theorem 6.1.19(f) (limit of a quotient)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(f) (limit of a quotient).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (f) The limit of a quotient is the quotient of the limits
+(Theorem 6.1.19(f)). -/
+theorem limit_div {a b : ℕ → ℝ} {x y : ℝ}
+    (ha : ConvergesTo a x) (hb : ConvergesTo b y) (hy : y ≠ 0) :
+    ConvergesTo (fun n => a n / b n) (x / y) := by
+  rw [convergesTo_iff_tendsto] at ha hb ⊢
+  exact ha.div hb hy
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.limit_max}
+\leancaption{Lean proof of Theorem 6.1.19(g) (limit of a maximum)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(g) (limit of a maximum).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (g) The limit of the maximum is the maximum of the limits
+(Theorem 6.1.19(g)). -/
+theorem limit_max {a b : ℕ → ℝ} {x y : ℝ}
+    (ha : ConvergesTo a x) (hb : ConvergesTo b y) :
+    ConvergesTo (fun n => max (a n) (b n)) (max x y) := by
+  rw [convergesTo_iff_tendsto] at ha hb ⊢
+  exact ha.max hb
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.limit_min}
+\leancaption{Lean proof of Theorem 6.1.19(h) (limit of a minimum)}
+\begin{leancode}
+-- Lean proof of Theorem 6.1.19(h) (limit of a minimum).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- (h) The limit of the minimum is the minimum of the limits
+(Theorem 6.1.19(h)). -/
+theorem limit_min {a b : ℕ → ℝ} {x y : ℝ}
+    (ha : ConvergesTo a x) (hb : ConvergesTo b y) :
+    ConvergesTo (fun n => min (a n) (b n)) (min x y) := by
+  rw [convergesTo_iff_tendsto] at ha hb ⊢
+  exact ha.min hb
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Throughout, let $\varepsilon>0$.
+
+\emph{(a)} Choose $N_1\ge m$ with $|a_n-x|\le\varepsilon/2$ for
+$n\ge N_1$. Choose $N_2\ge m$ with $|b_n-y|\le\varepsilon/2$ for
+$n\ge N_2$. Let $N:=\max(N_1,N_2)$. For $n\ge N$,
+\[
+  |(a_n+b_n)-(x+y)|
+  \le |a_n-x|+|b_n-y|
+  \le\varepsilon.
+\]
+Hence $a_n+b_n\to x+y$.
+
+\emph{(c)} Take $b_n:=c$ for all $n$. The constant sequence converges
+to $c$: for every $\varepsilon>0$, $|c-c|=0\le\varepsilon$. Thus (b)
+with this sequence gives $ca_n\to cx$. Alternatively, the same
+$\varepsilon/|c|$ argument works directly.
+
+\emph{(b)} Since $(a_n)$ converges, it is bounded by some $A\ge 0$
+(Corollary~\ref{cor:6.1.17}). Choose $N_1\ge m$ with
+$|b_n-y|\le\varepsilon/(2(A+1))$ for $n\ge N_1$. Choose $N_2\ge m$ with
+$|a_n-x|\le\varepsilon/(2(|y|+1))$ for $n\ge N_2$. Let
+$N:=\max(N_1,N_2)$. For $n\ge N$,
+\begin{align*}
+  |a_nb_n-xy|
+  &=|a_n(b_n-y)+(a_n-x)y|\\
+  &\le |a_n|\,|b_n-y|+|a_n-x|\,|y|\\
+  &\le A\frac{\varepsilon}{2(A+1)}
+     +|y|\frac{\varepsilon}{2(|y|+1)}
+  <\varepsilon.
+\end{align*}
+Hence $a_nb_n\to xy$.
+
+\emph{(d)} Apply (a) to $(a_n)$ and $(-b_n)$. Part (c) shows that
+$-b_n\to -y$. Thus $a_n-b_n=a_n+(-b_n)\to x+(-y)=x-y$.
+
+\emph{(e)} First we show that $(b_n)$ is bounded away from zero.
+Since $b_n\to y\ne 0$, choose $N_0\ge m$ such that
+$|b_n-y|\le |y|/2$ for $n\ge N_0$. Then for $n\ge N_0$,
+\[
+  |b_n|\ge |y|-|b_n-y|\ge |y|/2.
+\]
+The finite list $b_m,\dots,b_{N_0-1}$ consists of non-zero numbers (by
+hypothesis). Let $c>0$ be the minimum of $|y|/2$ and the absolute
+values of this finite list. Then $|b_n|\ge c$ for all $n\ge m$.
+
+Now let $\varepsilon>0$. Choose $N\ge m$ such that
+$|b_n-y|\le \varepsilon c|y|$ for all $n\ge N$. For such $n$,
+\[
+  \left|\frac1{b_n}-\frac1y\right|
+  =\frac{|y-b_n|}{|b_n||y|}
+  \le\frac{\varepsilon c|y|}{c|y|}
+  =\varepsilon.
+\]
+Hence $b_n^{-1}\to y^{-1}$.
+
+\emph{(f)} By (e), $b_n^{-1}\to y^{-1}$. By (b),
+$a_nb_n^{-1}\to x y^{-1}=x/y$.
+
+\emph{(g)} For all real $u,v$,
+\[
+  \max(u,v)=\frac{u+v+|u-v|}{2}.
+\]
+The sequence $a_n-b_n$ converges to $x-y$ by (d). Also
+\[
+  \big||a_n-b_n|-|x-y|\big|\le |(a_n-b_n)-(x-y)|
+\]
+by the reverse triangle inequality. Hence $|a_n-b_n|\to|x-y|$.
+Now (a), (c), and (d) give
+\[
+  \max(a_n,b_n)
+  =\frac{a_n+b_n+|a_n-b_n|}{2}
+  \longrightarrow
+  \frac{x+y+|x-y|}{2}
+  =\max(x,y).
+\]
+
+\emph{(h)} Use $\min(u,v)=\frac{u+v-|u-v|}{2}$ and the same
+argument as in (g).
+\end{proof}
+
+\begin{exercise}
+\label{exr:6.1.1}
+Let $(a_n)_{n=0}^{\infty}$ be a sequence of real numbers such that
+$a_{n+1}>a_n$ for every natural number $n$. Prove that if $m>n$ are
+natural numbers, then $a_m>a_n$. Such sequences are called strictly
+increasing.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.2}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers and let $L$
+be a real number. Show that $(a_n)$ converges to $L$ if and only if,
+given any real $\varepsilon>0$, one can find $N\ge m$ such that
+$|a_n-L|\le\varepsilon$ for all $n\ge N$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.3}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers, let $c$ be a
+real number, and let $m'\ge m$ be an integer. Show that $(a_n)_{n=m}^{\infty}$
+converges to $c$ if and only if $(a_n)_{n=m'}^{\infty}$ converges to
+$c$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.4}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers, let $c$ be a
+real number, and let $k\ge 0$ be an integer. Show that
+$(a_n)_{n=m}^{\infty}$ converges to $c$ if and only if
+$(a_{n+k})_{n=m}^{\infty}$ converges to $c$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.5}
+Prove Proposition~\ref{prop:6.1.12}. Use the triangle inequality.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.6}
+Prove Proposition~\ref{prop:6.1.15}, using the following outline. Let
+$(a_n)$ be a Cauchy sequence of rationals and write
+$L:=\LIM a_n$. Let $\varepsilon>0$. Assume for contradiction that
+$(a_n)$ is not eventually $\varepsilon$-close to $L$. Use this and
+the Cauchy property to show that there is $N$ such that either
+$a_n>L+\varepsilon/2$ for all $n\ge N$, or $a_n<L-\varepsilon/2$ for
+all $n\ge N$. Then use Exercise~5.4.8.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.7}
+Show that Definition~\ref{def:6.1.16} agrees with Definition~5.1.12.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.8}
+Prove Theorem~\ref{thm:6.1.19}. You may use some parts to prove others:
+(b) gives (c); (a) and (c) give (d); (b) and (e) give (f). For (e),
+first prove that a sequence of non-zero numbers with a non-zero limit
+is bounded away from zero.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.9}
+Explain why Theorem~\ref{thm:6.1.19}(f) fails when the limit of the
+denominator is $0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.1.10}
+Show that the notion of equivalent Cauchy sequence in Definition~5.2.6
+does not change if $\varepsilon$ must be a positive real instead of a
+positive rational. More precisely, let $(a_n)_{n=0}^{\infty}$ and
+$(b_n)_{n=0}^{\infty}$ be sequences of reals. Show that they are
+eventually $\varepsilon$-close for every rational $\varepsilon>0$ if
+and only if they are eventually $\varepsilon$-close for every real
+$\varepsilon>0$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:6.1.1}.} Use induction on $m-n$.
+If $m=n+1$, the claim is the hypothesis. If $m>n+1$, then
+$m-1>n$, so $a_{m-1}>a_n$ by induction, and $a_m>a_{m-1}>a_n$.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.2}.} This is the definition
+spelled out. The phrase ``eventually $\varepsilon$-close to $L$''
+means exactly that there is $N\ge m$ with $|a_n-L|\le\varepsilon$ for
+all $n\ge N$.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.3}.} If a sequence is
+eventually $\varepsilon$-close to $c$, then so is any tail, because a
+threshold $N$ that works for the whole sequence also works for the
+tail. Conversely, if the tail starting at $m'$ is eventually
+$\varepsilon$-close to $c$, then the whole sequence is eventually
+$\varepsilon$-close with threshold
+$N':=\max(N,m')$. The same two implications work for all
+$\varepsilon>0$.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.4}.} Apply
+Exercise~\ref{exr:6.1.3} with $m'=m+k$, or check the definitions
+directly. The sequence $(a_{n+k})$ is the tail of $(a_n)$ up to a
+renaming of indices.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.5}.} This is the proof of
+Proposition~\ref{prop:6.1.12}. Choose $N$ from the convergence
+condition with $\varepsilon/2$. Then use the triangle inequality.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.6}.} This is the proof of
+Proposition~\ref{prop:6.1.15}. If the sequence is not eventually
+$\varepsilon$-close to $L$, then for every $N$ some term has distance
+more than $\varepsilon$ from $L$. The fact that the sequence is eventually
+$\varepsilon/2$-steady forces all tail terms to be on the same side of $L$. Then
+Exercise~5.4.8 gives a contradiction.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.7}.} A rational bound $M\ge 0$
+is a real bound. Conversely, if $|a_n|\le M$ for a real $M\ge 0$, use
+Proposition~\ref{prop:5.4.12} to find an integer bound $N\ge M$. Then
+$|a_n|\le N$. Thus the two notions give the same bounded sequences.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.8}.} The proof of
+Theorem~\ref{thm:6.1.19} above gives all eight parts. Part (e) uses
+the bounded away from zero estimate. Parts (g) and (h) use the
+identities $\max(u,v)=(u+v+|u-v|)/2$ and
+$\min(u,v)=(u+v-|u-v|)/2$.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.9}.} Let $a_n:=1$ and
+$b_n:=1/n$ for $n\ge 1$. Then $a_n\to 1$ and $b_n\to 0$, while
+$a_n/b_n=n\to\infty$ does not converge. So the quotient law needs
+$y\ne 0$.
+
+\textbf{Answer to Exercise~\ref{exr:6.1.10}.} Rational positive
+$\varepsilon$ are a subset of real positive $\varepsilon$, so one
+direction is immediate. Conversely, suppose the sequences are
+eventually $\varepsilon$-close for every rational $\varepsilon>0$.
+Given a real $\varepsilon>0$, choose a rational $\varepsilon'$ with
+$0<\varepsilon'<\varepsilon$ by Proposition~\ref{prop:5.4.12}. Then
+the sequences are eventually $\varepsilon'$-close, hence eventually
+$\varepsilon$-close.
+
+\section{The Extended Real Number System}
+\label{sec:6.2}
+\setcounter{exercise}{0}
+
+Some sequences do not converge to any real number but appear to
+approach $+\infty$ or $-\infty$. For example, $1,2,3,4,5,\dots$ should
+approach $+\infty$, while $-1,-2,-3,-4,\dots$ should approach
+$-\infty$. The sequence $1,-1,1,-1,\dots$ does not seem to converge
+at all, though it has $+1$ and $-1$ as limit points. The sequence
+$1,-2,3,-4,5,-6,\dots$ approaches neither a real number nor $+\infty$
+nor $-\infty$. We make this precise with the extended real number
+system.
+
+\begin{definition}[Extended real number system]
+\label{def:6.2.1}
+The \emph{extended real number system} $\mathbb{R}^*$ is the real line
+$\mathbb{R}$ with two additional elements attached, called $+\infty$
+and $-\infty$. These elements are distinct from each other and from
+every real number. An extended real number $x$ is \emph{finite} when it
+is a real number, and \emph{infinite} when it equals $+\infty$ or
+$-\infty$.
+\end{definition}
+
+At present $+\infty$ and $-\infty$ have no meaning except equality and
+inequality. Their construction is not important. For example, one can
+set $+\infty:=\{\mathbb{R}\}$ and
+$-\infty:=\{\mathbb{R}\cup\{\infty\}\}$ if desired. We now define
+negation and order on $\mathbb{R}^*$.
+
+\begin{definition}[Negation of extended reals]
+\label{def:6.2.2}
+We extend negation $x\mapsto -x$ from $\mathbb{R}$ to $\mathbb{R}^*$
+by setting $- (+\infty):=-\infty$ and $- (-\infty):=+\infty$.
+\end{definition}
+
+Thus every extended real number $x$ has a negation, and $-(-x)=x$.
+
+\begin{definition}[Ordering of extended reals]
+\label{def:6.2.3}
+Let $x$ and $y$ be extended real numbers. We say that $x\le y$ when
+one of the following three statements is true:
+\begin{enumerate}[label=(\alph*)]
+  \item $x$ and $y$ are real numbers, and $x\le y$ as real numbers;
+  \item $y=+\infty$;
+  \item $x=-\infty$.
+\end{enumerate}
+We say that $x<y$ when $x\le y$ and $x\ne y$. We also write $x<y$ as
+$y>x$, and $x\le y$ as $y\ge x$.
+\end{definition}
+
+\begin{example}
+\label{ex:6.2.4}
+We have $3\le 5$, $3<+\infty$, and $-\infty<+\infty$, but $3\not\le
+-\infty$.
+\end{example}
+
+\begin{proposition}
+\label{prop:6.2.5}
+Let $x,y,z$ be extended real numbers. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item (Reflexivity) $x\le x$.
+  \item (Three cases) Exactly one of $x<y$, $x=y$, or $x>y$ is true.
+  \item (Transitivity) If $x\le y$ and $y\le z$, then $x\le z$.
+  \item (Negation reverses order) If $x\le y$, then $-y\le -x$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.ereal_order_properties}
+\leancaption{Lean proof of Proposition 6.2.5 (order properties of extended reals)}
+\begin{leancode}
+-- Lean proof of Proposition 6.2.5 (order properties of extended reals).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- Order properties of the extended real number system
+(Proposition 6.2.5). -/
+theorem ereal_order_properties (x y z : EReal) :
+    x ≤ x ∧ (x < y ∨ x = y ∨ y < x) ∧
+      (x ≤ y → y ≤ z → x ≤ z) ∧ (x ≤ y → -y ≤ -x) := by
+  refine ⟨le_refl x, ?_, ?_, ?_⟩
+  · rcases lt_trichotomy x y with h | h | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr h)
+  · intro hxy hyz
+    exact le_trans hxy hyz
+  · intro hxy
+    exact (EReal.neg_le_neg_iff (a := y) (b := x)).mpr hxy
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Parts (a) and (b) follow directly from the definitions. For real
+numbers they are the real order laws. For infinite values one checks
+each of the cases $x,y\in\{+\infty,-\infty\}$.
+
+For (c), if $x$ and $z$ are real and $y$ is real, this is the real
+order property. If $x=-\infty$, then $x\le z$ by case (c) of
+Definition~\ref{def:6.2.3}. If $z=+\infty$, then $x\le z$ by case
+(b). The remaining cases have $x$ and $z$ real and $y=\pm\infty$; then
+one of the hypotheses forces $x=-\infty$ or $z=+\infty$, so the
+conclusion is again one of the last two cases.
+
+For (d), check the cases. If both are real, use real order. If $y=+\infty$,
+then $x\le y$ always holds, and $-y=-\infty\le -x$ holds by case (c).
+If $x=-\infty$, then $-x=+\infty$, and $-y\le+\infty$ holds by case
+(b). This proves the claim.
+\end{proof}
+
+One could also define addition and multiplication on $\mathbb{R}^*$.
+This is risky because the usual algebra laws fail. For example, it
+seems reasonable to set $+\infty+5=+\infty$ and $+\infty+3=+\infty$.
+Then $+\infty+5=+\infty+3$, while $5\ne 3$, so cancellation fails. We
+therefore define no arithmetic operations except negation and order.
+
+We defined the supremum of a set of reals in Section~5.5. That
+supremum was a real number or one of $\pm\infty$. We now extend the
+notion to subsets of $\mathbb{R}^*$.
+
+\begin{definition}[Supremum of sets of extended reals]
+\label{def:6.2.6}
+Let $E$ be a subset of $\mathbb{R}^*$. We define its \emph{supremum}
+$\sup(E)$ by the following rule.
+\begin{enumerate}[label=(\alph*)]
+  \item If $E\subseteq\mathbb{R}$, then $\sup(E)$ is the supremum from
+        Definition~\ref{def:5.5.10}.
+  \item If $+\infty\in E$, then $\sup(E):=+\infty$.
+  \item If $+\infty\notin E$ and $-\infty\in E$, then
+        $\sup(E):=\sup(E\setminus\{-\infty\})$.
+\end{enumerate}
+We define the \emph{infimum} $\inf(E)$ by
+\[
+  \inf(E):=-\sup(-E),
+  \qquad -E:=\{-x:x\in E\}.
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:6.2.7}
+Let $E:=\{-1,-2,-3,-4,\dots\}\cup\{-\infty\}$. Then
+\[
+  \sup(E)=\sup(E\setminus\{-\infty\})=-1,
+\]
+while
+\[
+  \inf(E)=-\sup(-E)=-(+\infty)=-\infty.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:6.2.8}
+The set $\{0.9,0.99,0.999,0.9999,\dots\}$ has infimum $0.9$ and
+supremum $1$. The supremum does not belong to the set, but it is
+``touching'' the set from the right.
+\end{example}
+
+\begin{example}
+\label{ex:6.2.9}
+The set $\{1,2,3,4,5,\dots\}$ has infimum $1$ and supremum $+\infty$.
+\end{example}
+
+\begin{example}
+\label{ex:6.2.10}
+Let $E=\emptyset$. Then $\sup(E)=-\infty$ and $\inf(E)=+\infty$.
+This is the only case in which the supremum is less than the infimum.
+\end{example}
+
+We can picture the supremum of $E$ as follows. Imagine the real line
+with $+\infty$ on the far right and $-\infty$ on the far left. A moving
+wall starts at $+\infty$ and moves left until the set $E$ stops it.
+The stopping point is the supremum of $E$. A second wall starts at
+$-\infty$ and moves right until $E$ stops it. The stopping point is
+the infimum of $E$. When $E$ is empty, the two walls pass through each
+other: the first stops at $-\infty$ and the second at $+\infty$.
+
+The following theorem justifies the names ``least upper bound'' and
+``greatest lower bound''.
+
+\begin{theorem}
+\label{thm:6.2.11}
+Let $E$ be a subset of $\mathbb{R}^*$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item For every $x\in E$ we have $x\le\sup(E)$ and $x\ge\inf(E)$.
+  \item If $M\in\mathbb{R}^*$ is an upper bound for $E$, that is,
+        $x\le M$ for all $x\in E$, then $\sup(E)\le M$.
+  \item If $M\in\mathbb{R}^*$ is a lower bound for $E$, that is,
+        $x\ge M$ for all $x\in E$, then $\inf(E)\ge M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove (a) and (b) by cases from Definition~\ref{def:6.2.6}. Part
+(c) follows from (a) and (b) applied to $-E$, using the identity
+$\inf(E)=-\sup(-E)$.
+
+If $+\infty\in E$, then $\sup(E)=+\infty$. Thus every $x\in E$
+satisfies $x\le+\infty$, and every upper bound $M$ lies in
+$\mathbb{R}^*$, so $M\le+\infty$. Hence (a) and (b) hold.
+
+Suppose $+\infty\notin E$ and $-\infty\in E$. Set
+$E':=E\setminus\{-\infty\}$. Then $E'\subseteq\mathbb{R}$ and
+$\sup(E)=\sup(E')$ by case (c). For $x=-\infty$, we have
+$-\infty\le\sup(E')$ by case (c) of Definition~\ref{def:6.2.3}. For
+$x\in E'$, the real least upper bound property gives
+$x\le\sup(E')$. If $M$ is an upper bound for $E$, then $M$ is an upper
+bound for $E'$. If $M$ is real or $+\infty$, the real supremum
+property (or case (b)) gives $\sup(E')\le M$. If $M=-\infty$, then
+$E$ has no finite elements, so $E'\subseteq\emptyset$, and
+$\sup(E)=-\infty\le M$. Thus (a) and (b) hold in this case too.
+
+Finally, if $E\subseteq\mathbb{R}$, the claims are the real least
+upper bound property, together with the cases for the empty set and
+unbounded sets from Definition~5.5.10. This completes the proof.
+\end{proof}
+
+\begin{exercise}
+\label{exr:6.2.1}
+Prove Proposition~\ref{prop:6.2.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.2.2}
+Prove Theorem~\ref{thm:6.2.11}. Break into cases according to whether
+$+\infty$ or $-\infty$ belongs to $E$. You may use
+Definition~5.5.10 when $E$ contains only real numbers.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:6.2.1}.} The proof is the proof of
+Proposition~\ref{prop:6.2.5}. For real numbers use
+Proposition~5.4.7. For infinite values check the cases. For negation,
+use $-(\pm\infty)=\mp\infty$.
+
+\textbf{Answer to Exercise~\ref{exr:6.2.2}.} The proof is the proof of
+Theorem~\ref{thm:6.2.11}. If $+\infty\in E$, both claims are
+immediate. If $+\infty\notin E$ and $-\infty\in E$, remove $-\infty$
+and use Definition~5.5.10. For $E\subseteq\mathbb{R}$, use the real
+least upper bound property. The infimum claims follow by applying the
+supremum claims to $-E$.
+
+\section{Suprema and Infima of Sequences}
+\label{sec:6.3}
+\setcounter{exercise}{0}
+
+We now define the supremum and infimum of a sequence.
+
+\begin{definition}[Suprema and infima of sequences]
+\label{def:6.3.1}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers. We define
+$\sup(a_n)_{n=m}^{\infty}$ to be the supremum of the set
+$\{a_n:n\ge m\}$, and $\inf(a_n)_{n=m}^{\infty}$ to be the infimum
+of the same set.
+\end{definition}
+
+\begin{remark}
+\label{rem:6.3.2}
+The quantities $\sup(a_n)_{n=m}^{\infty}$ and
+$\inf(a_n)_{n=m}^{\infty}$ are also written
+$\sup_{n\ge m} a_n$ and $\inf_{n\ge m} a_n$.
+\end{remark}
+
+\begin{example}
+\label{ex:6.3.3}
+Let $a_n:=(-1)^n$. The sequence $a_1,a_2,\dots$ is
+$-1,1,-1,1,\dots$. The set $\{a_n:n\ge 1\}$ is $\{-1,1\}$. Hence
+$\sup(a_n)=1$ and $\inf(a_n)=-1$.
+\end{example}
+
+\begin{example}
+\label{ex:6.3.4}
+Let $a_n:=1/n$. The set $\{a_n:n\ge 1\}$ is
+$\{1,1/2,1/3,1/4,\dots\}$. Thus $\sup(a_n)=1$ and $\inf(a_n)=0$
+(Exercise~\ref{exr:6.3.1}). The infimum is not a member of the
+sequence, although the sequence comes close to it later. So the
+infimum is not always the smallest term, and the supremum is not
+always the largest term.
+\end{example}
+
+\begin{example}
+\label{ex:6.3.5}
+Let $a_n:=n$. The set $\{a_n:n\ge 1\}$ is the positive integers.
+Thus $\sup(a_n)=+\infty$ and $\inf(a_n)=1$.
+\end{example}
+
+As the last example shows, the supremum or infimum of a sequence can
+be $+\infty$ or $-\infty$. If a sequence $(a_n)$ is bounded by $M$,
+then all terms lie between $-M$ and $M$. Thus the set
+$\{a_n:n\ge m\}$ has upper bound $M$ and lower bound $-M$. Since it
+is non-empty, its supremum and infimum are real numbers.
+
+\begin{proposition}[Least upper bound property]
+\label{prop:6.3.6}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers, and let
+$x:=\sup(a_n)_{n=m}^{\infty}$ in $\mathbb{R}^*$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item $a_n\le x$ for all $n\ge m$.
+  \item If $M\in\mathbb{R}^*$ is an upper bound for the sequence,
+        that is, $a_n\le M$ for all $n\ge m$, then $x\le M$.
+  \item For every extended real number $y$ with $y<x$, there is some
+        $n\ge m$ with $y<a_n\le x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts (a) and (b) follow from Theorem~\ref{thm:6.2.11}, because
+$x=\sup E$ for $E=\{a_n:n\ge m\}$.
+
+For (c), suppose $y<x$. If no $n\ge m$ had $y<a_n\le x$, then every
+$a_n$ would satisfy $a_n\le y$, since (a) gives $a_n\le x$. Then $y$
+would be an upper bound for $E$. By (b), $x\le y$, contradicting
+$y<x$. Thus some $n\ge m$ has $y<a_n\le x$.
+\end{proof}
+
+\begin{remark}
+\label{rem:6.3.7}
+There is a corresponding proposition for infima with all order signs
+reversed. The proof is the same.
+\end{remark}
+
+We now apply suprema and infima. Every convergent sequence is bounded
+by Corollary~\ref{cor:6.1.17}. Is every bounded sequence convergent?
+No: the sequence $1,-1,1,-1,\dots$ is bounded but not Cauchy, so it
+does not converge. If the sequence is also monotone, then it does
+converge.
+
+\begin{proposition}[Monotone bounded sequences converge]
+\label{prop:6.3.8}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers with a
+finite upper bound $M\in\mathbb{R}$. Suppose that $(a_n)$ is
+increasing, that is, $a_{n+1}\ge a_n$ for all $n\ge m$. Then
+$(a_n)$ is convergent, and
+\[
+  \lim_{n\to\infty} a_n=\sup(a_n)_{n=m}^{\infty}\le M.
+\]
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.monotone_bounded_converges}
+\leancaption{Lean proof of Proposition 6.3.8 (monotone bounded sequences converge)}
+\begin{leancode}
+-- Lean proof of Proposition 6.3.8 (monotone bounded sequences converge).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- A monotone bounded sequence converges to its supremum
+(Proposition 6.3.8). -/
+theorem monotone_bounded_converges {a : ℕ → ℝ} (hmono : Monotone a)
+    (hbdd : BddAbove (Set.range a)) :
+    ConvergesTo a (⨆ n, a n) := by
+  rw [convergesTo_iff_tendsto]
+  exact tendsto_atTop_ciSup hmono hbdd
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Let $E:=\{a_n:n\ge m\}$. Then $E$ is non-empty and has upper bound
+$M$. Let $L:=\sup(E)$. By Proposition~6.3.6, $L$ is a finite real
+number and $a_n\le L$ for all $n\ge m$.
+
+Let $\varepsilon>0$. Since $L-\varepsilon<L$, part (c) of
+Proposition~\ref{prop:6.3.6} gives some $n_0\ge m$ with
+$L-\varepsilon<a_{n_0}\le L$. For every $n\ge n_0$, the increasing property gives
+$a_{n_0}\le a_n$. Hence
+\[
+  L-\varepsilon<a_{n_0}\le a_n\le L.
+\]
+Thus $|a_n-L|\le\varepsilon$ for all $n\ge n_0$. Since
+$\varepsilon$ was arbitrary, $a_n\to L$. Also $L\le M$ by part (b)
+of Proposition~\ref{prop:6.3.6}.
+\end{proof}
+
+Similarly, if a sequence is bounded below and decreasing
+($a_{n+1}\le a_n$), then it converges to its infimum. A sequence is
+said to be \emph{monotone} when it is either increasing or decreasing.
+By Proposition~\ref{prop:6.3.8} and Corollary~\ref{cor:6.1.17}, a
+monotone sequence converges exactly when it is bounded.
+
+\begin{example}
+\label{ex:6.3.9}
+The sequence
+\[
+  3,\ 3.1,\ 3.14,\ 3.141,\ 3.1415,\ \dots
+\]
+is increasing and bounded above by $4$. By
+Proposition~\ref{prop:6.3.8}, it has a limit, and the limit is a real
+number at most $4$.
+\end{example}
+
+Proposition~\ref{prop:6.3.8} says that the limit of a monotone
+sequence exists, but it does not say what the limit is. With extra
+work one can often find the limit once one knows it exists.
+
+\begin{proposition}
+\label{prop:6.3.10}
+Let $0<x<1$. Then $\lim_{n\to\infty} x^n=0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.pow_tendsto_zero}
+\leancaption{Lean proof of Proposition 6.3.10 ($x^n \to 0$ for $0 < x < 1$)}
+\begin{leancode}
+-- Lean proof of Proposition 6.3.10 (x^n tends to 0 for 0 < x < 1).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- For 0 < x < 1, the powers x^n converge to 0
+(Proposition 6.3.10). -/
+theorem pow_tendsto_zero {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
+    ConvergesTo (fun n : ℕ => x ^ n) 0 := by
+  rw [convergesTo_iff_tendsto]
+  exact tendsto_pow_atTop_nhds_zero_of_lt_one (le_of_lt hx0) hx1
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Since $0<x<1$, the sequence $(x^n)_{n=1}^{\infty}$ is decreasing. For
+example, $x^{n+1}=x\cdot x^n<x^n$. It is bounded below by $0$. By
+Proposition~\ref{prop:6.3.8} for decreasing sequences, the sequence
+converges to some limit $L\ge 0$.
+
+Since $x^{n+1}=x\cdot x^n$, the limit laws
+(Theorem~\ref{thm:6.1.19}) give $x^{n+1}\to xL$. But
+$(x^{n+1})_{n=1}^{\infty}$ is the same sequence as
+$(x^n)_{n=2}^{\infty}$ shifted by one place. Shifting does not change
+the limit; see Exercise~\ref{exr:6.1.4}. Thus $xL=L$. Since $x\ne 1$,
+this gives $L=0$. Hence $x^n\to 0$.
+\end{proof}
+
+This proof fails when $x>1$; see Exercise~\ref{exr:6.3.4}.
+
+\begin{exercise}
+\label{exr:6.3.1}
+Verify the claim in Example~\ref{ex:6.3.4}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.3.2}
+Prove Proposition~\ref{prop:6.3.6}. Use
+Theorem~\ref{thm:6.2.11}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.3.3}
+Prove Proposition~\ref{prop:6.3.8}. Use
+Proposition~\ref{prop:6.3.6} and the assumption that $(a_n)$ is
+increasing to show that $a_n\to\sup(a_n)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.3.4}
+Explain why Proposition~\ref{prop:6.3.10} fails when $x>1$. In fact,
+show that $(x^n)_{n=1}^{\infty}$ diverges when $x>1$. Prove by
+contradiction and use $(1/x)^n x^n=1$ and the limit laws in
+Theorem~\ref{thm:6.1.19}.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:6.3.1}.} For $a_n=1/n$, every
+term is at most $1$, so $\sup(a_n)\le 1$. Also $a_1=1$, so
+$\sup(a_n)\ge 1$. Hence the supremum is $1$. Every term is at least
+$0$, so $\inf(a_n)\ge 0$. If $c>0$, choose $n$ with $1/n<c$; then
+$c$ is not a lower bound. Thus $\inf(a_n)=0$.
+
+\textbf{Answer to Exercise~\ref{exr:6.3.2}.} This is the proof of
+Proposition~\ref{prop:6.3.6}. Parts (a) and (b) are
+Theorem~\ref{thm:6.2.11}. For (c), if no term satisfies $y<a_n\le x$,
+then all terms are at most $y$. Thus $y$ is an upper bound, and (b)
+gives $x\le y$, a contradiction.
+
+\textbf{Answer to Exercise~\ref{exr:6.3.3}.} This is the proof of
+Proposition~\ref{prop:6.3.8}. Let $L=\sup(a_n)$. Given $\varepsilon>0$,
+choose $n_0$ with $L-\varepsilon<a_{n_0}$. For $n\ge n_0$, the increasing property
+gives $a_{n_0}\le a_n\le L$. Hence $|a_n-L|\le\varepsilon$.
+
+\textbf{Answer to Exercise~\ref{exr:6.3.4}.} Suppose $x>1$ and
+$x^n\to L$. Then $x^{n+1}=x\cdot x^n\to xL$, and shifting gives
+$xL=L$, so $L=0$ because $x\ne 1$. But $x^n\ge 1$ for all $n$, so the
+sequence cannot converge to $0$. Thus it diverges. Equivalently,
+$(1/x)^n\to 0$ and $(1/x)^n x^n=1$ would give $x^n\to\infty$ in a
+suitable sense, which no real limit can satisfy.
+
+\section{Limsup, Liminf, and Limit Points}
+\label{sec:6.4}
+\setcounter{exercise}{0}
+
+Consider the sequence
+\[
+  1.1,\ -1.01,\ 1.001,\ -1.0001,\ 1.00001,\ \dots.
+\]
+Informally, it does not converge. Half the time it is close to $1$,
+and half the time it is close to $-1$. It never becomes eventually
+$1/2$-close to $1$ or to $-1$. Yet $-1$ and $+1$ appear to be limits
+in some weaker sense. We make this precise with the idea of a limit
+point.
+
+\begin{definition}[Limit points]
+\label{def:6.4.1}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers, let $x$ be a
+real number, and let $\varepsilon>0$. We say that $x$ is
+\emph{$\varepsilon$-adherent} to $(a_n)_{n=m}^{\infty}$ when there is
+some $n\ge m$ such that $a_n$ is $\varepsilon$-close to $x$. We say
+that $x$ is \emph{continually $\varepsilon$-adherent} to
+$(a_n)_{n=m}^{\infty}$ when it is $\varepsilon$-adherent to
+$(a_n)_{n=N}^{\infty}$ for every $N\ge m$. We say that $x$ is a
+\emph{limit point} or \emph{adherent point} of $(a_n)_{n=m}^{\infty}$
+when it is continually $\varepsilon$-adherent to the sequence for
+every $\varepsilon>0$.
+\end{definition}
+
+\begin{remark}
+\label{rem:6.4.2}
+The verb ``to adhere'' means much the same as ``to stick to''. The
+word ``adhesive'' has the same root.
+\end{remark}
+
+Unwrapping the definition, $x$ is a limit point of $(a_n)_{n=m}^{\infty}$
+when, for every $\varepsilon>0$ and every $N\ge m$, there is $n\ge N$
+with $|a_n-x|\le\varepsilon$. Note the difference from convergence. A
+sequence is $\varepsilon$-close to $L$ when every term stays within
+distance $\varepsilon$ of $L$. The number $L$ is $\varepsilon$-adherent
+to the sequence when only one term must stay within distance
+$\varepsilon$. Also, being continually $\varepsilon$-adherent requires
+adherence for every tail. Being eventually $\varepsilon$-close requires
+only some tail to be $\varepsilon$-close.
+
+Limit points are defined only for finite real numbers. One can also
+define $+\infty$ and $-\infty$ as limit points; see
+Exercise~\ref{exr:6.4.8}.
+
+\begin{example}
+\label{ex:6.4.3}
+Let $(a_n)_{n=1}^{\infty}$ be the sequence $0.9,0.99,0.999,0.9999,\dots$.
+The number $0.8$ is $0.1$-adherent to this sequence, because $0.8$ is
+$0.1$-close to $0.9$. But $0.8$ is not continually $0.1$-adherent:
+once one discards the first term, no term is $0.1$-close to $0.8$.
+Thus $0.8$ is not a limit point. On the other hand, $1$ is
+$0.1$-adherent, and in fact continually $0.1$-adherent, because after
+discarding any number of initial terms there is still a term close to
+$1$. It is continually $\varepsilon$-adherent for every
+$\varepsilon>0$. Hence $1$ is a limit point.
+\end{example}
+
+\begin{example}
+\label{ex:6.4.4}
+Consider the sequence
+\[
+  1.1,\ -1.01,\ 1.001,\ -1.0001,\ 1.00001,\ \dots.
+\]
+The number $1$ is $0.1$-adherent to this sequence. It is continually
+$0.1$-adherent, because after discarding any number of terms there are
+still some terms that $1$ is $0.1$-close to. We do not need every term
+to be close, only some. Thus being $0.1$-adherent is weaker than being
+$0.1$-close. Being continually $0.1$-adherent is different from being
+eventually $0.1$-close. For every $\varepsilon>0$, the number $1$ is
+continually $\varepsilon$-adherent, so $1$ is a limit point. In the
+same way $-1$ is a limit point. The number $0$ is not a limit point,
+because it is not continually $0.1$-adherent.
+\end{example}
+
+Limits are a special case of limit points.
+
+\begin{proposition}[Limits are limit points]
+\label{prop:6.4.5}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence which converges to a real
+number $c$. Then $c$ is a limit point of $(a_n)_{n=m}^{\infty}$, and
+it is the only limit point of the sequence.
+\end{proposition}
+
+\begin{proof}
+Let $\varepsilon>0$ and $N\ge m$. Since $a_n\to c$, there is
+$N_1\ge m$ such that $|a_n-c|\le\varepsilon$ for all $n\ge N_1$. Take
+$n:=\max(N,N_1)$. Then $n\ge N$ and $|a_n-c|\le\varepsilon$. Thus $c$
+is continually $\varepsilon$-adherent for every $\varepsilon>0$, so
+$c$ is a limit point.
+
+Now let $x$ be a limit point of $(a_n)$, and suppose that $x\ne c$.
+Let $\varepsilon:=|x-c|/3>0$. Since $a_n\to c$, there is $N\ge m$
+such that $|a_n-c|\le\varepsilon$ for all $n\ge N$. Since $x$ is a
+limit point, there is $n\ge N$ with $|a_n-x|\le\varepsilon$. Then
+\[
+  |x-c|\le |x-a_n|+|a_n-c|\le 2\varepsilon
+  =\frac{2|x-c|}{3},
+\]
+a contradiction. Thus $x=c$. So $c$ is the only limit point.
+\end{proof}
+
+We now define two special limit points: the limit superior and the
+limit inferior.
+
+\begin{definition}[Limit superior and limit inferior]
+\label{def:6.4.6}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence. We define a new sequence
+$(a_N^+)_{N=m}^{\infty}$ by
+\[
+  a_N^+:=\sup(a_n)_{n=N}^{\infty}.
+\]
+Thus $a_N^+$ is the supremum of the terms from $a_N$ onward. We define
+the \emph{limit superior} of $(a_n)_{n=m}^{\infty}$, written
+$\limsup_{n\to\infty} a_n$, by
+\[
+  \limsup_{n\to\infty} a_n:=\inf(a_N^+)_{N=m}^{\infty}.
+\]
+Similarly, we define $a_N^-:=\inf(a_n)_{n=N}^{\infty}$ and the
+\emph{limit inferior} by
+\[
+  \liminf_{n\to\infty} a_n:=\sup(a_N^-)_{N=m}^{\infty}.
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:6.4.7}
+Let $a_1,a_2,a_3,\dots$ be
+\[
+  1.1,\ -1.01,\ 1.001,\ -1.0001,\ 1.00001,\ \dots.
+\]
+Then $a_1^+,a_2^+,a_3^+,\dots$ is
+\[
+  1.1,\ 1.001,\ 1.001,\ 1.00001,\ 1.00001,\ \dots.
+\]
+Its infimum is $1$. Hence the limit superior of the sequence is $1$.
+Similarly, $a_1^-,a_2^-,a_3^-,\dots$ is
+\[
+  -1.01,\ -1.01,\ -1.0001,\ -1.0001,\ -1.000001,\ \dots.
+\]
+Its supremum is $-1$. Hence the limit inferior is $-1$. Compare this
+with the supremum and infimum of the sequence, which are $1.1$ and
+$-1.01$.
+\end{example}
+
+\begin{example}
+\label{ex:6.4.8}
+Let $a_1,a_2,\dots$ be $1$, $-2$, $3$, $-4$, $5$, $-6$, $7$, $-8$, $\dots$. Then
+$a_1^+,a_2^+,\dots$ is $+\infty$, $+\infty$, $+\infty$, $\dots$. Hence the
+limit superior is $+\infty$. Similarly, $a_1^-,a_2^-,\dots$ is
+$-\infty$, $-\infty$, $-\infty$, $\dots$. Hence the limit inferior is
+$-\infty$.
+\end{example}
+
+\begin{example}
+\label{ex:6.4.9}
+Let $a_1,a_2,\dots$ be $1,-1/2,1/3,-1/4,1/5,-1/6,\dots$. Then
+$a_1^+,a_2^+,\dots$ is
+\[
+  1,\ 1/3,\ 1/3,\ 1/5,\ 1/5,\ 1/7,\ \dots.
+\]
+Its infimum is $0$, so the limit superior is $0$. Similarly,
+$a_1^-,a_2^-,\dots$ is
+\[
+  -1/2,\ -1/2,\ -1/4,\ -1/4,\ -1/6,\ -1/6,\ \dots.
+\]
+Its supremum is $0$, so the limit inferior is also $0$.
+\end{example}
+
+\begin{example}
+\label{ex:6.4.10}
+Let $a_1,a_2,\dots$ be $1,2,3,4,5,6,\dots$. Then
+$a_1^+,a_2^+,\dots$ is $+\infty,+\infty,+\infty,\dots$, so the limit
+superior is $+\infty$. Similarly, $a_1^-,a_2^-,\dots$ is
+$1,2,3,4,5,\dots$, whose supremum is $+\infty$. So the limit inferior
+is also $+\infty$.
+\end{example}
+
+\begin{remark}
+\label{rem:6.4.11}
+Some authors write $\overline{\lim}_{n\to\infty} a_n$ for
+$\limsup_{n\to\infty} a_n$, and $\underline{\lim}_{n\to\infty} a_n$
+for $\liminf_{n\to\infty} a_n$. The starting index $m$ does not
+affect these values; see Exercise~\ref{exr:6.4.2}.
+\end{remark}
+
+We can picture the limit superior with the moving wall from
+Section~6.2. A wall starts at $+\infty$ and moves left until the
+sequence $a_1,a_2,\dots$ stops it. The stopping point is
+$\sup(a_1,a_2,\dots)=a_1^+$. Now remove $a_1$. The wall may move
+further left to $a_2^+$. Removing $a_2$ may let it slip further. After
+removing every initial segment, the wall reaches its final point,
+which is $\limsup_{n\to\infty} a_n$. A similar picture describes the
+limit inferior.
+
+We now list the basic properties of limit superior and limit inferior.
+
+\begin{proposition}
+\label{prop:6.4.12}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers. Let
+$L^+$ be its limit superior and let $L^-$ be its limit inferior. Both
+$L^+$ and $L^-$ are extended real numbers.
+\begin{enumerate}[label=(\alph*)]
+  \item For every $x>L^+$, there is $N\ge m$ such that $a_n<x$ for
+        all $n\ge N$. Thus the terms are eventually less than $x$.
+        Similarly, for every $y<L^-$, there is $N\ge m$ such that
+        $a_n>y$ for all $n\ge N$.
+  \item For every $x<L^+$ and every $N\ge m$, there is $n\ge N$ such
+        that $a_n>x$. Thus terms exceed $x$ infinitely often.
+        Similarly, for every $y>L^-$ and every $N\ge m$, there is
+        $n\ge N$ such that $a_n<y$.
+  \item We have
+        \[
+          \inf(a_n)_{n=m}^{\infty}\le L^-\le L^+\le
+          \sup(a_n)_{n=m}^{\infty}.
+        \]
+  \item If $c$ is any limit point of $(a_n)_{n=m}^{\infty}$, then
+        $L^-\le c\le L^+$.
+  \item If $L^+$ is finite, then it is a limit point of
+        $(a_n)_{n=m}^{\infty}$. Similarly, if $L^-$ is finite, then it
+        is a limit point.
+  \item Let $c$ be a real number. If $(a_n)$ converges to $c$, then
+        $L^+=L^-=c$. Conversely, if $L^+=L^-=c$, then $(a_n)$
+        converges to $c$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), suppose $x>L^+$. Since $L^+=\inf(a_N^+)$, part (c) of
+Proposition~6.3.6 gives some $N\ge m$ with $x>a_N^+$. By definition
+of $a_N^+$, we have $x>\sup(a_n)_{n=N}^{\infty}$, so part (a) of
+Proposition~6.3.6 gives $a_n\le x$ for all $n\ge N$; strict inequality
+follows from $x>a_N^+$. The second claim follows in the same way from
+the definition of $L^-$.
+
+For (b), suppose $x<L^+$. Then $x<\inf(a_N^+)$. Fix $N\ge m$. By
+Proposition~6.3.6, $x<a_N^+=\sup(a_n)_{n=N}^{\infty}$. Hence part (c)
+of Proposition~6.3.6 gives $n\ge N$ with $a_n>x$. The second claim is
+similar.
+
+For (c), note that $a_N^-\le a_N^+$ for every $N$. For any $M,N$, we
+have $a_M^-\le a_N^+$: if $N\ge M$, this follows from
+$a_M^-\le a_N^-\le a_N^+$; if $N<M$, it follows from
+$a_M^-\le a_M^+\le a_N^+$. Hence $a_M^-\le\inf_N a_N^+=L^+$ for every
+$M$. Taking the supremum over $M$ gives $L^-\le L^+$. Also
+$\inf(a_n)=a_m^-\le\sup_N a_N^-=L^-$, and
+$L^+=\inf_N a_N^+\le a_m^+=\sup(a_n)$.
+
+For (d), let $c$ be a limit point. Fix $\varepsilon>0$. For every $N$
+there is $n\ge N$ with $|a_n-c|\le\varepsilon$. Thus
+$a_N^+=\sup_{n\ge N}a_n\ge c-\varepsilon$, and taking the infimum over
+$N$ gives $L^+\ge c-\varepsilon$. Since $\varepsilon$ is arbitrary,
+$L^+\ge c$. Similarly, $a_N^-\le c+\varepsilon$ for every $N$, so
+$L^-\le c+\varepsilon$ and $L^-\le c$.
+
+For (e), suppose $L^+$ is finite. Let $\varepsilon>0$ and $N\ge m$.
+Apply (a) with $x=L^++\varepsilon/2$ to get $N_1\ge m$ such that
+$a_n<L^++\varepsilon/2$ for $n\ge N_1$. Let $M:=\max(N,N_1)$. Apply
+(b) with $x=L^+-\varepsilon/2$ and threshold $M$ to get $n\ge M$ with
+$a_n>L^+-\varepsilon/2$. Then $|a_n-L^+|\le\varepsilon$. Thus $L^+$
+is continually $\varepsilon$-adherent for every $\varepsilon>0$, so
+it is a limit point. The proof for $L^-$ is similar.
+
+For (f), if $a_n\to c$, then $c$ is a limit point by
+Proposition~\ref{prop:6.4.5}, so (d) gives $L^-\le c\le L^+$. One
+also checks directly from the definitions that
+$L^-\le c\le L^+$ and then uses (a) and (b) to get equality. Indeed,
+(a) with any $x>c$ and (b) with any $y<c$ show that
+$L^+\le c\le L^-$. Hence $L^+=L^-=c$.
+
+Conversely, suppose $L^+=L^-=c$. Let $\varepsilon>0$. By (a), there
+is $N_1$ with $a_n<c+\varepsilon/2$ for all $n\ge N_1$. Applying (a)
+to the infimum part with $y=c-\varepsilon/2<L^-$, there is $N_2$ with
+$a_n>c-\varepsilon/2$ for all $n\ge N_2$. For $n\ge\max(N_1,N_2)$,
+\[
+  c-\frac{\varepsilon}{2}<a_n<c+\frac{\varepsilon}{2}.
+\]
+Thus $|a_n-c|\le\varepsilon/2<\varepsilon$. Hence $a_n\to c$.
+\end{proof}
+
+The next comparison principle is useful for computing limits.
+
+\begin{lemma}[Comparison principle]
+\label{lem:6.4.13}
+Suppose that $(a_n)_{n=m}^{\infty}$ and $(b_n)_{n=m}^{\infty}$ are
+sequences of real numbers such that $a_n\le b_n$ for all $n\ge m$.
+Then
+\begin{align*}
+  \sup(a_n)_{n=m}^{\infty}&\le\sup(b_n)_{n=m}^{\infty},&
+  \inf(a_n)_{n=m}^{\infty}&\le\inf(b_n)_{n=m}^{\infty},\\
+  \limsup_{n\to\infty}a_n&\le\limsup_{n\to\infty}b_n,&
+  \liminf_{n\to\infty}a_n&\le\liminf_{n\to\infty}b_n.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+For every $N\ge m$, the set $\{a_n:n\ge N\}$ is contained in the
+set $\{b_n:n\ge N\}$, and each $a_n\le b_n$. Hence
+\[
+  \sup_{n\ge N}a_n\le\sup_{n\ge N}b_n,
+  \qquad
+  \inf_{n\ge N}a_n\le\inf_{n\ge N}b_n.
+\]
+Taking the infimum over $N$ in the first inequality and the supremum
+over $N$ in the second gives the limit superior and limit inferior
+claims. The claims for the full supremum and infimum follow from
+Proposition~6.3.6 or directly from the definition.
+\end{proof}
+
+\begin{corollary}[Squeeze test]
+\label{cor:6.4.14}
+Let $(a_n)_{n=m}^{\infty}$, $(b_n)_{n=m}^{\infty}$, and
+$(c_n)_{n=m}^{\infty}$ be sequences of real numbers such that
+\[
+  a_n\le b_n\le c_n
+\]
+for all $n\ge m$. Suppose that $(a_n)$ and $(c_n)$ both converge to
+the same limit $L$. Then $(b_n)$ converges to $L$.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter6.squeeze_test}
+\leancaption{Lean proof of Corollary 6.4.14 (squeeze test)}
+\begin{leancode}
+-- Lean proof of Corollary 6.4.14 (squeeze test).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- The squeeze test (Corollary 6.4.14). -/
+theorem squeeze_test {a b c : ℕ → ℝ} {L : ℝ}
+    (hab : ∀ n : ℕ, a n ≤ b n) (hbc : ∀ n : ℕ, b n ≤ c n)
+    (ha : ConvergesTo a L) (hc : ConvergesTo c L) :
+    ConvergesTo b L := by
+  rw [convergesTo_iff_tendsto] at ha hc ⊢
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' ha hc
+    (Eventually.of_forall hab) (Eventually.of_forall hbc)
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+By Lemma~\ref{lem:6.4.13},
+\[
+  \limsup_{n\to\infty}a_n\le\limsup_{n\to\infty}b_n
+  \le\limsup_{n\to\infty}c_n.
+\]
+By Proposition~\ref{prop:6.4.12}(f), the outer two limits superior
+equal $L$. Hence $\limsup b_n=L$. The same argument with limit
+inferior gives $\liminf b_n=L$. By
+Proposition~\ref{prop:6.4.12}(f), $b_n\to L$.
+\end{proof}
+
+\begin{example}
+\label{ex:6.4.15}
+We know $\lim_{n\to\infty}1/n=0$ from
+Proposition~\ref{prop:6.1.11}. The limit laws give
+$\lim 2/n=0$ and $\lim(-2/n)=0$. The squeeze test then shows that any
+sequence $(b_n)$ with
+\[
+  -2/n\le b_n\le 2/n
+  \quad\text{for all }n\ge 1
+\]
+converges to $0$. For example, $(-1)^n/n+1/n^2$ and $2^{-n}$ converge
+to $0$. For $2^{-n}$, induction gives $0\le 2^{-n}\le 1/n$ for all
+$n\ge 1$.
+\end{example}
+
+\begin{remark}
+\label{rem:6.4.16}
+The squeeze test, the limit laws, and the fact that monotone bounded
+sequences converge let us compute many limits. The next chapter gives
+more examples.
+\end{remark}
+
+A common consequence of the squeeze test is the zero test.
+
+\begin{corollary}[Zero test for sequences]
+\label{cor:6.4.17}
+Let $(a_n)_{n=m}^{\infty}$ be a sequence of real numbers. Then
+$\lim_{n\to\infty}a_n$ exists and equals zero if and only if
+$\lim_{n\to\infty}|a_n|$ exists and equals zero.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter6.zero_test_iff}
+\leancaption{Lean proof of Corollary 6.4.17 (zero test for sequences)}
+\begin{leancode}
+-- Lean proof of Corollary 6.4.17 (zero test for sequences).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- The zero test for sequences (Corollary 6.4.17). -/
+theorem zero_test_iff {a : ℕ → ℝ} :
+    ConvergesTo a 0 ↔ ConvergesTo (fun n => |a n|) 0 := by
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have h1 : abs (a n - 0) ≤ ε := hN n hn
+    rw [sub_zero] at h1
+    have h2 : abs (abs (a n)) = abs (a n) := abs_abs (a n)
+    rwa [sub_zero, h2]
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have h1 : abs (abs (a n) - 0) ≤ ε := hN n hn
+    rw [sub_zero] at h1
+    have h2 : abs (abs (a n)) = abs (a n) := abs_abs (a n)
+    rw [h2] at h1
+    rwa [sub_zero]
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Suppose $a_n\to 0$. Since
+$\big||a_n|-0\big|=|a_n|=|a_n-0|$, the sequence $|a_n|$ converges to
+$0$ by the same $\varepsilon$ estimate.
+
+Conversely, suppose $|a_n|\to 0$. For every $n$,
+\[
+  -|a_n|\le a_n\le |a_n|.
+\]
+Both outer sequences converge to $0$. The squeeze test
+(Corollary~\ref{cor:6.4.14}) gives $a_n\to 0$.
+\end{proof}
+
+We close this section with a strengthening of
+Proposition~\ref{prop:6.1.12}.
+
+\begin{theorem}[Completeness of the reals]
+\label{thm:6.4.18}
+A sequence $(a_n)_{n=1}^{\infty}$ of real numbers is a Cauchy
+sequence if and only if it is convergent.
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter6.cauchy_iff_convergent}
+\leancaption{Lean proof of Theorem 6.4.18 (completeness of the reals)}
+\begin{leancode}
+-- Lean proof of Theorem 6.4.18 (completeness of the reals).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- A sequence of real numbers is Cauchy when it is eventually
+ε-steady for every ε > 0 (Definition 6.1.3). -/
+def CauchySeqReal (a : ℕ → ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- Every convergent sequence is Cauchy (Proposition 6.1.12). -/
+theorem convergent_isCauchy {a : ℕ → ℝ} {L : ℝ}
+    (h : ConvergesTo a L) : CauchySeqReal a := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+  refine ⟨N, ?_⟩
+  intro j k hj hk
+  have hj' : |a j - L| ≤ ε / 2 := hN j hj
+  have hk' : |a k - L| ≤ ε / 2 := hN k hk
+  have htri : |a j - a k| ≤ |a j - L| + |L - a k| := by
+    calc
+      |a j - a k| = |(a j - L) + (L - a k)| := by ring_nf
+      _ ≤ |a j - L| + |L - a k| := abs_add_le _ _
+  have hLk : |L - a k| = |a k - L| := abs_sub_comm _ _
+  rw [hLk] at htri
+  linarith
+
+/-- A sequence of reals is Cauchy if and only if it is convergent
+(Theorem 6.4.18). -/
+theorem cauchy_iff_convergent {a : ℕ → ℝ} :
+    CauchySeqReal a ↔ ∃ L : ℝ, ConvergesTo a L := by
+  constructor
+  · intro h
+    have hc : CauchySeq a := by
+      rw [Metric.cauchySeq_iff]
+      intro ε hε
+      obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+      refine ⟨N, ?_⟩
+      intro m hm n hn
+      rw [Real.dist_eq]
+      exact lt_of_le_of_lt (hN m n hm hn) (by linarith)
+    obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete hc
+    exact ⟨L, (convergesTo_iff_tendsto).mpr hL⟩
+  · rintro ⟨L, hL⟩
+    exact convergent_isCauchy hL
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{remark}
+\label{rem:6.4.19}
+This is close to Proposition~\ref{prop:6.1.15}. However, it is more
+general, because Proposition~\ref{prop:6.1.15} treats only Cauchy
+sequences of rationals.
+\end{remark}
+
+\begin{proof}
+Proposition~\ref{prop:6.1.12} says that every convergent sequence is
+Cauchy. We prove that every Cauchy sequence is convergent.
+
+Let $(a_n)_{n=1}^{\infty}$ be Cauchy. By the extension of
+Lemma~\ref{lem:5.1.15} to the reals, the sequence is bounded. By
+Lemma~\ref{lem:6.4.13}, or Proposition~\ref{prop:6.4.12}(c), the
+numbers $L^-:=\liminf a_n$ and $L^+:=\limsup a_n$ are finite. By
+Proposition~\ref{prop:6.4.12}(f), it is enough to show that
+$L^-=L^+$.
+
+Let $\varepsilon>0$. Since $(a_n)$ is Cauchy, it is eventually
+$\varepsilon$-steady. Choose $N\ge 1$ such that
+$|a_n-a_m|\le\varepsilon$ for all $n,m\ge N$. Then for every $n\ge N$,
+\[
+  a_N-\varepsilon\le a_n\le a_N+\varepsilon.
+\]
+By Proposition~6.3.6,
+\[
+  a_N-\varepsilon\le\inf_{n\ge N}a_n\le\sup_{n\ge N}a_n\le
+  a_N+\varepsilon.
+\]
+Taking the supremum of the infima and the infimum of the suprema gives
+\[
+  a_N-\varepsilon\le L^-\le L^+\le a_N+\varepsilon.
+\]
+Thus
+\[
+  0\le L^+-L^-\le 2\varepsilon.
+\]
+This holds for every $\varepsilon>0$. If $L^+>L^-$, taking
+$\varepsilon:=(L^+-L^-)/3$ gives a contradiction. Hence $L^+=L^-$.
+By Proposition~\ref{prop:6.4.12}(f), the sequence converges.
+\end{proof}
+
+\begin{remark}
+\label{rem:6.4.20}
+In the language of metric spaces, Theorem~\ref{thm:6.4.18} says that
+$\mathbb{R}$ is complete: it has no ``holes'' like the rationals do.
+For example, the rational sequence $1,1.4,1.41,1.414,\dots$ is Cauchy
+but has no rational limit. Completeness is closely related to the least
+upper bound property (Theorem~\ref{thm:5.5.9}). It is one of the main
+reasons why the reals are better than the rationals for analysis.
+\end{remark}
+
+\begin{exercise}
+\label{exr:6.4.1}
+Prove Proposition~\ref{prop:6.4.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.2}
+State and prove versions of Exercises~\ref{exr:6.1.3} and
+\ref{exr:6.1.4} for limit points, limit superior, and limit inferior.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.3}
+Prove parts (c), (d), (e), and (f) of
+Proposition~\ref{prop:6.4.12}. You may use earlier parts to prove
+later parts.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.4}
+Prove Lemma~\ref{lem:6.4.13}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.5}
+Use Lemma~\ref{lem:6.4.13} to prove Corollary~\ref{cor:6.4.14}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.6}
+Give an example of bounded sequences $(a_n)_{n=1}^{\infty}$ and
+$(b_n)_{n=1}^{\infty}$ such that $a_n<b_n$ for all $n\ge 1$, but
+$\sup(a_n)_{n=1}^{\infty}=\sup(b_n)_{n=1}^{\infty}$. Explain why
+this does not contradict Lemma~\ref{lem:6.4.13}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.7}
+Prove Corollary~\ref{cor:6.4.17}. Is the corollary still true if zero
+is replaced by some other number?
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.8}
+Say that a sequence $(a_n)_{n=M}^{\infty}$ of real numbers has
+$+\infty$ as a limit point when it has no finite upper bound. Say that
+it has $-\infty$ as a limit point when it has no finite lower bound. Show
+that $\limsup_{n\to\infty}a_n$ is a limit point of the sequence and is
+larger than every other limit point. Similarly, show that the limit
+inferior is the smallest limit point.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.9}
+Using the definition in Exercise~\ref{exr:6.4.8}, construct a sequence
+$(a_n)_{n=1}^{\infty}$ with exactly three limit points: $-\infty$,
+$0$, and $+\infty$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.4.10}
+Let $(a_n)_{n=N}^{\infty}$ be a sequence of real numbers, and let
+$(b_m)_{m=M}^{\infty}$ be another sequence such that each $b_m$ is a
+limit point of $(a_n)$. Let $c$ be a limit point of $(b_m)$. Prove
+that $c$ is also a limit point of $(a_n)$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:6.4.1}.} This is the proof of
+Proposition~\ref{prop:6.4.5}. Take the maximum of the threshold from
+convergence and $N$ to see that $c$ is a limit point. For uniqueness,
+use $\varepsilon=|x-c|/3$ and the triangle inequality.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.2}.} Dropping finitely many
+initial terms does not change which points are limit points. For
+limsup and liminf, the definitions use suprema and infima over tails.
+A tail starting at $m'$ is contained in the tail starting at $m$. The
+outer supremum or infimum over all tails does not change. Shifting the
+index by $k$ has the same effect.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.3}.} The proof of
+Proposition~\ref{prop:6.4.12} above gives (c)--(f). Part (c) compares
+$a_N^-$ and $a_N^+$. Part (d) uses that a limit point comes within
+$\varepsilon$ of every tail. Part (e) uses (a) and (b) with
+$\varepsilon$ and $\varepsilon/2$. Part (f) uses the squeeze between
+$L^-$ and $L^+$.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.4}.} This is the proof of
+Lemma~\ref{lem:6.4.13}. For each $N$, compare the suprema and infima
+of the two tails. Then take the infimum and supremum over $N$.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.5}.} This is the proof of
+Corollary~\ref{cor:6.4.14}. Compare $\limsup$ and $\liminf$ of $b_n$
+with those of $a_n$ and $c_n$. Both equal $L$, so
+Proposition~\ref{prop:6.4.12}(f) applies.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.6}.} Take $a_n:=1-1/n$ and
+$b_n:=1$. Then $a_n<b_n$ for every $n\ge 1$, and both suprema equal
+$1$. A strict inequality between terms does not give a strict
+inequality between suprema. The comparison principle has $\le$, so
+there is no contradiction.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.7}.} This is the proof of
+Corollary~\ref{cor:6.4.17}. If $a_n\to 0$, then
+$\big||a_n|-0\big|=|a_n-0|\to 0$. Conversely, squeeze $a_n$ between
+$-|a_n|$ and $|a_n|$. If zero is replaced by $c\ne 0$, the result is
+false. For example, $a_n:=(-1)^n$ has $|a_n|=1\to 1$, but $a_n$ does
+not converge.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.8}.} If the sequence has no
+finite upper bound, then $\limsup a_n=+\infty$ by
+Proposition~\ref{prop:6.4.12}(f) or (a), and no finite number is above
+all terms, so $+\infty$ is the largest limit point. If it has a finite
+upper bound, then $L^+$ is finite or $-\infty$. If $L^+$ is finite,
+part (e) makes it a limit point, and part (d) makes it at least every
+other limit point. The same argument applies to $L^-$.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.9}.} Define the sequence
+\[
+  1,\ 0,\ -1,\ 2,\ 0,\ -2,\ 3,\ 0,\ -3,\ \dots.
+\]
+The value $0$ occurs infinitely often, so it is a limit point. The
+sequence has no finite upper bound and no finite lower bound, so
+$+\infty$ and $-\infty$ are limit points. Every other integer occurs
+only once, and no non-integer is within distance $1/2$ of infinitely
+many terms. Thus the only limit points are $-\infty,0,+\infty$.
+
+\textbf{Answer to Exercise~\ref{exr:6.4.10}.} Let $\varepsilon>0$ and
+let $N$ be given. Since $c$ is a limit point of $(b_m)$, choose $m$
+large enough that $b_m$ is within $\varepsilon/2$ of $c$ and
+$m\ge M$. Since $b_m$ is a limit point of $(a_n)$, choose $n\ge N$
+with $|a_n-b_m|\le\varepsilon/2$. Then
+$|a_n-c|\le\varepsilon$. Thus $c$ is a limit point of $(a_n)$.
+
+\section{Some Standard Limits}
+\label{sec:6.5}
+\setcounter{exercise}{0}
+
+With the limit laws and the squeeze test we can compute many limits. A
+simple example is the constant sequence $c,c,c,\dots$, which converges
+to $c$. In Proposition~\ref{prop:6.1.11} we also proved
+$\lim_{n\to\infty}1/n=0$. This gives the next result.
+
+\begin{corollary}
+\label{cor:6.5.1}
+We have $\lim_{n\to\infty}1/n^{1/k}=0$ for every integer $k\ge 1$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:5.6.6}, $n\mapsto 1/n^{1/k}$ is decreasing in $n$.
+It is bounded below by $0$. By Proposition~\ref{prop:6.3.8} for
+decreasing sequences, it converges to some limit $L\ge 0$.
+
+Raising to the $k$-th power and using the limit laws
+(Theorem~\ref{thm:6.1.19}(b) and induction) gives
+\[
+  L^k=\lim_{n\to\infty}\frac1n.
+\]
+By Proposition~\ref{prop:6.1.11}, $L^k=0$. If $L>0$, then $L^k>0$,
+so $L=0$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:6.5.2}
+Let $x$ be a real number. Then the limit $\lim_{n\to\infty}x^n$ exists
+and equals zero when $|x|<1$, equals $1$ when $x=1$, and does not
+exist when $x=-1$ or when $|x|>1$.
+\end{lemma}
+
+\begin{proof}
+If $|x|<1$, then Proposition~\ref{prop:6.3.10} gives $|x|^n\to 0$.
+Now $|x^n|=|x|^n$, so Corollary~\ref{cor:6.4.17} gives $x^n\to 0$.
+If $x=1$, the sequence is constant $1$, so the limit is $1$.
+
+If $x=-1$, the sequence is $1,-1,1,-1,\dots$, which is not Cauchy and
+hence not convergent by Proposition~\ref{prop:6.1.12}.
+
+If $|x|>1$, write $y:=|x|>1$. Then
+\[
+  y^n=(1+(y-1))^n\ge 1+n(y-1).
+\]
+This grows without bound. Hence the sequence $(x^n)$ is not bounded,
+so it is not convergent by Corollary~\ref{cor:6.1.17}.
+\end{proof}
+
+\begin{lemma}
+\label{lem:6.5.3}
+For any $x>0$, we have $\lim_{n\to\infty}x^{1/n}=1$.
+\end{lemma}
+
+\begin{proof}
+If $x=1$, then $x^{1/n}=1$ for all $n$ by Lemma~\ref{lem:5.6.6}(e).
+
+Suppose that $x>1$. For each $n\ge 1$, put $a_n:=x^{1/n}-1$. By
+Lemma~\ref{lem:5.6.6}(d), $a_n\ge 0$. By the binomial theorem,
+\[
+  x=(1+a_n)^n\ge 1+na_n.
+\]
+Thus $0\le a_n\le(x-1)/n$. Since $(x-1)/n\to 0$, the squeeze test
+(Corollary~\ref{cor:6.4.14}) gives $a_n\to 0$. Hence
+$x^{1/n}=1+a_n\to 1$.
+
+Finally, suppose that $0<x<1$. Let $y:=1/x>1$. Then
+$y^{1/n}\to 1$ by the previous case. Also
+$x^{1/n}=(1/y)^{1/n}=1/y^{1/n}$ by Lemma~\ref{lem:5.6.6}(f). The
+limit laws (Theorem~\ref{thm:6.1.19}(e)) give $x^{1/n}\to 1$.
+\end{proof}
+
+We will derive more standard limits after the root and ratio tests for
+series and sequences.
+
+\begin{exercise}
+\label{exr:6.5.1}
+Show that $\lim_{n\to\infty}1/n^q=0$ for any rational $q>0$. Conclude
+that $\lim_{n\to\infty}n^q$ does not exist.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.5.2}
+Prove Lemma~\ref{lem:6.5.2}. Use
+Proposition~\ref{prop:6.3.10}, Exercise~\ref{exr:6.3.4}, and the
+squeeze test.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.5.3}
+Prove Lemma~\ref{lem:6.5.3}. Treat the cases $x\ge 1$ and $x<1$
+separately. You may first use Lemma~\ref{lem:6.5.2} to show that for
+every $\varepsilon>0$ and every real $M>0$, there is $n$ such that
+$M^{1/n}\le 1+\varepsilon$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:6.5.1}.} Write $q=a/b$ with
+positive integers $a,b$. Then
+\[
+  \frac1{n^q}=\left(\frac1{n^{1/b}}\right)^a.
+\]
+By Corollary~\ref{cor:6.5.1}, $1/n^{1/b}\to 0$. The limit laws and
+induction give $1/n^q\to 0$. If $n^q\to L$ existed, then
+$n^q\cdot 1/n^q=1$ would give $L\cdot 0=1$, impossible. Thus the
+limit does not exist.
+
+\textbf{Answer to Exercise~\ref{exr:6.5.2}.} The proof of
+Lemma~\ref{lem:6.5.2} above gives the details. For $|x|<1$, use
+Proposition~\ref{prop:6.3.10} on $|x|$ and the zero test. For $x>1$,
+use the binomial lower bound. For $x=-1$, the sequence alternates and
+is not Cauchy.
+
+\textbf{Answer to Exercise~\ref{exr:6.5.3}.} The proof of
+Lemma~\ref{lem:6.5.3} above gives the details. For $x>1$, write
+$a_n=x^{1/n}-1$ and use $(1+a_n)^n\ge 1+na_n$. For $0<x<1$, take
+$y=1/x>1$ and use the limit law for the reciprocal.
+
+\section{Subsequences}
+\label{sec:6.6}
+\setcounter{exercise}{0}
+
+This chapter has studied sequences $(a_n)_{n=m}^{\infty}$ and their
+limits. Some sequences converge to a single limit. Others have several
+limit points. For example, the sequence
+\[
+  1.1,\ 0.1,\ 1.01,\ 0.01,\ 1.001,\ 0.001,\ 1.0001,\ \dots
+\]
+has two limit points, $0$ and $1$. These are also the limit inferior
+and limit superior. The sequence is not convergent, because those two
+values differ. However, it contains convergent parts: the odd terms
+form $1.1,1.01,1.001,\dots$, and the even terms form
+$0.1,0.01,0.001,\dots$. We make this precise with the idea of a
+subsequence.
+
+\begin{definition}[Subsequences]
+\label{def:6.6.1}
+Let $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$ be sequences of
+real numbers. We say that $(b_n)_{n=0}^{\infty}$ is a
+\emph{subsequence} of $(a_n)_{n=0}^{\infty}$ when there is a strictly
+increasing function $f\colon\mathbb{N}\to\mathbb{N}$ such that
+\[
+  b_n=a_{f(n)}\quad\text{for all }n\in\mathbb{N}.
+\]
+More generally, $(b_n)_{n=m'}^{\infty}$ is a subsequence of
+$(a_n)_{n=m}^{\infty}$ when there is a strictly increasing function
+$f\colon\{n\in\mathbb{N}:n\ge m'\}\to\{n\in\mathbb{N}:n\ge m\}$ with
+$b_n=a_{f(n)}$ for all $n\ge m'$.
+\end{definition}
+
+\begin{example}
+\label{ex:6.6.2}
+If $(a_n)_{n=0}^{\infty}$ is a sequence, then $(a_{2n})_{n=0}^{\infty}$
+is a subsequence, because $f(n):=2n$ is strictly increasing. We do not
+require $f$ to be bijective, though it must send distinct inputs to
+distinct outputs. Informally,
+$a_0,a_2,a_4,a_6,\dots$ is a subsequence of
+$a_0,a_1,a_2,a_3,a_4,\dots$.
+\end{example}
+
+\begin{example}
+\label{ex:6.6.3}
+The sequences $1.1,1.01,1.001,\dots$ and $0.1,0.01,0.001,\dots$ are
+both subsequences of
+\[
+  1.1,\ 0.1,\ 1.01,\ 0.01,\ 1.001,\ 0.001,\ 1.0001,\ \dots.
+\]
+\end{example}
+
+Being a subsequence is reflexive and transitive, but not symmetric.
+
+\begin{lemma}
+\label{lem:6.6.4}
+Let $(a_n)_{n=0}^{\infty}$, $(b_n)_{n=0}^{\infty}$, and
+$(c_n)_{n=0}^{\infty}$ be sequences of real numbers. Then $(a_n)$ is a
+subsequence of $(a_n)$. Also, if $(b_n)$ is a subsequence of $(a_n)$
+and $(c_n)$ is a subsequence of $(b_n)$, then $(c_n)$ is a
+subsequence of $(a_n)$.
+\end{lemma}
+
+\begin{proof}
+The identity map $f(n):=n$ is strictly increasing, so $(a_n)$ is a
+subsequence of itself.
+
+For the second claim, let $f\colon\mathbb{N}\to\mathbb{N}$ satisfy
+$b_n=a_{f(n)}$, and let $g\colon\mathbb{N}\to\mathbb{N}$ satisfy
+$c_n=b_{g(n)}$. Then $c_n=a_{f(g(n))}$. The diagram
+\[
+\begin{tikzcd}
+\mathbb{N} \arrow[r, "f"] \arrow[rr, "g\circ f"'] &
+\mathbb{N} \arrow[r, "g"] & \mathbb{N}
+\end{tikzcd}
+\]
+commutes, since both paths send $n$ to the index of the $n$-th term
+of $(c_n)$ in $(a_n)$. A composition of strictly increasing functions
+is strictly increasing: if $g(n+1)>g(n)$, then
+$f(g(n+1))>f(g(n))$. Thus $c_n=a_{(f\circ g)(n)}$ for all $n$, so
+$(c_n)$ is a subsequence of $(a_n)$. The case of other starting
+indices is the same, with the domain and range restricted.
+\end{proof}
+
+We now relate subsequences to limits and to limit points.
+
+\begin{proposition}[Subsequences related to limits]
+\label{prop:6.6.5}
+Let $(a_n)_{n=0}^{\infty}$ be a sequence of real numbers, and let $L$
+be a real number. The following two statements are equivalent:
+\begin{enumerate}[label=(\alph*)]
+  \item The sequence $(a_n)_{n=0}^{\infty}$ converges to $L$.
+  \item Every subsequence of $(a_n)_{n=0}^{\infty}$ converges to $L$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.subsequence_limit}
+\leancaption{Lean proof of Proposition 6.6.5 (subsequence of a convergent sequence)}
+\begin{leancode}
+-- Lean proof of Proposition 6.6.5 (subsequence of a convergent sequence).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- A tail of a convergent sequence converges to the same limit
+(Proposition 6.6.5, direct implication). -/
+theorem subsequence_limit {a : ℕ → ℝ} {L : ℝ} (ha : ConvergesTo a L)
+    {f : ℕ → ℕ} (hf : StrictMono f) : ConvergesTo (a ∘ f) L := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := ha ε hε
+  refine ⟨N, ?_⟩
+  intro n hn
+  have hnf : n ≤ f n := hf.id_le n
+  exact hN (f n) (le_trans hn hnf)
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.convergesTo_iff_subsequences}
+\leancaption{Lean proof of Proposition 6.6.5 (convergence and subsequences)}
+\begin{leancode}
+-- Lean proof of Proposition 6.6.5 (convergence and subsequences).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- A tail of a convergent sequence converges to the same limit
+(Proposition 6.6.5, direct implication). -/
+theorem subsequence_limit {a : ℕ → ℝ} {L : ℝ} (ha : ConvergesTo a L)
+    {f : ℕ → ℕ} (hf : StrictMono f) : ConvergesTo (a ∘ f) L := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := ha ε hε
+  refine ⟨N, ?_⟩
+  intro n hn
+  have hnf : n ≤ f n := hf.id_le n
+  exact hN (f n) (le_trans hn hnf)
+
+/-- A sequence converges to L if and only if every subsequence
+converges to L (Proposition 6.6.5). -/
+theorem convergesTo_iff_subsequences {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔
+      ∀ f : ℕ → ℕ, StrictMono f → ConvergesTo (a ∘ f) L := by
+  constructor
+  · intro ha f hf
+    exact subsequence_limit ha hf
+  · intro h
+    exact h id strictMono_id
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Suppose (a) holds. Let $(b_n)_{n=0}^{\infty}$ be a subsequence, with
+$b_n=a_{f(n)}$ for a strictly increasing $f$. By induction on $n$,
+$f(n)\ge n$: for $n=0$ this is clear, and
+$f(n+1)>f(n)\ge n$ implies $f(n+1)\ge n+1$.
+
+Let $\varepsilon>0$. Choose $N$ such that $|a_m-L|\le\varepsilon$ for
+all $m\ge N$. For every $n\ge N$, we have $f(n)\ge n\ge N$, so
+\[
+  |b_n-L|=|a_{f(n)}-L|\le\varepsilon.
+\]
+Thus $b_n\to L$. Hence (a) implies (b).
+
+Conversely, suppose (b) holds. The identity map $f(n):=n$ is strictly
+increasing, so $(a_n)$ is a subsequence of itself. Applying (b) to
+this subsequence gives (a).
+\end{proof}
+
+\begin{proposition}[Subsequences related to limit points]
+\label{prop:6.6.6}
+Let $(a_n)_{n=0}^{\infty}$ be a sequence of real numbers, and let $L$
+be a real number. The following two statements are equivalent:
+\begin{enumerate}[label=(\alph*)]
+  \item The number $L$ is a limit point of $(a_n)_{n=0}^{\infty}$.
+  \item There is a subsequence of $(a_n)_{n=0}^{\infty}$ which
+        converges to $L$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Suppose (b) holds, with $b_n=a_{f(n)}\to L$. Let $\varepsilon>0$ and
+let $N\ge 0$. Since $b_n\to L$, there is $n_0$ such that
+$|b_n-L|\le\varepsilon$ for all $n\ge n_0$. Take $n\ge\max(n_0,N)$.
+Then $f(n)\ge n\ge N$, so the term $a_{f(n)}$ lies at index at least
+$N$ and satisfies $|a_{f(n)}-L|\le\varepsilon$. Thus $L$ is
+$\varepsilon$-adherent to every tail, so $L$ is a limit point. This
+proves (b) implies (a).
+
+Now suppose (a) holds. We build a subsequence in steps. Set
+$n_0:=0$. Suppose that $n_j$ has been chosen. Since $L$ is a limit
+point, there is an index $n>n_j$ with $|a_n-L|\le 1/(j+1)$. Let
+$n_{j+1}$ be the least such index. Such an index exists by the
+well-ordering property of the natural numbers.
+
+The resulting sequence $n_0<n_1<n_2<\cdots$ is strictly increasing.
+Let $b_j:=a_{n_j}$. We claim that $b_j\to L$. Let $\varepsilon>0$.
+Choose an integer $J\ge 1$ with $1/J\le\varepsilon$. For every $j\ge J$,
+\[
+  |b_j-L|=|a_{n_j}-L|\le\frac1{j+1}<\frac1J\le\varepsilon.
+\]
+Thus $b_j\to L$. This proves (a) implies (b).
+\end{proof}
+
+\begin{remark}
+\label{rem:6.6.7}
+These two propositions show a sharp difference between limits and
+limit points. When a sequence has a limit $L$, every subsequence also
+converges to $L$. When a sequence has $L$ as a limit point, only some
+subsequence converges to $L$.
+\end{remark}
+
+We can now prove an important theorem of real analysis. It is due to
+Bernard Bolzano (1781--1848) and Karl Weierstrass (1815--1897).
+
+\begin{theorem}[Bolzano--Weierstrass theorem]
+\label{thm:6.6.8}
+Let $(a_n)_{n=0}^{\infty}$ be a bounded sequence; that is, there is a
+real number $M>0$ such that $|a_n|\le M$ for all $n\in\mathbb{N}$.
+Then at least one subsequence of $(a_n)_{n=0}^{\infty}$ converges.
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter6.bolzano_weierstrass}
+\leancaption{Lean proof of Theorem 6.6.8 (Bolzano--Weierstrass theorem)}
+\begin{leancode}
+-- Lean proof of Theorem 6.6.8 (Bolzano--Weierstrass theorem).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- A sequence of real numbers converges to L when it is eventually
+ε-close to L for every ε > 0 (Definition 6.1.5). -/
+def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - L| ≤ ε
+
+/-- Convergence in the sense of Definition 6.1.5 agrees with the
+Mathlib filter definition. -/
+theorem convergesTo_iff_tendsto {a : ℕ → ℝ} {L : ℝ} :
+    ConvergesTo a L ↔ Tendsto a atTop (nhds L) := by
+  rw [Metric.tendsto_atTop]
+  constructor
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h (ε / 2) (by positivity)
+    refine ⟨N, ?_⟩
+    intro n hn
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (hN n hn) (by linarith)
+  · intro h ε hε
+    obtain ⟨N, hN⟩ := h ε hε
+    refine ⟨N, ?_⟩
+    intro n hn
+    have hdist : dist (a n) L < ε := hN n hn
+    rw [Real.dist_eq] at hdist
+    exact le_of_lt hdist
+
+/-- The Bolzano--Weierstrass theorem (Theorem 6.6.8). -/
+theorem bolzano_weierstrass {a : ℕ → ℝ} {M : ℝ} (_hM : 0 < M)
+    (ha : ∀ n : ℕ, |a n| ≤ M) :
+    ∃ L : ℝ, ∃ f : ℕ → ℕ, StrictMono f ∧ ConvergesTo (a ∘ f) L := by
+  have hmem : ∀ n : ℕ, a n ∈ Set.Icc (-M) M := by
+    intro n
+    have h := (abs_le.mp (ha n))
+    exact ⟨h.1, h.2⟩
+  obtain ⟨L, _, f, hf, hconv⟩ := isCompact_Icc.tendsto_subseq hmem
+  exact ⟨L, f, hf, (convergesTo_iff_tendsto).mpr hconv⟩
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+Let $L:=\limsup_{n\to\infty} a_n$. Since $-M\le a_n\le M$ for all
+$n$, the comparison principle (Lemma~\ref{lem:6.4.13}) gives
+$-M\le L\le M$. In particular, $L$ is a finite real number. By
+Proposition~\ref{prop:6.4.12}(e), $L$ is a limit point of
+$(a_n)_{n=0}^{\infty}$. By Proposition~\ref{prop:6.6.6}, there is a
+subsequence of $(a_n)$ which converges. In fact, it converges to $L$.
+\end{proof}
+
+We could use the limit inferior instead of the limit superior in the
+proof above.
+
+\begin{remark}
+\label{rem:6.6.9}
+The Bolzano--Weierstrass theorem says that a bounded sequence must
+have convergent subsequences. It has no room to spread out and avoid
+limit points. The result fails for unbounded sequences. For example,
+the sequence $1,2,3,\dots$ has no convergent subsequence. In the
+language of topology, the interval $\{x\in\mathbb{R}:-M\le x\le M\}$
+is compact, while the real line $\mathbb{R}$ is not. The difference
+between compact sets and non-compact sets matters in later chapters,
+much as the difference between finite sets and infinite sets does.
+\end{remark}
+
+\begin{exercise}
+\label{exr:6.6.1}
+Prove Lemma~\ref{lem:6.6.4}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.6.2}
+Find two sequences $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$
+which are not the same sequence, but such that each is a subsequence
+of the other.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.6.3}
+You may assume the well-ordering principle (Proposition~8.1.4). Let
+$(a_n)_{n=0}^{\infty}$ be a sequence which is not bounded. Show that
+there is a subsequence $(b_n)_{n=0}^{\infty}$ of $(a_n)$ such that
+$\lim_{n\to\infty}1/b_n$ exists and equals zero. Use
+$n_j:=\min\{n\in\mathbb{N}:|a_n|\ge j\text{ and }n>n_{j-1}\}$ with
+$b_j:=a_{n_j}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.6.4}
+Prove Proposition~\ref{prop:6.6.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:6.6.5}
+Prove Proposition~\ref{prop:6.6.6}. To show that (a) implies (b), use
+the outline in the proof: define $n_j$ in steps with $n_0:=0$ and
+$n_{j+1}:=\min\{n>n_j:|a_n-L|\le 1/(j+1)\}$. Explain why the set in
+the minimum is non-empty. Then consider the sequence $a_{n_j}$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:6.6.1}.} This is the proof of
+Lemma~\ref{lem:6.6.4}. The identity map is strictly increasing. A
+composition of strictly increasing functions is strictly increasing.
+Thus a subsequence of a subsequence is a subsequence.
+
+\textbf{Answer to Exercise~\ref{exr:6.6.2}.} Take
+$a_n:=0,1,0,1,\dots$ and $b_n:=1,0,1,0,\dots$. Then
+$b_n=a_{n+1}$ and $a_n=b_{n+1}$ for every $n\ge 0$. The map
+$f(n):=n+1$ is strictly increasing, so each sequence is a subsequence
+of the other, while the two sequences differ at $n=0$.
+
+\textbf{Answer to Exercise~\ref{exr:6.6.3}.} At step $j$, the set
+$\{n\in\mathbb{N}:|a_n|\ge j\text{ and }n>n_{j-1}\}$ is non-empty,
+because the sequence is unbounded. Let $n_j$ be its least element and
+set $b_j:=a_{n_j}$. Then $|b_j|\ge j$, so $1/|b_j|\le 1/j\to 0$.
+By the zero test and the order of the terms, $1/b_j\to 0$ in absolute
+value, and its sign does not matter for convergence to $0$.
+
+\textbf{Answer to Exercise~\ref{exr:6.6.4}.} This is the proof of
+Proposition~\ref{prop:6.6.5}. For (a) implies (b), use $f(n)\ge n$.
+For (b) implies (a), take the identity function.
+
+\textbf{Answer to Exercise~\ref{exr:6.6.5}.} This is the proof of
+Proposition~\ref{prop:6.6.6}. For (a) implies (b), the set in the
+minimum is non-empty because $L$ is a limit point of every tail. The
+constructed $n_j$ are strictly increasing, and $a_{n_j}\to L$. For
+(b) implies (a), the subsequence gives a term at arbitrarily large
+indices close to $L$.
+
+\section{Real Exponentiation, Part II}
+\label{sec:6.7}
+\setcounter{exercise}{0}
+
+We return to powers of real numbers. In Section~5.6 we defined $x^q$
+for every rational $q$ and every positive real $x$. We have not yet
+defined $x^\alpha$ for a real number $\alpha$. We now do this using
+limits, in the same way as we defined the other operations on the
+reals.
+
+\begin{lemma}[Continuity of powers]
+\label{lem:6.7.1}
+Let $x>0$, and let $\alpha$ be a real number. Let $(q_n)_{n=1}^{\infty}$
+be any sequence of rational numbers converging to $\alpha$. Then
+$(x^{q_n})_{n=1}^{\infty}$ is a convergent sequence. Also, if
+$(q'_n)_{n=1}^{\infty}$ is any other sequence of rational numbers
+converging to $\alpha$, then
+\[
+  \lim_{n\to\infty} x^{q_n}=\lim_{n\to\infty} x^{q'_n}.
+\]
+\end{lemma}
+
+\begin{proof}
+There are three cases: $x<1$, $x=1$, and $x>1$. If $x=1$, then
+$x^q=1$ for every rational $q$, so the claims are immediate. We prove
+the case $x>1$. The case $x<1$ is similar, or follows by taking
+the reciprocal and using Lemma~\ref{lem:6.5.3}.
+
+First we prove that $(x^{q_n})_{n=1}^{\infty}$ converges. By
+Theorem~\ref{thm:6.4.18}, it is enough to show that it is a Cauchy
+sequence. Since $(q_n)$ converges, it is bounded; choose a real number
+$M$ with $q_n\le M$ for all $n$. For any $n,m$ with $q_n\ge q_m$, we
+have $x^{q_n}\ge x^{q_m}$ by Lemma~\ref{lem:5.6.9}(e), and
+\[
+  d(x^{q_n},x^{q_m})
+  =x^{q_n}-x^{q_m}
+  =x^{q_m}\big(x^{q_n-q_m}-1\big)
+  \le x^M\big(x^{q_n-q_m}-1\big).
+\]
+Let $\varepsilon>0$. By Lemma~\ref{lem:6.5.3}, the sequence
+$(x^{1/k})_{k=1}^{\infty}$ is eventually $\varepsilon x^{-M}$-close
+to $1$. Choose $K\ge 1$ such that
+\[
+  |x^{1/K}-1|\le\varepsilon x^{-M}.
+\]
+Since $(q_n)$ is Cauchy, there is $N\ge 1$ such that
+$|q_n-q_m|\le 1/K$ for all $n,m\ge N$. If $n,m\ge N$ and
+$q_n\ge q_m$, then $0\le q_n-q_m\le 1/K$. By
+Lemma~\ref{lem:5.6.9}(e),
+\[
+  x^{q_n-q_m}\le x^{1/K}.
+\]
+Hence
+\[
+  d(x^{q_n},x^{q_m})
+  \le x^M(x^{1/K}-1)
+  \le x^M\varepsilon x^{-M}
+  =\varepsilon.
+\]
+By symmetry, the same bound holds when $q_n\le q_m$. Thus
+$(x^{q_n})$ is eventually $\varepsilon$-steady for every
+$\varepsilon>0$, so it is Cauchy and converges.
+
+Next we prove the second claim. Put $r_n:=q_n-q'_n$. By the limit
+laws, $r_n\to 0$. It is enough to show that $x^{r_n}\to 1$, because
+\[
+  x^{q_n}=x^{r_n}x^{q'_n}
+\]
+and the limit laws then give the result.
+
+Let $\varepsilon>0$. By Lemma~\ref{lem:6.5.3}, both
+$(x^{1/k})$ and $(x^{-1/k})$ are eventually $\varepsilon/2$-close to
+$1$. Thus there is $K$ such that both $x^{1/K}$ and $x^{-1/K}$ are
+$\varepsilon/2$-close to $1$. Since $r_n\to 0$, it is eventually
+$1/K$-close to $0$. Hence for all large $n$,
+\[
+  -\frac1K\le r_n\le\frac1K,
+\]
+and therefore
+\[
+  x^{-1/K}\le x^{r_n}\le x^{1/K}.
+\]
+Thus $x^{r_n}$ is eventually $\varepsilon$-close to $1$. Hence
+$x^{r_n}\to 1$, and the second claim follows.
+\end{proof}
+
+\begin{definition}[Power with a real exponent]
+\label{def:6.7.2}
+Let $x>0$ be real and let $\alpha$ be a real number. We define
+\[
+  x^\alpha:=\lim_{n\to\infty} x^{q_n},
+\]
+where $(q_n)_{n=1}^{\infty}$ is any sequence of rational numbers
+converging to $\alpha$.
+\end{definition}
+
+Let us check that this is well-defined. For every real $\alpha$, there
+is at least one sequence of rationals converging to $\alpha$, by
+Proposition~\ref{prop:5.4.14} or by the definition of the reals and
+Proposition~\ref{prop:6.1.15}. For any such sequence, the limit exists
+by Lemma~\ref{lem:6.7.1}. Different sequences give the same limit, by
+the second part of Lemma~\ref{lem:6.7.1}. Thus the definition is valid.
+
+If $\alpha=q$ is rational, then the constant sequence $q,q,\dots$
+converges to $q$, so the new definition gives
+$x^q=\lim x^q=x^q$. Thus it agrees with the rational definition.
+
+\begin{proposition}
+\label{prop:6.7.3}
+All the results of Lemma~\ref{lem:5.6.9}, which held for rational
+numbers $q$ and $r$, continue to hold for real numbers $q$ and $r$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter6.rpow_add_law}
+\leancaption{Lean proof of Proposition 6.7.3 (addition law for real powers)}
+\begin{leancode}
+-- Lean proof of Proposition 6.7.3 (addition law for real powers).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- The addition law for real powers (Proposition 6.7.3). -/
+theorem rpow_add_law {x : ℝ} (hx : 0 < x) (q r : ℝ) :
+    x ^ (q + r) = x ^ q * x ^ r :=
+  Real.rpow_add hx q r
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.rpow_mul_law}
+\leancaption{Lean proof of Proposition 6.7.3 (power law for real exponents)}
+\begin{leancode}
+-- Lean proof of Proposition 6.7.3 (power law for real exponents).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- The power law for real exponents (Proposition 6.7.3). -/
+theorem rpow_mul_law {x : ℝ} (hx : 0 ≤ x) (q r : ℝ) :
+    x ^ (q * r) = (x ^ q) ^ r :=
+  Real.rpow_mul hx q r
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter6.rpow_neg_law}
+\leancaption{Lean proof of Proposition 6.7.3 (negative-exponent law for real powers)}
+\begin{leancode}
+-- Lean proof of Proposition 6.7.3 (negative-exponent law for real powers).
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Algebra.Order.LiminfLimsup
+import Mathlib.Data.EReal.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Topology.Order.Basic
+
+open Filter
+open scoped Topology
+
+namespace AnalysisIBook.Chapter6
+
+/-- The negative-exponent law for real powers (Proposition 6.7.3). -/
+theorem rpow_neg_law {x : ℝ} (hx : 0 ≤ x) (q : ℝ) :
+    x ^ (-q) = (x ^ q)⁻¹ :=
+  Real.rpow_neg hx q
+
+end AnalysisIBook.Chapter6
+\end{leancode}
+
+\begin{proof}
+We prove the identity $x^{q+r}=x^q x^r$. The other parts follow in
+the same way; see Exercise~\ref{exr:6.7.1}. Let $q$ and $r$ be real
+numbers. By the definition of the reals and
+Proposition~\ref{prop:6.1.15}, there are sequences of rationals
+$(q_n)$ and $(r_n)$ with $q_n\to q$ and $r_n\to r$. By the limit
+laws, $q_n+r_n\to q+r$. By the definition of real powers,
+\[
+  x^{q+r}=\lim_{n\to\infty}x^{q_n+r_n},
+  \qquad
+  x^q=\lim_{n\to\infty}x^{q_n},
+  \qquad
+  x^r=\lim_{n\to\infty}x^{r_n}.
+\]
+For rational exponents, Lemma~\ref{lem:5.6.9}(b) gives
+$x^{q_n+r_n}=x^{q_n}x^{r_n}$. Taking limits and using the limit laws
+(Theorem~\ref{thm:6.1.19}(b)) gives $x^{q+r}=x^qx^r$.
+\end{proof}
+
+\begin{exercise}
+\label{exr:6.7.1}
+Prove the remaining parts of Proposition~\ref{prop:6.7.3}.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:6.7.1}.} The proof of
+Proposition~\ref{prop:6.7.3} above gives the addition law. For
+$q+r$ replaced by other identities, write $q$ and $r$ as limits of
+rational sequences $q_n$ and $r_n$. Then apply the corresponding
+rational identity from Lemma~\ref{lem:5.6.9} term by term. Pass to
+the limit with the limit laws. For $(x^q)^r=x^{qr}$, the rational
+identity and the convergence of products of exponent sequences give
+the result. For the order claims, the weak inequalities pass to the
+limit by Corollary~\ref{cor:5.4.10} and the limit laws. For
+$x^{-q}=1/x^q$ and $(xy)^q=x^qy^q$, use the rational identities and
+the limit laws for powers and products.

@@ -1,0 +1,2658 @@
+\chapter{The Real Numbers}
+\label{chap:5}
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+\providecommand{\LIM}{\operatorname{LIM}}
+
+We have built three number systems in order: the natural numbers
+$\mathbb{N}$, the integers $\mathbb{Z}$, and the rational numbers
+$\mathbb{Q}$ \cite[Chapter 5]{analysis-i}. Each step added an operation.
+The natural numbers came from the Peano axioms. The integers came from
+formal differences. The rationals came from formal quotients.
+
+The rational numbers do not suffice for geometry. A right triangle with
+two sides of length $1$ has a third side of length $\sqrt{2}$. This number
+is not rational. We proved this in Proposition~4.4.4. Calculus also needs
+more than the rationals. Slopes and areas involve limits of numbers that
+may not be rational.
+
+A new step is needed. We pass from a discrete system to a continuous
+one. The new idea is a limit. To make the idea precise, we use Cauchy
+sequences of rational numbers. This chapter follows \cite[Chapter
+5]{analysis-i}. It builds the real numbers, their order, their least
+upper bound property, and real powers.
+
+For the construction we use a formal symbol $\LIM$. The expression
+$\LIM_{n\to\infty} a_n$ denotes a real number given by a Cauchy sequence
+$(a_n)_{n=1}^{\infty}$ of rationals. Later we define the true limit
+$\lim_{n\to\infty} a_n$. Exercise~\ref{exr:5.3.5} and
+Proposition~\ref{prop:6.1.15} in Chapter~6 show that the two agree.
+
+\section{Cauchy Sequences}
+\label{sec:5.1}
+\setcounter{exercise}{0}
+
+Before we define a Cauchy sequence, we define a sequence.
+
+\begin{definition}[Sequences]
+\label{def:5.1.1}
+Let $m$ be an integer. A \emph{sequence} $(a_n)_{n=m}^{\infty}$ of
+rational numbers is a function from the set $\{n\in\mathbb{Z}:n\ge m\}$
+to $\mathbb{Q}$. Thus it assigns a rational number $a_n$ to each integer
+$n\ge m$. We also write the sequence as the list $a_m,a_{m+1},a_{m+2},\dots$.
+\end{definition}
+
+\begin{example}
+\label{ex:5.1.2}
+The sequence $(n^2)_{n=0}^{\infty}$ is the list $0,1,4,9,\dots$. The
+sequence $(3)_{n=0}^{\infty}$ is the constant list $3,3,3,\dots$. We can
+start at any integer. For example, $(a_n)_{n=3}^{\infty}$ is the list
+$a_3,a_4,a_5,\dots$. Thus $(n^2)_{n=3}^{\infty}$ is $9,16,25,\dots$.
+\end{example}
+
+We want to use limits of sequences of rationals to define the real
+numbers. Some sequences appear to approach a number. For example,
+\[
+  1.4,\ 1.41,\ 1.414,\ 1.4142,\ 1.41421,\ \dots
+\]
+and
+\[
+  0.1,\ 0.01,\ 0.001,\ 0.0001,\ \dots
+\]
+appear to approach a value. Other sequences such as
+\[
+  1,\ 2,\ 4,\ 8,\ 16,\ \dots
+  \qquad\text{or}\qquad
+  1,\ 0,\ 1,\ 0,\ 1,\ \dots
+\]
+do not. We need a precise test for this behavior. Recall from Definition
+4.3.4 that two rational numbers $x,y$ are $\varepsilon$-close when
+$|x-y|\le\varepsilon$.
+
+\begin{definition}[$\varepsilon$-steadiness]
+\label{def:5.1.3}
+Let $\varepsilon>0$. A sequence $(a_n)_{n=0}^{\infty}$ is
+\emph{$\varepsilon$-steady} when every pair $a_j,a_k$ is
+$\varepsilon$-close for all natural numbers $j,k$. In other words, the
+sequence is $\varepsilon$-steady when $|a_j-a_k|\le\varepsilon$ for all
+$j,k$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter5.EpsilonSteady}
+\leancaption{Lean definition of Definition 5.1.3 ($\varepsilon$-steadiness)}
+\begin{leancode}
+-- Lean definition of Definition 5.1.3 (ε-steadiness).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (ε-steadiness). -/
+def EpsilonSteady (N : ℕ) (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{remark}
+\label{rem:5.1.4}
+Authors do not usually use the notion of being $\varepsilon$-steady. We use it only in this section. The same holds for the
+notion of being eventually $\varepsilon$-steady below. We defined the
+word for sequences that start at $0$. The same definition works for
+sequences that start at any integer. The sequence $a_N,a_{N+1},\dots$ is
+$\varepsilon$-steady when $|a_j-a_k|\le\varepsilon$ for all $j,k\ge N$.
+\end{remark}
+
+\begin{example}
+\label{ex:5.1.5}
+The sequence $1$, $0$, $1$, $0$, $1$, $\dots$ is $1$-steady. It is not
+$\frac12$-steady. The sequence $0.1$, $0.01$, $0.001$, $0.0001$, $\dots$ is
+$0.1$-steady. It is not $0.01$-steady. The sequence $1$, $2$, $4$, $8$, $16$, $\dots$
+is not $\varepsilon$-steady for any $\varepsilon$. The sequence
+$2$, $2$, $2$, $2$, $\dots$ is $\varepsilon$-steady for every $\varepsilon>0$.
+\end{example}
+
+Being $\varepsilon$-steady is simple, but it reacts to the first terms
+of a sequence. For example, the sequence
+\[
+  10,\ 0,\ 0,\ 0,\ 0,\ 0,\ \dots
+\]
+is $10$-steady. It is not $\varepsilon$-steady for any smaller
+$\varepsilon$, although it approaches zero at once. We need a notion
+that ignores the initial terms.
+
+\begin{definition}[Eventual $\varepsilon$-steadiness]
+\label{def:5.1.6}
+Let $\varepsilon>0$. A sequence $(a_n)_{n=0}^{\infty}$ is
+\emph{eventually $\varepsilon$-steady} when the tail
+$a_N,a_{N+1},a_{N+2},\dots$ is $\varepsilon$-steady for some natural
+number $N\ge 0$. Equivalently, there is an $N\ge 0$ such that
+$|a_j-a_k|\le\varepsilon$ for all $j,k\ge N$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter5.EventuallyEpsilonSteady}
+\leancaption{Lean definition of Definition 5.1.6 (eventual $\varepsilon$-steadiness)}
+\begin{leancode}
+-- Lean definition of Definition 5.1.6 (eventual ε-steadiness).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (ε-steadiness). -/
+def EpsilonSteady (N : ℕ) (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Definition (eventual ε-steadiness). -/
+def EventuallyEpsilonSteady (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∃ N : ℕ, EpsilonSteady N ε a
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{example}
+\label{ex:5.1.7}
+Let $a_n:=1/n$ for $n\ge 1$. The sequence $1,\frac12,\frac13,\dots$ is
+not $0.1$-steady. It is eventually $0.1$-steady, because the tail
+$a_{10},a_{11},\dots$ is $0.1$-steady. The sequence
+$10,0,0,0,0,\dots$ is not $\varepsilon$-steady for any
+$\varepsilon<10$. It is eventually $\varepsilon$-steady for every
+$\varepsilon>0$.
+\end{example}
+
+We now define the correct notion of a sequence that appears to converge.
+
+\begin{definition}[Cauchy sequences]
+\label{def:5.1.8}
+A sequence $(a_n)_{n=0}^{\infty}$ of rational numbers is a
+\emph{Cauchy sequence} when it is eventually $\varepsilon$-steady for
+every rational $\varepsilon>0$. In other words, for every rational
+$\varepsilon>0$ there is an $N\ge 0$ such that
+$|a_j-a_k|\le\varepsilon$ for all $j,k\ge N$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter5.CauchySeqRat}
+\leancaption{Lean definition of Definition 5.1.8 (Cauchy sequences)}
+\begin{leancode}
+-- Lean definition of Definition 5.1.8 (Cauchy sequences).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (ε-steadiness). -/
+def EpsilonSteady (N : ℕ) (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Definition (eventual ε-steadiness). -/
+def EventuallyEpsilonSteady (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∃ N : ℕ, EpsilonSteady N ε a
+
+/-- Definition (Cauchy sequences of rationals). -/
+def CauchySeqRat (a : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonSteady ε a
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{remark}
+\label{rem:5.1.9}
+At this point $\varepsilon$ must be a positive rational. We cannot use
+a positive real yet, because we have not built the real numbers. After
+the construction, Proposition~\ref{prop:6.1.4} shows that the
+definition does not change if $\varepsilon$ ranges over the positive
+reals. Thus the distinction between a rational and a real
+$\varepsilon$ will not matter later.
+\end{remark}
+
+\begin{example}[Informal]
+\label{ex:5.1.10}
+Consider the sequence
+\[
+  1.4,\ 1.41,\ 1.414,\ 1.4142,\ \dots.
+\]
+It is already $0.1$-steady. If we discard $1.4$, the remaining sequence
+$1.41,1.414,\dots$ is $0.01$-steady. Thus the original sequence is
+eventually $0.01$-steady. After one more step we get a
+$0.001$-steady sequence. In this way the sequence appears to be
+eventually $\varepsilon$-steady for every $\varepsilon>0$. This
+suggests that it is a Cauchy sequence. The argument is informal,
+because we have not defined that decimal list. We give a rigorous
+example next.
+\end{example}
+
+\begin{proposition}
+\label{prop:5.1.11}
+The sequence $a_1,a_2,a_3,\dots$ defined by $a_n:=1/n$ is a Cauchy
+sequence.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter5.cauchy_one_div_nat}
+\leancaption{Lean proof of Proposition 5.1.11 (the sequence $1/n$ is Cauchy)}
+\begin{leancode}
+-- Lean proof of Proposition 5.1.11 (the sequence 1/n is Cauchy).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (ε-steadiness). -/
+def EpsilonSteady (N : ℕ) (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Definition (eventual ε-steadiness). -/
+def EventuallyEpsilonSteady (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∃ N : ℕ, EpsilonSteady N ε a
+
+/-- Definition (Cauchy sequences of rationals). -/
+def CauchySeqRat (a : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonSteady ε a
+
+/-- Proposition (1/n is a Cauchy sequence). -/
+theorem cauchy_one_div_nat :
+    CauchySeqRat (fun n : ℕ => (1 : ℚ) / ((n : ℚ) + 1)) := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := exists_nat_gt ((1 : ℚ) / ε)
+  refine ⟨N, ?_⟩
+  intro j k hj hk
+  have hNlt : (1 : ℚ) / ((N : ℚ) + 1) < ε := by
+    have h1 : (1 : ℚ) < (N : ℚ) * ε := by
+      have := (div_lt_iff₀ hε).mp hN
+      simpa [mul_comm] using this
+    have hstep : (N : ℚ) * ε < ((N : ℚ) + 1) * ε := by
+      nlinarith
+    have h2 : (1 : ℚ) < ε * ((N : ℚ) + 1) := by
+      have h2' : (1 : ℚ) < ((N : ℚ) + 1) * ε := lt_trans h1 hstep
+      simpa [mul_comm] using h2'
+    exact (div_lt_iff₀ (by positivity : (0 : ℚ) < (N : ℚ) + 1)).mpr h2
+  have hjle : (1 : ℚ) / ((j : ℚ) + 1) ≤ 1 / ((N : ℚ) + 1) := by
+    apply one_div_le_one_div_of_le
+    · positivity
+    · exact_mod_cast Nat.succ_le_succ hj
+  have hkle : (1 : ℚ) / ((k : ℚ) + 1) ≤ 1 / ((N : ℚ) + 1) := by
+    apply one_div_le_one_div_of_le
+    · positivity
+    · exact_mod_cast Nat.succ_le_succ hk
+  have hdiff1 : (1 : ℚ) / ((j : ℚ) + 1) - 1 / ((k : ℚ) + 1) ≤ 1 / ((N : ℚ) + 1) := by
+    have hpos : (0 : ℚ) ≤ 1 / ((k : ℚ) + 1) := by positivity
+    exact le_trans (sub_le_self _ hpos) hjle
+  have hdiff2 : (1 : ℚ) / ((k : ℚ) + 1) - 1 / ((j : ℚ) + 1) ≤ 1 / ((N : ℚ) + 1) := by
+    have hpos : (0 : ℚ) ≤ 1 / ((j : ℚ) + 1) := by positivity
+    exact le_trans (sub_le_self _ hpos) hkle
+  have habs : |(1 : ℚ) / ((j : ℚ) + 1) - 1 / ((k : ℚ) + 1)| ≤ 1 / ((N : ℚ) + 1) :=
+    abs_sub_le_iff.mpr ⟨hdiff1, hdiff2⟩
+  exact le_trans habs (le_of_lt hNlt)
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+Let $\varepsilon>0$ be rational. We must find $N\ge 1$ such that
+\[
+  |1/j-1/k|\le\varepsilon
+  \qquad\text{for all }j,k\ge N.
+\]
+If $j,k\ge N$, then $0<1/j,1/k\le 1/N$. Hence
+\[
+  |1/j-1/k|\le \frac1N.
+\]
+It is enough to choose $N$ with $1/N\le\varepsilon$. Proposition~4.4.1
+gives a positive integer $N$ with $N\ge 1/\varepsilon$. Then
+$1/N\le\varepsilon$, and the sequence is eventually
+$\varepsilon$-steady. Since $\varepsilon$ was arbitrary, the sequence
+is Cauchy.
+\end{proof}
+
+The proof above works from first principles, without limits. Even for
+$1/n$ it takes care. The choice of $N$ is the hard part for a beginner.
+One must work backward and ask what condition on $N$ makes the tail
+$\varepsilon$-steady. Then one finds such an $N$. Later the limit laws
+will make this easier.
+
+We now compare Cauchy sequences with bounded sequences.
+
+\begin{definition}[Bounded sequences]
+\label{def:5.1.12}
+Let $M\ge 0$ be rational. A finite sequence $a_1,a_2,\dots,a_n$ is
+\emph{bounded by $M$} when $|a_i|\le M$ for all $1\le i\le n$. An
+infinite sequence $(a_n)_{n=1}^{\infty}$ is bounded by $M$ when
+$|a_i|\le M$ for all $i\ge 1$. A sequence is \emph{bounded} when it is
+bounded by $M$ for some rational $M\ge 0$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter5.BoundedSeqRat}
+\leancaption{Lean definition of Definition 5.1.12 (bounded sequences)}
+\begin{leancode}
+-- Lean definition of Definition 5.1.12 (bounded sequences).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (bounded sequence). -/
+def BoundedSeqRat (a : ℕ → ℚ) : Prop :=
+  ∃ M : ℚ, 0 ≤ M ∧ ∀ n : ℕ, |a n| ≤ M
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{example}
+\label{ex:5.1.13}
+The finite sequence $1,-2,3,-4$ is bounded. It is bounded by $4$, and
+by every $M\ge 4$. The infinite sequence $1,-2,3,-4,5,-6,\dots$ is
+unbounded. The sequence $1,-1,1,-1,\dots$ is bounded by $1$. It is not
+a Cauchy sequence.
+\end{example}
+
+\begin{lemma}[Finite sequences are bounded]
+\label{lem:5.1.14}
+Every finite sequence $a_1,a_2,\dots,a_n$ is bounded.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter5.finite_bounded}
+\leancaption{Lean proof of Lemma 5.1.14 (finite sequences are bounded)}
+\begin{leancode}
+-- Lean proof of Lemma 5.1.14 (finite sequences are bounded).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Lemma (every finite sequence is bounded). -/
+theorem finite_bounded (N : ℕ) (a : ℕ → ℚ) :
+    ∃ M : ℚ, 0 ≤ M ∧ ∀ n < N, |a n| ≤ M := by
+  induction N with
+  | zero =>
+      exact ⟨0, le_refl 0, by intro n hn; exact absurd hn (Nat.not_lt_zero n)⟩
+  | succ N ih =>
+      obtain ⟨M, hM0, hM⟩ := ih
+      refine ⟨max M |a N|, le_trans hM0 (le_max_left _ _), ?_⟩
+      intro n hn
+      have hle : n ≤ N := Nat.lt_succ_iff.mp hn
+      rcases lt_or_eq_of_le hle with h | h
+      · exact le_trans (hM n h) (le_max_left _ _)
+      · rw [h]
+        exact le_max_right _ _
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+We use induction on $n$. For $n=1$, take $M:=|a_1|$. Then $|a_1|\le M$,
+so the sequence is bounded.
+
+Assume the claim for some $n\ge 1$. Let $a_1,\dots,a_{n+1}$ be a finite
+sequence. By the induction hypothesis, $a_1,\dots,a_n$ is bounded by
+some $M\ge 0$. Then it is also bounded by $M+|a_{n+1}|$. The last term
+also satisfies $|a_{n+1}|\le M+|a_{n+1}|$. Thus the whole sequence is
+bounded by $M+|a_{n+1}|$. This closes the induction.
+\end{proof}
+
+The lemma says that every finite sequence is bounded, however long it
+is. It says nothing about infinite sequences, because infinity is not a
+natural number. For infinite sequences we have the next result.
+
+\begin{lemma}[Cauchy sequences are bounded]
+\label{lem:5.1.15}
+Every Cauchy sequence $(a_n)_{n=1}^{\infty}$ is bounded.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter5.cauchy_bounded}
+\leancaption{Lean proof of Lemma 5.1.15 (Cauchy sequences are bounded)}
+\begin{leancode}
+-- Lean proof of Lemma 5.1.15 (Cauchy sequences are bounded).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (ε-steadiness). -/
+def EpsilonSteady (N : ℕ) (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Definition (eventual ε-steadiness). -/
+def EventuallyEpsilonSteady (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∃ N : ℕ, EpsilonSteady N ε a
+
+/-- Definition (Cauchy sequences of rationals). -/
+def CauchySeqRat (a : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonSteady ε a
+
+/-- Definition (bounded sequence). -/
+def BoundedSeqRat (a : ℕ → ℚ) : Prop :=
+  ∃ M : ℚ, 0 ≤ M ∧ ∀ n : ℕ, |a n| ≤ M
+
+/-- Lemma (every finite sequence is bounded). -/
+theorem finite_bounded (N : ℕ) (a : ℕ → ℚ) :
+    ∃ M : ℚ, 0 ≤ M ∧ ∀ n < N, |a n| ≤ M := by
+  induction N with
+  | zero =>
+      exact ⟨0, le_refl 0, by intro n hn; exact absurd hn (Nat.not_lt_zero n)⟩
+  | succ N ih =>
+      obtain ⟨M, hM0, hM⟩ := ih
+      refine ⟨max M |a N|, le_trans hM0 (le_max_left _ _), ?_⟩
+      intro n hn
+      have hle : n ≤ N := Nat.lt_succ_iff.mp hn
+      rcases lt_or_eq_of_le hle with h | h
+      · exact le_trans (hM n h) (le_max_left _ _)
+      · rw [h]
+        exact le_max_right _ _
+
+/-- Lemma (Cauchy sequences are bounded). -/
+theorem cauchy_bounded {a : ℕ → ℚ} (ha : CauchySeqRat a) : BoundedSeqRat a := by
+  obtain ⟨N, hN⟩ := ha 1 (by norm_num)
+  obtain ⟨M, hM0, hM⟩ := finite_bounded N a
+  have hTail : ∀ n ≥ N, |a n| ≤ |a N| + 1 := by
+    intro n hn
+    have hclose : |a n - a N| ≤ 1 := hN n N hn (le_refl N)
+    calc
+      |a n| = |(a n - a N) + a N| := by rw [sub_add_cancel]
+      _ ≤ |a n - a N| + |a N| := abs_add_le _ _
+      _ ≤ 1 + |a N| := by linarith
+      _ = |a N| + 1 := by ring
+  refine ⟨max M (|a N| + 1), ?_, ?_⟩
+  · have h1 : (0 : ℚ) ≤ M := hM0
+    have h2 : (0 : ℚ) ≤ |a N| + 1 := by
+      have := abs_nonneg (a N)
+      linarith
+    exact le_trans h1 (le_max_left _ _)
+  · intro n
+    by_cases hn : n < N
+    · exact le_trans (hM n hn) (le_max_left _ _)
+    · push Not at hn
+      exact le_trans (hTail n hn) (le_max_right _ _)
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+Since $(a_n)$ is Cauchy, it is eventually $1$-steady. Thus there is an
+$N\ge 1$ such that $|a_j-a_k|\le 1$ for all $j,k\ge N$. Fix this $N$,
+and let $M_0:=|a_N|+1$. Then for every $n\ge N$,
+\[
+  |a_n|\le |a_n-a_N|+|a_N|\le 1+|a_N|=M_0.
+\]
+The first $N-1$ terms form a finite sequence. By
+Lemma~\ref{lem:5.1.14}, it is bounded by some $M_1\ge 0$. Put
+$M:=\max(M_0,M_1)$. Then $|a_n|\le M$ for every $n\ge 1$. Hence the
+sequence is bounded.
+\end{proof}
+
+\begin{exercise}
+\label{exr:5.1.1}
+Prove Lemma~\ref{lem:5.1.15}. Use the fact that $(a_n)$ is eventually
+$1$-steady. Split the sequence into a finite part and a $1$-steady
+part. Apply Lemma~\ref{lem:5.1.14} to the finite part.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.1.2}
+Let $(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ be bounded
+sequences. Show that $(a_n+b_n)$, $(a_n-b_n)$, and $(a_nb_n)$ are also
+bounded.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:5.1.1}.} The proof is the argument
+of Lemma~\ref{lem:5.1.15}. Choose $N$ from the eventual $1$-steady property. The
+tail is bounded by $|a_N|+1$. The first $N-1$ terms are bounded by
+Lemma~\ref{lem:5.1.14}. The larger bound works for the whole sequence.
+
+\textbf{Answer to Exercise~\ref{exr:5.1.2}.} Let $|a_n|\le A$ and
+$|b_n|\le B$ for all $n$. Then
+\[
+  |a_n+b_n|\le |a_n|+|b_n|\le A+B,\qquad
+  |a_n-b_n|\le A+B,
+\]
+and $|a_nb_n|\le AB$. Thus all three sequences are bounded. Taking
+$A,B\ge 0$ is harmless.
+
+\section{Equivalent Cauchy Sequences}
+\label{sec:5.2}
+\setcounter{exercise}{0}
+
+Consider two Cauchy sequences of rational numbers:
+\[
+  1.4,\ 1.41,\ 1.414,\ 1.4142,\ 1.41421,\ \dots
+\]
+and
+\[
+  1.5,\ 1.42,\ 1.415,\ 1.4143,\ 1.41422,\ \dots.
+\]
+Both appear to approach the square root of $2$. We cannot yet call that
+number real. To define the reals as limits of Cauchy sequences, we need
+to say when two sequences give the same limit. We must do this without
+using a real number, since that would be circular.
+
+\begin{definition}[$\varepsilon$-close sequences]
+\label{def:5.2.1}
+Let $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$ be two sequences,
+and let $\varepsilon>0$. We say that $(a_n)$ is
+\emph{$\varepsilon$-close} to $(b_n)$ when $|a_n-b_n|\le\varepsilon$
+for every $n\in\mathbb{N}$.
+\end{definition}
+
+\begin{example}
+\label{ex:5.2.2}
+The sequences $1,-1,1,-1,1,\dots$ and $1.1,-1.1,1.1,-1.1,1.1,\dots$ are
+$0.1$-close to each other. Neither of them is $0.1$-steady.
+\end{example}
+
+\begin{definition}[Eventually $\varepsilon$-close sequences]
+\label{def:5.2.3}
+Let $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$ be two sequences,
+and let $\varepsilon>0$. We say that $(a_n)$ is \emph{eventually
+$\varepsilon$-close} to $(b_n)$ when there is an $N\ge 0$ such that
+$|a_n-b_n|\le\varepsilon$ for all $n\ge N$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter5.EventuallyEpsilonClose}
+\leancaption{Lean definition of Definition 5.2.3 (eventually $\varepsilon$-close sequences)}
+\begin{leancode}
+-- Lean definition of Definition 5.2.3 (eventually ε-close sequences).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (eventual ε-closeness). -/
+def EventuallyEpsilonClose (a b : ℕ → ℚ) (ε : ℚ) : Prop :=
+  ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - b n| ≤ ε
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{remark}
+\label{rem:5.2.4}
+The notions of $\varepsilon$-close sequences and eventually
+$\varepsilon$-close sequences are not standard in the literature. We
+do not use them outside this section.
+\end{remark}
+
+\begin{example}
+\label{ex:5.2.5}
+The sequences
+\[
+  1.1,\ 1.01,\ 1.001,\ 1.0001,\ \dots
+\]
+and
+\[
+  0.9,\ 0.99,\ 0.999,\ 0.9999,\ \dots
+\]
+are not $0.1$-close, because the first entries are not $0.1$-close.
+They are eventually $0.1$-close: starting from the second entries, the
+distance is at most $0.09$. In the same way they are eventually
+$0.01$-close, starting from the third entries. This continues for every
+$\varepsilon>0$.
+\end{example}
+
+\begin{definition}[Equivalent sequences]
+\label{def:5.2.6}
+Two sequences $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$ are
+\emph{equivalent} when, for every rational $\varepsilon>0$, they are
+eventually $\varepsilon$-close. In other words, for every rational
+$\varepsilon>0$ there is an $N\ge 0$ such that $|a_n-b_n|\le\varepsilon$
+for all $n\ge N$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter5.EquivalentSeq}
+\leancaption{Lean definition of Definition 5.2.6 (equivalent sequences)}
+\begin{leancode}
+-- Lean definition of Definition 5.2.6 (equivalent sequences).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (eventual ε-closeness). -/
+def EventuallyEpsilonClose (a b : ℕ → ℚ) (ε : ℚ) : Prop :=
+  ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - b n| ≤ ε
+
+/-- Definition (equivalent sequences). -/
+def EquivalentSeq (a b : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonClose a b ε
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{remark}
+\label{rem:5.2.7}
+As in Definition~\ref{def:5.1.8}, the number $\varepsilon>0$ must be
+rational here. Exercise~\ref{exr:6.1.10} in Chapter~6 shows that the
+notion does not change if $\varepsilon$ ranges over the positive reals.
+\end{remark}
+
+Example~\ref{ex:5.2.5} suggests that the two sequences there are
+equivalent. We now prove this.
+
+\begin{proposition}
+\label{prop:5.2.8}
+Let $(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ be the sequences
+$a_n:=1+10^{-n}$ and $b_n:=1-10^{-n}$. Then the two sequences are
+equivalent.
+\end{proposition}
+
+\begin{remark}
+\label{rem:5.2.9}
+In decimal notation this proposition says that $1.0000\dots=0.9999\dots$.
+See Proposition~B.2.3 of \cite{analysis-i}.
+\end{remark}
+
+\begin{proof}
+Let $\varepsilon>0$ be rational. We must find $N\ge 1$ such that
+$|a_n-b_n|\le\varepsilon$ for all $n\ge N$. We have
+\[
+  |a_n-b_n|
+  =|(1+10^{-n})-(1-10^{-n})|
+  =2\cdot 10^{-n}.
+\]
+The sequence $10^{-n}$ decreases as $n$ grows. Therefore
+$2\cdot 10^{-n}\le 2\cdot 10^{-N}$ for $n\ge N$.
+
+We need $2\cdot 10^{-N}\le\varepsilon$. We have not proved the laws of
+the logarithm yet, so we use a crude bound. For every $N\ge 1$,
+\[
+  10^N>N
+\]
+by Exercise~4.3.5. Hence $10^{-N}\le 1/N$, and
+$2\cdot 10^{-N}\le 2/N$. It is thus enough to choose $N$ with
+$2/N\le\varepsilon$, that is, $N\ge 2/\varepsilon$. Proposition~4.4.1
+gives such an $N$. Then $|a_n-b_n|\le\varepsilon$ for all $n\ge N$.
+Hence the sequences are equivalent.
+\end{proof}
+
+\begin{exercise}
+\label{exr:5.2.1}
+Let $(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ be equivalent
+sequences of rationals. Show that $(a_n)$ is a Cauchy sequence if and
+only if $(b_n)$ is a Cauchy sequence.
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter5.equivalent_preserves_cauchy}
+\leancaption{Lean proof of Exercise 5.2.1 (equivalence preserves the Cauchy property)}
+\begin{leancode}
+-- Lean proof of Exercise 5.2.1 (equivalence preserves the Cauchy property).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (ε-steadiness). -/
+def EpsilonSteady (N : ℕ) (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Definition (eventual ε-steadiness). -/
+def EventuallyEpsilonSteady (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∃ N : ℕ, EpsilonSteady N ε a
+
+/-- Definition (Cauchy sequences of rationals). -/
+def CauchySeqRat (a : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonSteady ε a
+
+/-- Definition (eventual ε-closeness). -/
+def EventuallyEpsilonClose (a b : ℕ → ℚ) (ε : ℚ) : Prop :=
+  ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - b n| ≤ ε
+
+/-- Definition (equivalent sequences). -/
+def EquivalentSeq (a b : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonClose a b ε
+
+theorem equivalentSeq_symm {a b : ℕ → ℚ} (hab : EquivalentSeq a b) :
+    EquivalentSeq b a := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := hab ε hε
+  refine ⟨N, ?_⟩
+  intro n hn
+  rw [abs_sub_comm]
+  exact hN n hn
+
+/-- Exercise (equivalence preserves the Cauchy property). -/
+theorem equivalent_preserves_cauchy {a b : ℕ → ℚ} (hab : EquivalentSeq a b) :
+    CauchySeqRat a ↔ CauchySeqRat b := by
+  have key : ∀ {u v : ℕ → ℚ}, EquivalentSeq u v →
+      CauchySeqRat u → CauchySeqRat v := by
+    intro u v huv hu ε hε
+    obtain ⟨N1, h1⟩ := hu (ε / 3) (by positivity)
+    obtain ⟨N2, h2⟩ := huv (ε / 3) (by positivity)
+    refine ⟨max N1 N2, ?_⟩
+    intro j k hj hk
+    have hj1 : N1 ≤ j := le_trans (le_max_left _ _) hj
+    have hk1 : N1 ≤ k := le_trans (le_max_left _ _) hk
+    have hj2 : N2 ≤ j := le_trans (le_max_right _ _) hj
+    have hk2 : N2 ≤ k := le_trans (le_max_right _ _) hk
+    have h1jk : |u j - u k| ≤ ε / 3 := h1 j k hj1 hk1
+    have h2j : |u j - v j| ≤ ε / 3 := h2 j hj2
+    have h2k : |u k - v k| ≤ ε / 3 := h2 k hk2
+    calc
+      |v j - v k| = |(v j - u j) + (u j - u k) + (u k - v k)| := by ring_nf
+      _ ≤ |(v j - u j) + (u j - u k)| + |u k - v k| := abs_add_le _ _
+      _ ≤ |v j - u j| + |u j - u k| + |u k - v k| := by
+            have h := abs_add_le (v j - u j) (u j - u k)
+            linarith
+      _ = |u j - v j| + |u j - u k| + |u k - v k| := by
+            rw [abs_sub_comm (v j) (u j)]
+      _ ≤ ε := by linarith
+  exact ⟨key hab, key (equivalentSeq_symm hab)⟩
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{exercise}
+\label{exr:5.2.2}
+Let $\varepsilon>0$. Suppose that $(a_n)_{n=1}^{\infty}$ and
+$(b_n)_{n=1}^{\infty}$ are eventually $\varepsilon$-close. Show that
+$(a_n)$ is bounded if and only if $(b_n)$ is bounded.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:5.2.1}.} Assume $(a_n)$ is Cauchy.
+Let $\delta>0$ be rational. Choose $N_1$ such that
+$|a_j-a_k|\le\delta/2$ for $j,k\ge N_1$. Choose $N_2$ such that
+$|a_j-b_j|\le\delta/2$ for $j\ge N_2$. Let $N:=\max(N_1,N_2)$. For
+$j,k\ge N$,
+\[
+  |b_j-b_k|
+  \le |b_j-a_j|+|a_j-a_k|+|a_k-b_k|
+  \le \delta.
+\]
+Thus $(b_n)$ is Cauchy. The other direction is the same with the roles
+exchanged.
+
+\textbf{Answer to Exercise~\ref{exr:5.2.2}.} Suppose $(a_n)$ is bounded
+by $M\ge 0$. Choose $N$ such that $|a_n-b_n|\le\varepsilon$ for all
+$n\ge N$. Then $|b_n|\le M+\varepsilon$ for all $n\ge N$. The finite
+initial list $b_1,\dots,b_{N-1}$ is bounded by Lemma~\ref{lem:5.1.14}.
+The larger of the two bounds bounds the whole sequence. The converse is
+the same.
+
+\section{The Construction of the Real Numbers}
+\label{sec:5.3}
+\setcounter{exercise}{0}
+
+We are ready to define the real numbers. We introduce a formal symbol
+$\LIM$, as we used formal differences and formal quotients earlier. The
+notation suggests the true limit. Once the true limit is defined, the
+formal symbol can be dropped.
+
+\begin{definition}[Real numbers]
+\label{def:5.3.1}
+A \emph{real number} is an object of the form
+$\LIM_{n\to\infty} a_n$, where $(a_n)_{n=1}^{\infty}$ is a Cauchy
+sequence of rational numbers. Two real numbers $\LIM_{n\to\infty} a_n$
+and $\LIM_{n\to\infty} b_n$ are \emph{equal} when the two sequences
+$(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ are equivalent Cauchy
+sequences. The set of all real numbers is denoted $\mathbb{R}$.
+\end{definition}
+
+\begin{example}[Informal]
+\label{ex:5.3.2}
+Let $a_1,a_2,\dots$ be the sequence $1.4,1.41,1.414,1.4142,\dots$. Let
+$b_1,b_2,\dots$ be the sequence $1.5,1.42,1.415,1.4143,\dots$. Then
+$\LIM_{n\to\infty} a_n$ is a real number. It is the same real number as
+$\LIM_{n\to\infty} b_n$, because the two sequences are equivalent
+Cauchy sequences.
+\end{example}
+
+We call $\LIM_{n\to\infty} a_n$ the \emph{formal limit} of
+$(a_n)_{n=1}^{\infty}$. Later we define the true limit and show that
+the formal limit of a Cauchy sequence equals its true limit. After that
+we no longer need formal limits. The situation matches formal
+subtraction and formal division.
+
+To check that the definition is valid, we must verify the first three
+axioms of equality.
+
+\begin{proposition}[Formal limits are well-defined]
+\label{prop:5.3.3}
+Let $x=\LIM_{n\to\infty} a_n$, $y=\LIM_{n\to\infty} b_n$, and
+$z=\LIM_{n\to\infty} c_n$ be real numbers. With the definition of
+equality above, we have $x=x$. Also, if $x=y$, then $y=x$. Finally, if
+$x=y$ and $y=z$, then $x=z$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter5.equivalentSeq_equivalence}
+\leancaption{Lean proof of Proposition 5.3.3 (formal limits are well-defined)}
+\begin{leancode}
+-- Lean proof of Proposition 5.3.3 (formal limits are well-defined).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (eventual ε-closeness). -/
+def EventuallyEpsilonClose (a b : ℕ → ℚ) (ε : ℚ) : Prop :=
+  ∃ N : ℕ, ∀ n : ℕ, N ≤ n → |a n - b n| ≤ ε
+
+/-- Definition (equivalent sequences). -/
+def EquivalentSeq (a b : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonClose a b ε
+
+/-- Proposition (equality of formal limits is an equivalence relation). -/
+theorem equivalentSeq_refl (a : ℕ → ℚ) : EquivalentSeq a a := by
+  intro ε hε
+  refine ⟨0, ?_⟩
+  intro n hn
+  have h : a n - a n = 0 := sub_self (a n)
+  rw [h, abs_zero]
+  exact le_of_lt hε
+
+theorem equivalentSeq_symm {a b : ℕ → ℚ} (hab : EquivalentSeq a b) :
+    EquivalentSeq b a := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := hab ε hε
+  refine ⟨N, ?_⟩
+  intro n hn
+  rw [abs_sub_comm]
+  exact hN n hn
+
+theorem equivalentSeq_trans {a b c : ℕ → ℚ}
+    (hab : EquivalentSeq a b) (hbc : EquivalentSeq b c) :
+    EquivalentSeq a c := by
+  intro ε hε
+  obtain ⟨N1, h1⟩ := hab (ε / 3) (by positivity)
+  obtain ⟨N2, h2⟩ := hbc (ε / 3) (by positivity)
+  refine ⟨max N1 N2, ?_⟩
+  intro n hn
+  have hn1 : N1 ≤ n := le_trans (le_max_left _ _) hn
+  have hn2 : N2 ≤ n := le_trans (le_max_right _ _) hn
+  have h1n : |a n - b n| ≤ ε / 3 := h1 n hn1
+  have h2n : |b n - c n| ≤ ε / 3 := h2 n hn2
+  calc
+    |a n - c n| = |(a n - b n) + (b n - c n)| := by rw [sub_add_sub_cancel]
+    _ ≤ |a n - b n| + |b n - c n| := abs_add_le _ _
+    _ ≤ ε / 3 + ε / 3 := add_le_add h1n h2n
+    _ ≤ ε := by linarith
+
+theorem equivalentSeq_equivalence : Equivalence EquivalentSeq where
+  refl := equivalentSeq_refl
+  symm := equivalentSeq_symm
+  trans := equivalentSeq_trans
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+We check the three claims in order.
+
+\emph{Reflexivity.} For every rational $\varepsilon>0$ and every
+$n\ge 1$, $|a_n-a_n|=0\le\varepsilon$. Thus $(a_n)$ is eventually
+$\varepsilon$-close to itself for every $\varepsilon>0$. Hence
+$x=x$.
+
+\emph{Symmetry.} Suppose $x=y$ and fix a rational $\varepsilon>0$.
+There is an $N$ with $|a_n-b_n|\le\varepsilon$ for all $n\ge N$. Since
+$|b_n-a_n|=|a_n-b_n|$, we have $|b_n-a_n|\le\varepsilon$ for all
+$n\ge N$. Thus $y=x$.
+
+\emph{Transitivity.} Suppose $x=y$ and $y=z$. Fix a rational
+$\varepsilon>0$. Choose $N_1$ with $|a_n-b_n|\le\varepsilon/2$ for
+$n\ge N_1$. Choose $N_2$ with $|b_n-c_n|\le\varepsilon/2$ for
+$n\ge N_2$. Let $N:=\max(N_1,N_2)$. For $n\ge N$, the triangle
+inequality gives
+\[
+  |a_n-c_n|
+  \le |a_n-b_n|+|b_n-c_n|
+  \le \varepsilon/2+\varepsilon/2
+  =\varepsilon.
+\]
+Thus $(a_n)$ and $(c_n)$ are eventually $\varepsilon$-close for every
+rational $\varepsilon>0$. Hence $x=z$.
+\end{proof}
+
+This proposition makes equality of real numbers legitimate. When we
+define an operation on the reals, we must check the axiom of
+substitution. Equal inputs must give equal outputs. We start with
+addition.
+
+\begin{definition}[Addition of reals]
+\label{def:5.3.4}
+Let $x=\LIM_{n\to\infty} a_n$ and $y=\LIM_{n\to\infty} b_n$ be real
+numbers. We define their sum by
+\[
+  x+y:=\LIM_{n\to\infty}(a_n+b_n).
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:5.3.5}
+The sum of $\LIM_{n\to\infty}(1+1/n)$ and
+$\LIM_{n\to\infty}(2+3/n)$ is $\LIM_{n\to\infty}(3+4/n)$.
+\end{example}
+
+We must check that the sum of two real numbers is a real number. We
+also need substitution.
+
+\begin{lemma}[Sum of Cauchy sequences is Cauchy]
+\label{lem:5.3.6}
+Let $x=\LIM_{n\to\infty} a_n$ and $y=\LIM_{n\to\infty} b_n$ be real
+numbers. Then $x+y$ is also a real number. Thus
+$(a_n+b_n)_{n=1}^{\infty}$ is a Cauchy sequence of rationals.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter5.sum_cauchy}
+\leancaption{Lean proof of Lemma 5.3.6 (sum of Cauchy sequences is Cauchy)}
+\begin{leancode}
+-- Lean proof of Lemma 5.3.6 (sum of Cauchy sequences is Cauchy).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Definition (ε-steadiness). -/
+def EpsilonSteady (N : ℕ) (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∀ j k : ℕ, N ≤ j → N ≤ k → |a j - a k| ≤ ε
+
+/-- Definition (eventual ε-steadiness). -/
+def EventuallyEpsilonSteady (ε : ℚ) (a : ℕ → ℚ) : Prop :=
+  ∃ N : ℕ, EpsilonSteady N ε a
+
+/-- Definition (Cauchy sequences of rationals). -/
+def CauchySeqRat (a : ℕ → ℚ) : Prop :=
+  ∀ ε : ℚ, 0 < ε → EventuallyEpsilonSteady ε a
+
+/-- Proposition (sum of Cauchy sequences is Cauchy). -/
+theorem sum_cauchy {a b : ℕ → ℚ} (ha : CauchySeqRat a) (hb : CauchySeqRat b) :
+    CauchySeqRat (fun n => a n + b n) := by
+  intro ε hε
+  obtain ⟨N1, h1⟩ := ha (ε / 2) (by positivity)
+  obtain ⟨N2, h2⟩ := hb (ε / 2) (by positivity)
+  refine ⟨max N1 N2, ?_⟩
+  intro j k hj hk
+  have hj1 : N1 ≤ j := le_trans (le_max_left _ _) hj
+  have hk1 : N1 ≤ k := le_trans (le_max_left _ _) hk
+  have hj2 : N2 ≤ j := le_trans (le_max_right _ _) hj
+  have hk2 : N2 ≤ k := le_trans (le_max_right _ _) hk
+  have hajk : |a j - a k| ≤ ε / 2 := h1 j k hj1 hk1
+  have hbjk : |b j - b k| ≤ ε / 2 := h2 j k hj2 hk2
+  calc
+    |(a j + b j) - (a k + b k)|
+        = |(a j - a k) + (b j - b k)| := by ring_nf
+    _ ≤ |a j - a k| + |b j - b k| := abs_add_le _ _
+    _ ≤ ε := by linarith
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+Let $\varepsilon>0$ be rational. We must show that $(a_n+b_n)$ is
+eventually $\varepsilon$-steady. The hypothesis only says that
+$(a_n)$ and $(b_n)$ are eventually $\varepsilon$-steady. That would
+make the sum eventually $2\varepsilon$-steady. We need a trick:
+apply the hypothesis with $\varepsilon/2$.
+
+Since $(a_n)$ is Cauchy and $\varepsilon/2>0$, there is $N\ge 1$ such
+that $|a_n-a_m|\le\varepsilon/2$ for all $n,m\ge N$. Since $(b_n)$ is
+Cauchy and $\varepsilon/2>0$, there is $M\ge 1$ such that
+$|b_n-b_m|\le\varepsilon/2$ for all $n,m\ge M$. Let
+$K:=\max(N,M)$. For all $n,m\ge K$,
+\[
+  |(a_n+b_n)-(a_m+b_m)|
+  \le |a_n-a_m|+|b_n-b_m|
+  \le \varepsilon/2+\varepsilon/2
+  =\varepsilon.
+\]
+Thus $(a_n+b_n)$ is eventually $\varepsilon$-steady. Since
+$\varepsilon$ was arbitrary, the sequence is Cauchy.
+\end{proof}
+
+\begin{lemma}[Sums of equivalent Cauchy sequences are equivalent]
+\label{lem:5.3.7}
+Let $x=\LIM_{n\to\infty} a_n$,
+$y=\LIM_{n\to\infty} b_n$, and
+$x'=\LIM_{n\to\infty} a'_n$ be real numbers. Suppose that $x=x'$.
+Then $x+y=x'+y$.
+\end{lemma}
+
+\begin{proof}
+Notation: in this book we write $a'_n$ for the $n$-th term of the
+primed sequence, not for a derivative. Since $x=x'$, the sequences
+$(a_n)$ and $(a'_n)$ are eventually $\varepsilon$-close for every
+rational $\varepsilon>0$. We must show that $(a_n+b_n)$ and
+$(a'_n+b_n)$ are eventually $\varepsilon$-close for every
+$\varepsilon>0$.
+
+Fix a rational $\varepsilon>0$. Choose $N\ge 1$ such that
+$|a_n-a'_n|\le\varepsilon$ for all $n\ge N$. For every $n$, the
+number $b_n$ is $0$-close to itself. Thus Proposition~4.3.7, extended
+to the case of $0$-closeness, gives
+\[
+  |(a_n+b_n)-(a'_n+b_n)|
+  =|a_n-a'_n|
+  \le\varepsilon
+  \qquad(n\ge N).
+\]
+Hence the two sums are eventually $\varepsilon$-close for every
+rational $\varepsilon>0$. Therefore $x+y=x'+y$.
+\end{proof}
+
+\begin{remark}
+\label{rem:5.3.8}
+Lemma~\ref{lem:5.3.7} checks substitution in the first variable of
+$x+y$. The same argument checks the second variable. A quick way is to
+note that $x+y=y+x$ by definition, because $a_n+b_n=b_n+a_n$ for
+rationals.
+\end{remark}
+
+Multiplication is defined in the same way.
+
+\begin{definition}[Multiplication of reals]
+\label{def:5.3.9}
+Let $x=\LIM_{n\to\infty} a_n$ and $y=\LIM_{n\to\infty} b_n$ be real
+numbers. We define their product by
+\[
+  xy:=\LIM_{n\to\infty} a_nb_n.
+\]
+\end{definition}
+
+\begin{proposition}[Multiplication is well-defined]
+\label{prop:5.3.10}
+Let $x=\LIM_{n\to\infty} a_n$, $y=\LIM_{n\to\infty} b_n$, and
+$x'=\LIM_{n\to\infty} a'_n$ be real numbers. Then $xy$ is a real
+number. Also, if $x=x'$, then $xy=x'y$.
+\end{proposition}
+
+\begin{proof}
+First we show that $(a_nb_n)$ is Cauchy. Both sequences are bounded by
+Lemma~\ref{lem:5.1.15}. Choose rational $A,B\ge 0$ with $|a_n|\le A$
+and $|b_n|\le B$ for all $n\ge 1$. Fix a rational $\varepsilon>0$.
+Since $(a_n)$ and $(b_n)$ are Cauchy, we can choose $N$ so large that
+\[
+  |a_n-a_m|\le\frac{\varepsilon}{2(B+1)},\qquad
+  |b_n-b_m|\le\frac{\varepsilon}{2(A+1)}
+\]
+for all $n,m\ge N$. For such $n,m$,
+\begin{align*}
+  |a_nb_n-a_mb_m|
+  &=|a_n(b_n-b_m)+(a_n-a_m)b_m|\\
+  &\le |a_n|\,|b_n-b_m|+|a_n-a_m|\,|b_m|\\
+  &\le A\frac{\varepsilon}{2(A+1)}
+    +B\frac{\varepsilon}{2(B+1)}
+  <\varepsilon.
+\end{align*}
+Thus $(a_nb_n)$ is eventually $\varepsilon$-steady for every rational
+$\varepsilon>0$. So $xy$ is a real number.
+
+Now suppose $x=x'$, and fix a rational $\varepsilon>0$. Both
+$(a_n)$ and $(a'_n)$ are bounded, say by $A$. The sequence $(b_n)$ is
+bounded by $B$. Choose $N$ such that
+\[
+  |a_n-a'_n|\le\frac{\varepsilon}{B+1}
+\]
+for all $n\ge N$. Then for $n\ge N$,
+\[
+  |a_nb_n-a'_nb_n|
+  =|a_n-a'_n|\,|b_n|
+  \le \frac{\varepsilon}{B+1}B
+  <\varepsilon.
+\]
+Hence $(a_nb_n)$ and $(a'_nb_n)$ are eventually $\varepsilon$-close
+for every rational $\varepsilon>0$. Therefore $xy=x'y$.
+\end{proof}
+
+We embed the rationals in the reals. We identify a rational $q$ with
+the real number $\LIM_{n\to\infty} q$, where the sequence is constant.
+For any rationals $a,b$ we have
+\[
+  (\LIM a)+(\LIM b)=\LIM(a+b),\qquad
+  (\LIM a)\cdot(\LIM b)=\LIM(ab).
+\]
+Thus addition and multiplication of rationals agree with addition and
+multiplication of the corresponding reals. Equality also agrees; this is
+Exercise~\ref{exr:5.3.3}.
+
+We define negation by $-x:=(-1)\cdot x$. Since $-1$ is rational, it is
+real. This agrees with rational negation because $-q=(-1)q$. Also
+\[
+  -\LIM_{n\to\infty} a_n=\LIM_{n\to\infty}(-a_n).
+\]
+We define subtraction by $x-y:=x+(-y)$. Then
+\[
+  \LIM_{n\to\infty} a_n-\LIM_{n\to\infty} b_n
+  =\LIM_{n\to\infty}(a_n-b_n).
+\]
+
+\begin{proposition}
+\label{prop:5.3.11}
+All the laws of algebra from Proposition~4.1.6 hold for the real
+numbers.
+\end{proposition}
+
+\begin{proof}
+We prove one law as an example: $x(y+z)=xy+xz$. Let
+$x=\LIM a_n$, $y=\LIM b_n$, and $z=\LIM c_n$ be real numbers. By
+definition,
+\[
+  xy=\LIM a_nb_n,\qquad xz=\LIM a_nc_n,
+\]
+so
+\[
+  xy+xz=\LIM(a_nb_n+a_nc_n).
+\]
+In the same way,
+\[
+  x(y+z)=\LIM a_n(b_n+c_n).
+\]
+For rational numbers we know $a_n(b_n+c_n)=a_nb_n+a_nc_n$. Hence the two
+sequences are identical, and the two real numbers are equal. The other
+algebra laws follow by the same term-by-term argument.
+\end{proof}
+
+The last operation is the reciprocal $x\mapsto x^{-1}$. It needs more
+care. A first guess is
+\[
+  (\LIM a_n)^{-1}:=\LIM a_n^{-1},
+\]
+but this fails. Take the Cauchy sequence $0.1,0.01,0.001,\dots$ and let
+$x:=\LIM a_n$. Then $a_n^{-1}$ is the sequence
+$10,100,1000,\dots$, which is not Cauchy and not even bounded. The
+problem is that $a_n$ is equivalent to the zero sequence, so $x=0$.
+We should only take the reciprocal of a non-zero real.
+
+Even for a non-zero real there is a problem. The real number $1$ is the
+formal limit of
+\[
+  0,0.9,0.99,0.999,0.9999,\dots,
+\]
+and the first term is $0$. We cannot invert that first term. We must
+keep the sequence away from zero.
+
+\begin{definition}[Sequences bounded away from zero]
+\label{def:5.3.12}
+A sequence $(a_n)_{n=1}^{\infty}$ of rational numbers is \emph{bounded
+away from zero} when there is a rational number $c>0$ such that
+$|a_n|\ge c$ for all $n\ge 1$.
+\end{definition}
+
+\begin{example}
+\label{ex:5.3.13}
+The sequence $1,-1,1,-1,1,-1,\dots$ is bounded away from zero, since
+every term has absolute value at least $1$. The sequence
+$0.1,0.01,0.001,\dots$ is not bounded away from zero. The same holds
+for $0,0.9,0.99,0.999,\dots$. The sequence $10,100,1000,\dots$ is
+bounded away from zero, but it is not bounded.
+\end{example}
+
+Every non-zero real number has a representation by a Cauchy sequence
+bounded away from zero.
+
+\begin{lemma}
+\label{lem:5.3.14}
+Let $x$ be a non-zero real number. Then
+$x=\LIM_{n\to\infty} a_n$ for some Cauchy sequence $(a_n)_{n=1}^{\infty}$
+which is bounded away from zero.
+\end{lemma}
+
+\begin{proof}
+Write $x=\LIM_{n\to\infty} b_n$ for a Cauchy sequence $(b_n)$. Since
+$x\ne 0=\LIM 0$, the sequence $(b_n)$ is not equivalent to the zero
+sequence. Thus there is a rational $\varepsilon>0$ such that $(b_n)$
+is not eventually $\varepsilon$-close to $0$. Fix such an
+$\varepsilon$.
+
+Since $(b_n)$ is Cauchy, it is eventually $\varepsilon/2$-steady.
+Choose $N\ge 1$ such that $|b_n-b_m|\le\varepsilon/2$ for all
+$n,m\ge N$. We cannot have $|b_n|\le\varepsilon$ for all $n\ge N$,
+because then $(b_n)$ would be eventually $\varepsilon$-close to $0$.
+Thus there is some $n_0\ge N$ with $|b_{n_0}|>\varepsilon$. For every
+$n\ge N$, the triangle inequality gives
+\[
+  |b_n|\ge |b_{n_0}|-|b_n-b_{n_0}|
+  >\varepsilon-\varepsilon/2
+  =\varepsilon/2.
+\]
+Now define a new sequence $(a_n)$ by setting $a_n:=\varepsilon/2$ for
+$n<N$, and $a_n:=b_n$ for $n\ge N$. Then $(a_n)$ is Cauchy, because it
+eventually equals $(b_n)$. The two sequences are equivalent, because
+they agree from $N$ onward. Hence $x=\LIM a_n$. Also
+$|a_n|\ge\varepsilon/2$ for every $n\ge 1$: for $n<N$ this is
+equality, and for $n\ge N$ we just proved it. Thus $(a_n)$ is bounded
+away from zero.
+\end{proof}
+
+\begin{lemma}
+\label{lem:5.3.15}
+Suppose that $(a_n)_{n=1}^{\infty}$ is a Cauchy sequence which is
+bounded away from zero. Then the sequence
+$(a_n^{-1})_{n=1}^{\infty}$ is also a Cauchy sequence.
+\end{lemma}
+
+\begin{proof}
+Choose a rational $c>0$ with $|a_n|\ge c$ for all $n\ge 1$. Let
+$\varepsilon>0$ be rational. We must find $N\ge 1$ such that
+$|a_n^{-1}-a_m^{-1}|\le\varepsilon$ for all $n,m\ge N$. For all
+$n,m\ge 1$,
+\[
+  |a_n^{-1}-a_m^{-1}|
+  =\frac{|a_m-a_n|}{|a_na_m|}
+  \le \frac{|a_m-a_n|}{c^2}.
+\]
+The last step uses $|a_n|,|a_m|\ge c$. Since $(a_n)$ is Cauchy and
+$c^2\varepsilon>0$, there is $N$ such that
+$|a_m-a_n|\le c^2\varepsilon$ for all $n,m\ge N$. For such $n,m$,
+\[
+  |a_n^{-1}-a_m^{-1}|
+  \le \frac{c^2\varepsilon}{c^2}
+  =\varepsilon.
+\]
+Thus $(a_n^{-1})$ is eventually $\varepsilon$-steady for every
+rational $\varepsilon>0$. Hence it is Cauchy.
+\end{proof}
+
+\begin{definition}[Reciprocal of a real number]
+\label{def:5.3.16}
+Let $x$ be a non-zero real number. Choose a Cauchy sequence $(a_n)$
+bounded away from zero with $x=\LIM a_n$; such a sequence exists by
+Lemma~\ref{lem:5.3.14}. We define the \emph{reciprocal} by
+\[
+  x^{-1}:=\LIM_{n\to\infty} a_n^{-1}.
+\]
+By Lemma~\ref{lem:5.3.15}, $x^{-1}$ is a real number.
+\end{definition}
+
+We must check that this definition does not depend on the choice of
+$(a_n)$.
+
+\begin{lemma}[Reciprocal is well-defined]
+\label{lem:5.3.17}
+Let $(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ be two Cauchy
+sequences bounded away from zero such that
+$\LIM_{n\to\infty} a_n=\LIM_{n\to\infty} b_n$. Then
+$\LIM_{n\to\infty} a_n^{-1}=\LIM_{n\to\infty} b_n^{-1}$.
+\end{lemma}
+
+\begin{proof}
+Consider the product of three real numbers
+\[
+  P:=(\LIM a_n^{-1})\cdot(\LIM a_n)\cdot(\LIM b_n^{-1}).
+\]
+Multiplying out gives
+\[
+  P=\LIM(a_n^{-1}a_nb_n^{-1})=\LIM b_n^{-1}.
+\]
+On the other hand, since $\LIM a_n=\LIM b_n$, substitution in the
+middle factor gives
+\[
+  P=(\LIM a_n^{-1})\cdot(\LIM b_n)\cdot(\LIM b_n^{-1}).
+\]
+Multiplying out again gives
+\[
+  P=\LIM(a_n^{-1}b_nb_n^{-1})=\LIM a_n^{-1}.
+\]
+Comparing the two formulas for $P$ shows
+$\LIM a_n^{-1}=\LIM b_n^{-1}$.
+\end{proof}
+
+Thus the reciprocal is well-defined for each non-zero real number. We
+have $xx^{-1}=x^{-1}x=1$. To see this, note that
+$a_na_n^{-1}=1$ for every $n$, and use substitution. Hence all the
+field axioms from Proposition~4.2.4 hold for the reals. We cannot give
+$0$ a reciprocal, because $0$ times any number is $0$, not $1$.
+
+If $q$ is a non-zero rational, then the reciprocal of the real number
+$q$ is the rational reciprocal $q^{-1}$. Thus the reciprocal operation agrees with
+the rational reciprocal. We define division by
+\[
+  x/y:=x\cdot y^{-1}
+\]
+for real $x$ and non-zero real $y$. In particular, the cancellation
+law holds: if $xz=yz$ and $z\ne 0$, then $x=y$. It fails when $z=0$.
+
+We now have addition, subtraction, multiplication, and division on the
+reals, with the usual laws of algebra. Next we define the order.
+
+\begin{exercise}
+\label{exr:5.3.1}
+Prove Proposition~\ref{prop:5.3.3}. The triangle inequality for
+rationals (Proposition~4.3.7) is useful.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.3.2}
+Prove Proposition~\ref{prop:5.3.10}. Again, Proposition~4.3.7 is
+useful.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.3.3}
+Let $a,b$ be rational numbers. Show that $a=b$ if and only if
+$\LIM_{n\to\infty} a=\LIM_{n\to\infty} b$. Here the sequences are
+constant: $a,a,a,\dots$ and $b,b,b,\dots$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.3.4}
+Let $(a_n)_{n=0}^{\infty}$ be a bounded sequence of rational numbers.
+Let $(b_n)_{n=0}^{\infty}$ be equivalent to $(a_n)$. Show that
+$(b_n)$ is also bounded.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.3.5}
+Show that $\LIM_{n\to\infty} 1/n=0$.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:5.3.1}.} The proof is the proof of
+Proposition~\ref{prop:5.3.3}. Reflexivity uses $|a_n-a_n|=0$.
+Symmetry uses $|b_n-a_n|=|a_n-b_n|$. Transitivity uses
+$|a_n-c_n|\le |a_n-b_n|+|b_n-c_n|$ with $\varepsilon/2$ bounds.
+
+\textbf{Answer to Exercise~\ref{exr:5.3.2}.} The proof is the proof of
+Proposition~\ref{prop:5.3.10}. Boundedness of Cauchy sequences controls
+$|a_n|$ and $|b_m|$. Split the difference $a_nb_n-a_mb_m$ into two
+terms. Choose $N$ from the Cauchy condition with
+$\varepsilon/(2(B+1))$ and $\varepsilon/(2(A+1))$.
+
+\textbf{Answer to Exercise~\ref{exr:5.3.3}.} If $a=b$, then the two
+constant sequences are equal term by term, so they are eventually
+$\varepsilon$-close for every $\varepsilon>0$. Conversely, suppose the
+formal limits are equal and fix $\varepsilon>0$. Then the constant
+sequences are eventually $\varepsilon$-close. Thus $|a-b|\le\varepsilon$
+for every rational $\varepsilon>0$. Taking $\varepsilon=|a-b|/2$ when
+$a\ne b$ gives a contradiction. Hence $a=b$.
+
+\textbf{Answer to Exercise~\ref{exr:5.3.4}.} This follows from
+Exercise~\ref{exr:5.2.2} with any fixed $\varepsilon>0$, for example
+$\varepsilon=1$. Equivalence implies eventual $1$-closeness. Then use
+Exercise~\ref{exr:5.2.2}.
+
+\textbf{Answer to Exercise~\ref{exr:5.3.5}.} The sequence $1/n$ is
+Cauchy by Proposition~\ref{prop:5.1.11}. Its formal limit is a real
+number. We must show that this real number equals the rational $0$,
+which is the formal limit of the zero sequence. Let $\varepsilon>0$ be
+rational. Choose $N$ with $1/N\le\varepsilon$ as in the proof of
+Proposition~\ref{prop:5.1.11}. For $n\ge N$, $|1/n-0|\le 1/N\le\varepsilon$.
+Thus $(1/n)$ is eventually $\varepsilon$-close to the zero sequence.
+Hence $\LIM 1/n=\LIM 0=0$.
+
+\section{Ordering the Reals}
+\label{sec:5.4}
+\setcounter{exercise}{0}
+
+Every rational number is positive, negative, or zero. We want the same
+property for the reals. Let $x=\LIM a_n$. A first guess is to call $x$
+positive when every $a_n$ is positive. This fails. The sequence
+$0.1,0.01,0.001,\dots$ has only positive terms. Yet it is equivalent to
+the zero sequence, so its formal limit is $0$. Another example is
+\[
+  0.1,\ -0.01,\ 0.001,\ -0.0001,\ \dots.
+\]
+This sequence mixes positive and negative terms, and its formal limit is
+again $0$. As with the reciprocal, we must keep the sequence away from
+zero.
+
+\begin{definition}
+\label{def:5.4.1}
+Let $(a_n)_{n=1}^{\infty}$ be a sequence of rationals. We say that it
+is \emph{positively bounded away from zero} when there is a positive
+rational $c>0$ such that $a_n\ge c$ for all $n\ge 1$. In particular,
+every term is positive. We say that it is \emph{negatively bounded away
+from zero} when there is a negative rational $-c<0$ such that
+$a_n\le -c$ for all $n\ge 1$. In particular, every term is negative.
+\end{definition}
+
+\begin{example}
+\label{ex:5.4.2}
+The sequence $1.1,1.01,1.001,1.0001,\dots$ is positively bounded away
+from zero, since every term is at least $1$. The sequence
+$-1.1,-1.01,-1.001,\dots$ is negatively bounded away from zero. The
+sequence $1,-1,1,-1,\dots$ is bounded away from zero. It is neither
+positively nor negatively bounded away from zero.
+\end{example}
+
+A sequence that is positively or negatively bounded away from zero is
+bounded away from zero. It cannot be both. The next definition extends
+positivity and negativity to real numbers.
+
+\begin{definition}
+\label{def:5.4.3}
+A real number $x$ is \emph{positive} when $x=\LIM a_n$ for some Cauchy
+sequence $(a_n)$ which is positively bounded away from zero. It is
+\emph{negative} when $x=\LIM a_n$ for some Cauchy sequence $(a_n)$
+which is negatively bounded away from zero.
+\end{definition}
+
+\begin{proposition}[Basic properties of positive reals]
+\label{prop:5.4.4}
+For every real number $x$, exactly one of the following holds: (a) $x$
+is zero; (b) $x$ is positive; (c) $x$ is negative. A real number $x$ is
+negative if and only if $-x$ is positive. If $x$ and $y$ are positive,
+then $x+y$ and $xy$ are positive.
+\end{proposition}
+
+\begin{proof}
+Write $x=\LIM a_n$ for a Cauchy sequence $(a_n)$. First suppose that
+$x=0$. Then $x$ is zero. It is not positive and not negative. Indeed,
+a sequence bounded away from zero is not equivalent to the zero
+sequence, because its terms stay at distance at least $c$ from $0$.
+
+Now suppose that $x\ne 0$. Then $(a_n)$ is not equivalent to the zero
+sequence. Thus there is a rational $\varepsilon>0$ such that $(a_n)$
+is not eventually $\varepsilon$-close to $0$. Fix such an
+$\varepsilon$. Since $(a_n)$ is Cauchy, it is eventually
+$\varepsilon/2$-steady. Choose $N\ge 1$ such that
+$|a_n-a_m|\le\varepsilon/2$ for all $n,m\ge N$. Some $n_0\ge N$ has
+$|a_{n_0}|>\varepsilon$. Then for every $n\ge N$,
+\[
+  |a_n|\ge |a_{n_0}|-|a_n-a_{n_0}|
+  >\varepsilon-\varepsilon/2
+  =\varepsilon/2.
+\]
+If $a_{n_0}>\varepsilon$, then $a_n\ge\varepsilon/2$ for $n\ge N$.
+Change finitely many terms: define $b_n:=\varepsilon/2$ for $n<N$ and
+$b_n:=a_n$ for $n\ge N$. Then $(b_n)$ is Cauchy, equivalent to
+$(a_n)$, and positively bounded away from zero. Hence $x$ is positive.
+If $a_{n_0}<-\varepsilon$, the same argument with $-\varepsilon/2$
+makes $x$ negative. Thus one of the three cases holds.
+
+The two cases cannot both hold. A sequence cannot be both positively
+and negatively bounded away from zero. Also, a sequence bounded away
+from zero is not equivalent to the zero sequence. Hence the three cases
+are exclusive.
+
+For negation, write $x=\LIM a_n$. Then
+$-x=\LIM(-a_n)$. The sequence $(-a_n)$ is positively bounded away from
+zero exactly when $(a_n)$ is negatively bounded away from zero. Thus
+$-x$ is positive exactly when $x$ is negative.
+
+Finally, let $x,y$ be positive. Write $x=\LIM a_n$ and $y=\LIM b_n$,
+with $a_n\ge c>0$ and $b_n\ge d>0$ for all $n$. Then
+$a_n+b_n\ge c+d>0$ and $a_nb_n\ge cd>0$ for all $n$. By
+Lemmas~\ref{lem:5.3.6} and \ref{prop:5.3.10}, the sequences $(a_n+b_n)$
+and $(a_nb_n)$ represent $x+y$ and $xy$. Hence $x+y$ and $xy$ are
+positive.
+\end{proof}
+
+If $q$ is a positive rational, the constant sequence $q,q,q,\dots$ is
+positively bounded away from zero. Hence $q$ is a positive real. In the
+same way the real notion of negativity agrees with the rational one.
+
+We now define absolute value and order.
+
+\begin{definition}[Absolute value]
+\label{def:5.4.5}
+Let $x$ be a real number. The \emph{absolute value} $|x|$ equals $x$
+when $x$ is positive, $-x$ when $x$ is negative, and $0$ when $x$ is
+zero.
+\end{definition}
+
+\begin{definition}[Ordering of the real numbers]
+\label{def:5.4.6}
+Let $x$ and $y$ be real numbers. We say that $x$ is \emph{greater than}
+$y$, and write $x>y$, when $x-y$ is a positive real number. We write
+$x<y$ when $x-y$ is negative. We define $x\ge y$ when $x>y$ or $x=y$,
+and $x\le y$ when $x<y$ or $x=y$.
+\end{definition}
+
+Comparison with Definition~4.2.8 shows that this order agrees with the
+order on the rationals. If two rationals satisfy $q<q'$ as rationals,
+then they satisfy $q<q'$ as reals. The absolute value also agrees with
+Definition~4.3.1.
+
+\begin{proposition}
+\label{prop:5.4.7}
+All the claims in Proposition~4.2.9 that held for rationals continue to
+hold for real numbers.
+\end{proposition}
+
+\begin{proof}
+We prove one claim and leave the rest to Exercise~\ref{exr:5.4.2}.
+Suppose $x<y$ and $z>0$. Then $y-x$ is positive. By
+Proposition~\ref{prop:5.4.4}, the product $(y-x)z=yz-xz$ is positive.
+Hence $xz<yz$. This proves the multiplication claim. The other order
+claims follow from the algebra laws and the three cases of
+Proposition~\ref{prop:5.4.4} in the same way.
+\end{proof}
+
+\begin{proposition}
+\label{prop:5.4.8}
+Let $x$ be a positive real number. Then $x^{-1}$ is also positive. Also,
+if $y$ is another positive number and $x>y$, then $x^{-1}<y^{-1}$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter5.inv_positive_and_order}
+\leancaption{Lean proof of Proposition 5.4.8 (the reciprocal is positive and reverses order)}
+\begin{leancode}
+-- Lean proof of Proposition 5.4.8 (the reciprocal is positive and reverses order).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Proposition (the reciprocal is positive and reverses order). -/
+theorem inv_positive_and_order {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    0 < x⁻¹ ∧ (y < x → x⁻¹ < y⁻¹) := by
+  constructor
+  · exact inv_pos.mpr hx
+  · intro hxy
+    have hxinv : 0 < x⁻¹ := inv_pos.mpr hx
+    by_contra h
+    push Not at h
+    have h1 : y * x⁻¹ < 1 := by
+      have h2 := mul_lt_mul_of_pos_right hxy hxinv
+      rw [mul_inv_cancel₀ (ne_of_gt hx)] at h2
+      exact h2
+    have h2 : 1 ≤ y * x⁻¹ := by
+      have h3 := mul_le_mul_of_nonneg_left h (le_of_lt hy)
+      rwa [mul_inv_cancel₀ (ne_of_gt hy)] at h3
+    linarith
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+Let $x>0$. Since $xx^{-1}=1$, the number $x^{-1}$ is not zero. If
+$x^{-1}$ were negative, then $-x^{-1}$ would be positive. Then
+$x(-x^{-1})=-(xx^{-1})=-1$ would be positive by
+Proposition~\ref{prop:5.4.4}. This is impossible. Thus $x^{-1}$ is
+positive.
+
+Now let $y>0$, so $x^{-1}$ and $y^{-1}$ are positive as well. Suppose
+that $x>y$. If $x^{-1}\ge y^{-1}$, then we can multiply the inequality
+$x>y$ by the positive number $x^{-1}$ and get
+\[
+  1=xx^{-1}>yx^{-1}.
+\]
+We can multiply $x^{-1}\ge y^{-1}$ by the positive number $y$ and get
+\[
+  yx^{-1}\ge yy^{-1}=1.
+\]
+Together these give $1>1$, a contradiction. Hence $x^{-1}<y^{-1}$.
+\end{proof}
+
+Another application is that the laws for powers
+(Proposition~4.3.12) hold for reals as well. We prove this in
+Section~\ref{sec:5.6}. We also show that formal limits preserve weak
+inequalities.
+
+\begin{proposition}
+\label{prop:5.4.9}
+Let $a_1,a_2,a_3,\dots$ be a Cauchy sequence of non-negative rational
+numbers. Then $\LIM_{n\to\infty} a_n$ is a non-negative real number.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $x:=\LIM a_n$ is negative. By
+definition, $x=\LIM b_n$ for some sequence $(b_n)$ which is negatively
+bounded away from zero. Thus there is a negative rational $-c<0$ such
+that $b_n\le -c$ for all $n\ge 1$. We also have $a_n\ge 0$ for all
+$n\ge 1$. Hence
+\[
+  |a_n-b_n|=a_n-b_n\ge 0-(-c)=c
+\]
+for every $n$. In particular, $a_n$ and $b_n$ are never $c/2$-close,
+because $c/2<c$. Thus the two sequences are not eventually $c/2$-close.
+Since $c/2>0$, they are not equivalent. But both have formal limit $x$,
+so they are equivalent. This is a contradiction. Hence $x\ge 0$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:5.4.10}
+Let $(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ be Cauchy
+sequences of rationals such that $a_n\ge b_n$ for all $n\ge 1$. Then
+$\LIM_{n\to\infty} a_n\ge\LIM_{n\to\infty} b_n$.
+\end{corollary}
+
+\begin{proof}
+Apply Proposition~\ref{prop:5.4.9} to the sequence $(a_n-b_n)$. Every
+term is non-negative. Its formal limit is
+$\LIM a_n-\LIM b_n$. Hence $\LIM a_n-\LIM b_n\ge 0$, which means
+$\LIM a_n\ge\LIM b_n$.
+\end{proof}
+
+\begin{remark}
+\label{rem:5.4.11}
+The corollary fails if the signs $\ge$ are replaced by $>$. For
+example, let $a_n:=1+1/n$ and $b_n:=1-1/n$. Then $a_n>b_n$ for every
+$n$. However, the formal limits are equal.
+\end{remark}
+
+We define distance by $d(x,y):=|x-y|$, as for the rationals.
+Propositions~4.3.3 and 4.3.7 hold for the reals as well. The proofs are
+the same, because the reals have the same algebra and order laws. The
+next result bounds every positive real between rationals.
+
+\begin{proposition}[Bounding of reals by rationals]
+\label{prop:5.4.12}
+Let $x$ be a positive real number. Then there is a positive rational
+$q$ with $q\le x$, and there is a positive integer $N$ with $x\le N$.
+\end{proposition}
+
+\begin{proof}
+Since $x$ is positive, $x=\LIM a_n$ for some Cauchy sequence $(a_n)$
+which is positively bounded away from zero. By Lemma~\ref{lem:5.1.15},
+this sequence is bounded. Thus there are rationals $q>0$ and $r$ such
+that $q\le a_n\le r$ for all $n\ge 1$. By Proposition~4.4.1 there is a
+positive integer $N$ with $r\le N$. Then $q\le a_n\le N$ for all $n$.
+Applying Corollary~\ref{cor:5.4.10} gives $q\le x\le N$.
+\end{proof}
+
+\begin{corollary}[Archimedean property]
+\label{cor:5.4.13}
+Let $x$ be a real number, and let $\varepsilon$ be a positive real
+number. Then there is a positive integer $M$ such that $M\varepsilon>x$.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter5.archimedean}
+\leancaption{Lean proof of Corollary 5.4.13 (Archimedean property)}
+\begin{leancode}
+-- Lean proof of Corollary 5.4.13 (Archimedean property).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Corollary (Archimedean property). -/
+theorem archimedean (x ε : ℝ) (hε : 0 < ε) :
+    ∃ M : ℕ, 0 < M ∧ x < (M : ℝ) * ε := by
+  by_cases hx : x ≤ 0
+  · refine ⟨1, by norm_num, ?_⟩
+    change x < (1 : ℝ) * ε
+    rw [one_mul]
+    linarith
+  · push Not at hx
+    obtain ⟨N, hN⟩ := exists_nat_gt (x / ε)
+    refine ⟨N + 1, Nat.succ_pos N, ?_⟩
+    have hNε : x < (N : ℝ) * ε := (div_lt_iff₀ hε).mp hN
+    have hle : (N : ℝ) * ε ≤ ((N + 1 : ℕ) : ℝ) * ε := by
+      have hcast : (N : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
+        exact_mod_cast Nat.le_succ N
+      exact mul_le_mul_of_nonneg_right hcast (le_of_lt hε)
+    exact lt_of_lt_of_le hNε hle
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+If $x\le 0$, take $M=1$. Then $M\varepsilon=\varepsilon>0\ge x$.
+Suppose that $x>0$. The number $x/\varepsilon$ is positive. By
+Proposition~\ref{prop:5.4.12}, there is a positive integer $N$ with
+$x/\varepsilon\le N$. Set $M:=N+1$. Then $x/\varepsilon<M$. Multiply
+by $\varepsilon>0$ to get $x<M\varepsilon$.
+\end{proof}
+
+This property says that repeated addition of $\varepsilon$ eventually
+passes any fixed $x$, however small $\varepsilon$ is.
+
+\begin{proposition}
+\label{prop:5.4.14}
+Given any two real numbers $x<y$, there is a rational number $q$ with
+$x<q<y$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter5.exists_rat_between}
+\leancaption{Lean proof of Proposition 5.4.14 (a rational lies between two reals)}
+\begin{leancode}
+-- Lean proof of Proposition 5.4.14 (a rational lies between two reals).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Proposition (a rational lies between two reals). -/
+theorem exists_rat_between {x y : ℝ} (h : x < y) :
+    ∃ q : ℚ, x < (q : ℝ) ∧ (q : ℝ) < y :=
+  exists_rat_btwn h
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+Since $y-x>0$, the Archimedean property (Corollary~\ref{cor:5.4.13})
+with $1$ in place of $x$ gives a positive integer $n$ with
+$n(y-x)>1$. By Exercise~\ref{exr:5.4.3}, there is an integer $m$ with
+\[
+  m\le nx<m+1.
+\]
+Then $x<(m+1)/n$. Also
+\[
+  m+1\le nx+1<nx+n(y-x)=ny,
+\]
+so $(m+1)/n<y$. Thus $q:=(m+1)/n$ is a rational number with
+$x<q<y$.
+\end{proof}
+
+\begin{remark}
+\label{rem:5.4.15}
+We have not yet talked about decimal notation. The formal limit of
+$1.4$, $1.41$, $1.414$, $1.4142$, $\dots$ is usually written as the decimal
+$1.41421\dots$. Appendix~B treats the decimal system. It also explains
+that $0.9999\dots$ and $1.0000\dots$ are the same real number.
+\end{remark}
+
+We have completed the construction of the reals. They contain the
+rationals and satisfy the same algebra and order laws. We have not yet
+shown any advantage of the reals over the rationals. The next section
+shows the main advantage: least upper bounds exist.
+
+\begin{exercise}
+\label{exr:5.4.1}
+Prove Proposition~\ref{prop:5.4.4}. Show that a non-zero real number is
+the formal limit of a sequence that is eventually either positively
+bounded away from zero or negatively bounded away from zero.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.2}
+Prove the remaining claims in Proposition~\ref{prop:5.4.7}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.3}
+Show that for every real number $x$ there is exactly one integer $N$
+such that $N\le x<N+1$. This integer $N$ is called the integer part of
+$x$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.4}
+Show that for every positive real number $x>0$ there is a positive
+integer $N$ such that $x>1/N>0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.5}
+Prove Proposition~\ref{prop:5.4.14}. Use Exercise~\ref{exr:5.4.4}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.6}
+Let $x,y$ be real numbers and let $\varepsilon>0$. Show that
+$|x-y|<\varepsilon$ if and only if $y-\varepsilon<x<y+\varepsilon$.
+Show also that $|x-y|\le\varepsilon$ if and only if
+$y-\varepsilon\le x\le y+\varepsilon$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.7}
+Let $x,y$ be real numbers. Show that $x\le y+\varepsilon$ for all real
+$\varepsilon>0$ if and only if $x\le y$. Show that
+$|x-y|\le\varepsilon$ for all real $\varepsilon>0$ if and only if
+$x=y$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.8}
+Let $(a_n)_{n=1}^{\infty}$ be a Cauchy sequence of rationals, and let
+$x$ be a real number. If $a_n\le x$ for all $n\ge 1$, show that
+$\LIM a_n\le x$. If $a_n\ge x$ for all $n\ge 1$, show that
+$\LIM a_n\ge x$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.4.9}
+For real numbers $x,y$, define $\max(x,y)$ to equal $x$ if $x\ge y$,
+and $y$ if $x<y$. Define $\min(x,y)$ to equal $x$ if $x\le y$, and $y$
+if $x>y$.
+\begin{enumerate}[label=(\roman*)]
+  \item Show that $\max(x,y)=-\min(-x,-y)$ and
+        $\min(x,y)=-\max(-x,-y)$.
+  \item For real $x,y,z$, show that $\max(x,y)=\max(y,x)$,
+        $\max(x,x)=x$, and
+        $\max(x+z,y+z)=\max(x,y)+z$. If $z\ge 0$, show that
+        $\max(xz,yz)=z\max(x,y)$. What happens when $z<0$?
+  \item Show that all claims in (ii) hold with $\max$ replaced by
+        $\min$.
+  \item For positive reals $x,y$, show that
+        \[
+          \max(x,y)^{-1}=\min(x^{-1},y^{-1})
+          \quad\text{and}\quad
+          \min(x,y)^{-1}=\max(x^{-1},y^{-1}).
+        \]
+\end{enumerate}
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:5.4.1}.} The proof is the proof of
+Proposition~\ref{prop:5.4.4}. Find $\varepsilon>0$ such that the
+sequence is not eventually $\varepsilon$-close to zero. Use
+the sequence is eventually $\varepsilon/2$-steady. Pick $n_0$ with
+$|a_{n_0}|>\varepsilon$. Then $|a_n|\ge\varepsilon/2$ for all large
+$n$. Change finitely many terms so that every term has absolute value
+at least $\varepsilon/2$. The sign of $a_{n_0}$ decides the positive
+or negative case.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.2}.} For addition with a
+constant, $x<y$ means $y-x>0$. Then
+$(y+z)-(x+z)=y-x>0$. For the step from $x<y$ and $y<z$ to $x<z$, note that
+$z-x=(z-y)+(y-x)$ is a sum of positive numbers, hence positive. The claims for weak inequalities
+follow by separating strict inequality from equality. Multiplication by
+a negative number reverses order because
+$(y-x)z=(-(y-x))(-z)$ and $-(y-x)>0$, $-z>0$.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.3}.} Let
+$S:=\{n\in\mathbb{Z}:n\le x\}$. This set is non-empty by the
+Archimedean property. It is bounded above by $x+1$, so it has a
+largest element $N$. If $N>x$, then $N-1>N-1$ is impossible; more
+directly, if $N-1> x$, then $N-1\in S$ contradicts the choice of $N$.
+Thus $N\le x$. If $x\ge N+1$, then $N+1\in S$ contradicts the choice of $N$ as the largest element of $S$.
+Hence $N\le x<N+1$. Uniqueness follows because two distinct integers
+differ by at least $1$.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.4}.} Let $x>0$. By
+Corollary~\ref{cor:5.4.13} with $\varepsilon=x$ and $1$ as the other
+number, there is a positive integer $N$ with $Nx>1$. Hence
+$x>1/N>0$.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.5}.} Use the proof of
+Proposition~\ref{prop:5.4.14}. Choose $n$ with $n(y-x)>1$. Choose an
+integer $m\le nx<m+1$ by Exercise~\ref{exr:5.4.3}. Then
+$x<(m+1)/n<y$.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.6}.} We have $|x-y|<\varepsilon$
+exactly when $-\varepsilon<x-y<\varepsilon$. Add $y$ to all parts to
+get $y-\varepsilon<x<y+\varepsilon$. The weak case is the same with
+$\le$.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.7}.} If $x\le y$, then
+$x\le y<y+\varepsilon$ for every $\varepsilon>0$. Conversely, suppose
+$x>y$. Take $\varepsilon=(x-y)/2>0$. Then $y+\varepsilon<x$, a
+contradiction. The second claim follows by taking $y$ and letting
+$|x-y|>0$ give a contradiction with $\varepsilon=|x-y|/2$.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.8}.} We prove the first claim;
+the second is similar. Suppose $a_n\le x$ for all $n$ and
+$L:=\LIM a_n>x$. By Proposition~\ref{prop:5.4.14}, choose a rational
+$q$ with $x<q<L$. Then $a_n<q$ for all $n$, so
+$q-a_n>0$ for all $n$. By Corollary~\ref{cor:5.4.10}, $q\le L$, which
+is consistent. To get a contradiction, use $L>q$: the sequence
+$q-a_n$ is non-negative, so its formal limit $q-L\ge 0$ by
+Proposition~\ref{prop:5.4.9}. Hence $q\ge L$, a contradiction.
+
+\textbf{Answer to Exercise~\ref{exr:5.4.9}.} (i) If $x\ge y$, then
+$-x\le -y$, so $\min(-x,-y)=-x=-\max(x,y)$. The other identity is the
+same with the roles exchanged. (ii) The first two identities are
+immediate from the definition. For translation, both sides equal
+$x+z$ when $x\ge y$ and $y+z$ otherwise. For multiplication by $z\ge 0$,
+both sides equal $xz$ when $x\ge y$ and $yz$ otherwise. If $z<0$, the
+identity becomes $\max(xz,yz)=z\min(x,y)$, because multiplication by a
+negative number reverses order. (iii) Apply (i) and (ii), or repeat the
+same cases. (iv) For positive $x,y$, Proposition~\ref{prop:5.4.8} says
+that $u\mapsto u^{-1}$ reverses strict order. Hence it swaps the
+maximum and the minimum.
+
+\section{The Least Upper Bound Property}
+\label{sec:5.5}
+\setcounter{exercise}{0}
+
+We now give the main advantage of the reals over the rationals. Every
+non-empty subset of $\mathbb{R}$ with an upper bound has a least upper
+bound.
+
+\begin{definition}[Upper bound]
+\label{def:5.5.1}
+Let $E$ be a subset of $\mathbb{R}$, and let $M$ be a real number. We
+say that $M$ is an \emph{upper bound} for $E$ when $x\le M$ for every
+$x\in E$.
+\end{definition}
+
+\begin{example}
+\label{ex:5.5.2}
+Let $E:=\{x\in\mathbb{R}:0\le x\le 1\}$. Then $1$ is an upper bound
+for $E$, since every element of $E$ is at most $1$. The number $2$ is
+also an upper bound, as is every number at least $1$. A number such as
+$0.5$ is not an upper bound, because $1\in E$ is larger. Being larger
+than some elements of $E$ is not enough.
+\end{example}
+
+\begin{example}
+\label{ex:5.5.3}
+Let $\mathbb{R}^+:=\{x\in\mathbb{R}:x>0\}$ be the set of positive
+reals. It has no upper bound that is a real number. Indeed, if $M$ were
+a real upper bound, the Archimedean property would give an integer
+$n>M$, and $n\in\mathbb{R}^+$.
+\end{example}
+
+\begin{example}
+\label{ex:5.5.4}
+Let $\emptyset$ be the empty set. Every real number $M$ is an upper
+bound for $\emptyset$, because the statement $x\le M$ for all
+$x\in\emptyset$ is true because there is no element to check.
+\end{example}
+
+If $M$ is an upper bound of $E$, then every $M'\ge M$ is also an upper
+bound. The question is whether a smaller number can also be an upper
+bound.
+
+\begin{definition}[Least upper bound]
+\label{def:5.5.5}
+Let $E$ be a subset of $\mathbb{R}$, and let $M$ be a real number. We
+say that $M$ is a \emph{least upper bound} for $E$ when (a) $M$ is an
+upper bound for $E$, and (b) every upper bound $M'$ of $E$ satisfies
+$M'\ge M$.
+\end{definition}
+
+\begin{example}
+\label{ex:5.5.6}
+Let $E:=\{x\in\mathbb{R}:0\le x\le 1\}$. Every number at least $1$ is
+an upper bound. Only $1$ is a least upper bound, since every other
+upper bound is larger than $1$.
+\end{example}
+
+\begin{example}
+\label{ex:5.5.7}
+The empty set has no least upper bound. Every real number is an upper
+bound, so no upper bound is less than or equal to every other upper
+bound.
+\end{example}
+
+\begin{proposition}[Uniqueness of least upper bound]
+\label{prop:5.5.8}
+Let $E$ be a subset of $\mathbb{R}$. Then $E$ has at most one least
+upper bound.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter5.lub_unique}
+\leancaption{Lean proof of Proposition 5.5.8 (uniqueness of least upper bound)}
+\begin{leancode}
+-- Lean proof of Proposition 5.5.8 (uniqueness of least upper bound).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Proposition (uniqueness of least upper bound). -/
+theorem lub_unique {E : Set ℝ} {M M' : ℝ} (hM : IsLUB E M)
+    (hM' : IsLUB E M') : M = M' :=
+  hM.unique hM'
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+Let $M_1$ and $M_2$ be least upper bounds of $E$. Since $M_1$ is a
+least upper bound and $M_2$ is an upper bound, the definition gives
+$M_2\ge M_1$. Since $M_2$ is a least upper bound and $M_1$ is an upper
+bound, we also have $M_1\ge M_2$. Thus $M_1=M_2$.
+\end{proof}
+
+\begin{theorem}[Existence of least upper bound]
+\label{thm:5.5.9}
+Let $E$ be a non-empty subset of $\mathbb{R}$. If $E$ has an upper
+bound, then it has exactly one least upper bound.
+\end{theorem}
+
+\lean{AnalysisIBook.Chapter5.least_upper_bound_exists}
+\leancaption{Lean proof of Theorem 5.5.9 (existence and uniqueness of a least upper bound)}
+\begin{leancode}
+-- Lean proof of Theorem 5.5.9 (existence and uniqueness of a least upper bound).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Theorem (existence and uniqueness of a least upper bound). -/
+theorem least_upper_bound_exists (E : Set ℝ) (hne : E.Nonempty)
+    (hb : BddAbove E) : ∃! M : ℝ, IsLUB E M := by
+  refine ⟨sSup E, isLUB_csSup hne hb, ?_⟩
+  intro M hM
+  exact hM.unique (isLUB_csSup hne hb)
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{proof}
+Let $M$ be an upper bound of $E$. Proposition~\ref{prop:5.5.8} gives
+uniqueness. We must prove existence. Since $E$ is non-empty, choose
+$x_0\in E$.
+
+Fix an integer $n\ge 1$. By the Archimedean property
+(Corollary~\ref{cor:5.4.13}), choose an integer $K$ with $K/n\ge M$.
+Then $K/n$ is an upper bound for $E$. By the Archimedean property
+again, choose an integer $L$ with $L/n<x_0$. Since $x_0\in E$, the
+number $L/n$ is not an upper bound for $E$. We have $K\ge L$.
+
+By Exercise~\ref{exr:5.5.2}, there is an integer $m_n$ with
+$L<m_n\le K$ such that $m_n/n$ is an upper bound for $E$, while
+$(m_n-1)/n$ is not. This integer is unique by Exercise~\ref{exr:5.5.3}.
+Hence we get a sequence $m_1,m_2,m_3,\dots$ of integers.
+
+Let $N\ge 1$, and let $n,n'\ge N$. Since $m_n/n$ is an upper bound for
+$E$ and $(m_{n'}-1)/n'$ is not, we have
+\[
+  \frac{m_n}{n}>\frac{m_{n'}-1}{n'}.
+\]
+After rearranging,
+\[
+  \frac{m_n}{n}-\frac{m_{n'}}{n'}>-\frac1{n'}\ge-\frac1N.
+\]
+Similarly, since $m_{n'}/n'$ is an upper bound and $(m_n-1)/n$ is not,
+\[
+  \frac{m_{n'}}{n'}-\frac{m_n}{n}\le \frac1n\le\frac1N.
+\]
+Thus
+\[
+  \left|\frac{m_n}{n}-\frac{m_{n'}}{n'}\right|\le\frac1N
+  \qquad(n,n'\ge N\ge 1).
+\]
+By Exercise~\ref{exr:5.5.4}, the sequence $(m_n/n)$ is Cauchy. Define
+\[
+  S:=\LIM_{n\to\infty}\frac{m_n}{n}.
+\]
+Since $(m_n-1)/n=m_n/n-1/n$ and $\LIM 1/n=0$ by
+Exercise~\ref{exr:5.3.5}, we also have
+\[
+  S=\LIM_{n\to\infty}\frac{m_n-1}{n}.
+\]
+
+We show that $S$ is an upper bound for $E$. Let $x\in E$. Since
+$m_n/n$ is an upper bound for $E$, we have $x\le m_n/n$ for every
+$n\ge 1$. Exercise~\ref{exr:5.4.8} gives $x\le\LIM m_n/n=S$. Thus $S$
+is an upper bound.
+
+Now let $y$ be any upper bound for $E$. Since $(m_n-1)/n$ is not an
+upper bound, we have $y\ge(m_n-1)/n$ for every $n\ge 1$. By
+Exercise~\ref{exr:5.4.8}, $y\ge\LIM(m_n-1)/n=S$. Hence $S$ is the
+least upper bound of $E$.
+\end{proof}
+
+\begin{definition}[Supremum]
+\label{def:5.5.10}
+Let $E$ be a subset of $\mathbb{R}$. If $E$ is non-empty and has an
+upper bound, we define $\sup(E)$ to be the least upper bound of $E$.
+This is well-defined by Theorem~\ref{thm:5.5.9}. We also introduce two
+symbols $+\infty$ and $-\infty$. If $E$ is non-empty and has no upper
+bound, we set $\sup(E):=+\infty$. If $E$ is empty, we set
+$\sup(E):=-\infty$. We call $\sup(E)$ the \emph{supremum} of $E$, and
+also write $\sup E$.
+\end{definition}
+
+\begin{remark}
+\label{rem:5.5.11}
+At this point $+\infty$ and $-\infty$ are only symbols. We have no
+operations on them, and no result about real numbers applies to them,
+because they are not real numbers. Section~6.2 adds them to the reals
+to form the extended real number system. That system is less convenient
+than the reals, because many algebra laws fail. For example, it is not
+clear how to define $+\infty+(-\infty)$.
+\end{remark}
+
+\begin{proposition}
+\label{prop:5.5.12}
+There is a positive real number $x$ with $x^2=2$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter5.exists_sqrt_two}
+\leancaption{Lean proof of Proposition 5.5.12 (there is a positive real square root of 2)}
+\begin{leancode}
+-- Lean proof of Proposition 5.5.12 (there is a positive real square root of 2).
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.Basic
+
+namespace AnalysisIBook.Chapter5
+
+/-- Proposition (there is a positive real square root of 2). -/
+theorem exists_sqrt_two : ∃ x : ℝ, 0 < x ∧ x ^ 2 = 2 := by
+  refine ⟨Real.sqrt 2, ?_, ?_⟩
+  · rw [Real.sqrt_pos]
+    exact two_pos
+  · exact Real.sq_sqrt (by norm_num)
+
+end AnalysisIBook.Chapter5
+\end{leancode}
+
+\begin{remark}
+\label{rem:5.5.13}
+Comparing this with Proposition~4.4.4, we see that some real numbers
+are not rational. The proof also shows that the rationals $\mathbb{Q}$
+do not have the least upper bound property. Otherwise the same
+argument would build a rational square root of $2$, which is
+impossible by Proposition~4.4.4.
+\end{remark}
+
+\begin{proof}
+Let $E:=\{y\in\mathbb{R}:y\ge 0\text{ and }y^2<2\}$. Then $E$ is
+non-empty, because $1\in E$. Also $2$ is an upper bound of $E$: if
+$y>2$, then $y^2>4>2$, so $y\notin E$. By Theorem~\ref{thm:5.5.9},
+the supremum $x:=\sup(E)$ exists. Since $1\in E$, we have $x\ge 1$.
+Since $2$ is an upper bound, we have $x\le 2$. Thus $x$ is positive.
+
+We prove $x^2=2$ by contradiction.
+
+First suppose that $x^2<2$. Choose $0<\varepsilon<1$ small enough that
+\[
+  x^2+5\varepsilon<2.
+\]
+This is possible because $2-x^2>0$. Then
+\[
+  (x+\varepsilon)^2
+  =x^2+2\varepsilon x+\varepsilon^2
+  \le x^2+4\varepsilon+\varepsilon
+  =x^2+5\varepsilon<2.
+\]
+The inequality uses $x\le 2$ and $\varepsilon^2\le\varepsilon$. Thus
+$x+\varepsilon\in E$. This contradicts that $x$ is an upper bound
+of $E$.
+
+Now suppose that $x^2>2$. Choose $0<\varepsilon<1$ small enough that
+\[
+  x^2-4\varepsilon>2.
+\]
+This is possible because $x^2-2>0$. Then
+\[
+  (x-\varepsilon)^2
+  =x^2-2\varepsilon x+\varepsilon^2
+  \ge x^2-2\varepsilon x
+  \ge x^2-4\varepsilon>2.
+\]
+The last inequality uses $x\le 2$ and $\varepsilon^2\ge 0$. If
+$y\in E$ satisfied $y>x-\varepsilon$, then
+$(x-\varepsilon)^2<y^2\le 2$, a contradiction. Hence $x-\varepsilon\ge
+y$ for every $y\in E$. Thus $x-\varepsilon$ is an upper bound for $E$,
+which is smaller than $x$. This contradicts that $x$ is the least
+upper bound of $E$.
+
+Both cases lead to a contradiction. Therefore $x^2=2$.
+\end{proof}
+
+\begin{remark}
+\label{rem:5.5.14}
+Chapter~6 uses the least upper bound property to develop the theory of
+limits. Limits allow us to do much more than take square roots.
+\end{remark}
+
+\begin{remark}
+\label{rem:5.5.15}
+We can also talk about lower bounds and greatest lower bounds. The
+greatest lower bound of a set $E$ is called its \emph{infimum} and is
+written $\inf(E)$ or $\inf E$. Every statement about suprema has a
+counterpart for infima. Exercise~\ref{exr:5.5.1} gives the precise
+relation. See also Section~6.2.
+\end{remark}
+
+\begin{exercise}
+\label{exr:5.5.1}
+Let $E$ be a subset of $\mathbb{R}$ with least upper bound $M$, a real
+number. Let $-E:=\{-x:x\in E\}$. Show that $-M$ is the greatest lower
+bound of $-E$; that is, $-M=\inf(-E)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.5.2}
+Let $E$ be a non-empty subset of $\mathbb{R}$, let $n\ge 1$ be an
+integer, and let $L<K$ be integers. Suppose that $K/n$ is an upper
+bound for $E$, but $L/n$ is not. Without using Theorem~\ref{thm:5.5.9},
+show that there is an integer $L<m\le K$ such that $m/n$ is an upper
+bound for $E$, but $(m-1)/n$ is not.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.5.3}
+Let $E$ be a non-empty subset of $\mathbb{R}$, let $n\ge 1$ be an
+integer, and let $m,m'$ be integers such that $m/n$ and $m'/n$ are
+upper bounds for $E$, while $(m-1)/n$ and $(m'-1)/n$ are not. Show
+that $m=m'$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.5.4}
+Let $q_1,q_2,q_3,\dots$ be a sequence of rational numbers with the
+property that $|q_n-q_{n'}|\le 1/M$ whenever $M\ge 1$ is an integer and
+$n,n'\ge M$. Show that $(q_n)$ is a Cauchy sequence. Also, if
+$S:=\LIM_{n\to\infty} q_n$, show that $|q_M-S|\le 1/M$ for every
+integer $M\ge 1$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.5.5}
+Establish a version of Proposition~\ref{prop:5.4.14} in which
+``rational'' is replaced by ``irrational''.
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:5.5.1}.} For $x\in E$ we have
+$x\le M$, hence $-M\le -x$. Thus $-M$ is a lower bound for $-E$. Let
+$L$ be any lower bound for $-E$. For $x\in E$, we have $-x\in -E$, so
+$L\le -x$, hence $x\le -L$. Thus $-L$ is an upper bound for $E$. Since
+$M$ is the least upper bound, $M\le -L$, so $L\le -M$. Hence $-M$ is
+the greatest lower bound of $-E$.
+
+\textbf{Answer to Exercise~\ref{exr:5.5.2}.} Let
+\[
+  S=\{m\in\mathbb{Z}:L<m\le K\text{ and }m/n\text{ is an upper bound for }E\}.
+\]
+The set $S$ is non-empty because $K\in S$. Let $m$ be its
+least element. Then $m>L$ and $m/n$ is an upper bound. If $m-1=L$,
+then $(m-1)/n=L/n$ is not an upper bound by hypothesis. If $m-1>L$,
+then $m-1\notin S$ by the choice of $m$ as the least element of $S$.
+Since $m-1\le K$, the number $(m-1)/n$ cannot be an upper bound.
+Thus $m$ has both properties.
+
+\textbf{Answer to Exercise~\ref{exr:5.5.3}.} Suppose that $m<m'$.
+Then $m\le m'-1$, so $m/n\le(m'-1)/n$. Since $m/n$ is an upper bound
+for $E$, the larger number $(m'-1)/n$ is also an upper bound. This
+contradicts the hypothesis that $(m'-1)/n$ is not an upper bound.
+Hence $m\not<m'$, and by symmetry $m'\not<m$. Thus $m=m'$.
+
+\textbf{Answer to Exercise~\ref{exr:5.5.4}.} Let $\varepsilon>0$ be
+rational. By Proposition~4.4.1, choose an integer $M\ge 1$ with
+$1/M\le\varepsilon$. For $n,n'\ge M$, the hypothesis gives
+$|q_n-q_{n'}|\le 1/M\le\varepsilon$. Thus $(q_n)$ is Cauchy. For the
+second claim, fix $M\ge 1$. For $n\ge M$,
+\[
+  q_M-\frac1M\le q_n\le q_M+\frac1M.
+\]
+Applying Corollary~\ref{cor:5.4.10} to these constant bounds gives
+\[
+  q_M-\frac1M\le S\le q_M+\frac1M.
+\]
+Hence $|q_M-S|\le 1/M$.
+
+\textbf{Answer to Exercise~\ref{exr:5.5.5}.} Let $x<y$ be real
+numbers. By Proposition~\ref{prop:5.4.14}, choose a rational $q$ with
+$x<q<y$. Choose a small positive rational $\delta$ such that
+$x<q-\delta$ and $q+\delta<y$. Let $z:=q+\delta/\sqrt{2}$, where
+$\sqrt{2}$ is the positive real from Proposition~\ref{prop:5.5.12}.
+Then $x<z<y$. If $z$ were rational, then
+$\sqrt{2}=\delta/(z-q)$ would be rational, against
+Proposition~4.4.4. Hence $z$ is irrational.
+
+\section{Real Exponentiation, Part I}
+\label{sec:5.6}
+\setcounter{exercise}{0}
+
+In Section~4.3 we defined $x^n$ for rational $x$ and natural $n$. We
+also defined $x^n$ for non-zero rational $x$ and integer $n$. Now we
+define powers of real numbers. We begin with integer powers.
+
+\begin{definition}[Exponentiating a real by a natural number]
+\label{def:5.6.1}
+Let $x$ be a real number. We set $x^0:=1$. Recursively, if $x^n$ is
+defined for a natural number $n$, we set $x^{n+1}:=x^n\cdot x$.
+\end{definition}
+
+\begin{definition}[Exponentiating a real by an integer]
+\label{def:5.6.2}
+Let $x$ be a non-zero real number. For any negative integer $-n$, we
+define $x^{-n}:=1/x^n$.
+\end{definition}
+
+These definitions agree with the earlier rational definitions.
+
+\begin{proposition}
+\label{prop:5.6.3}
+All the properties in Propositions~4.3.10 and 4.3.12 remain valid when
+$x$ and $y$ are real numbers instead of rational numbers.
+\end{proposition}
+
+\begin{proof}[Meta-proof]
+Inspect the proofs of Propositions~4.3.10 and 4.3.12. They use only the
+laws of algebra and order for the rationals, namely
+Propositions~4.2.4 and 4.2.9. By Proposition~\ref{prop:5.3.11} and
+Proposition~\ref{prop:5.4.7}, together with $xx^{-1}=x^{-1}x=1$, all
+these laws also hold for the reals. Thus the same proofs work when $x$
+and $y$ are real.
+\end{proof}
+
+Now we define powers with non-integer exponents. We start with roots,
+using suprema.
+
+\begin{definition}
+\label{def:5.6.4}
+Let $x\ge 0$ be a non-negative real number, and let $n\ge 1$ be a
+positive integer. We define the \emph{$n$-th root} $x^{1/n}$ by
+\[
+  x^{1/n}:=\sup\{y\in\mathbb{R}:y\ge 0\text{ and }y^n\le x\}.
+\]
+We often write $\sqrt{x}$ for $x^{1/2}$.
+\end{definition}
+
+We do not define the $n$-th root of a negative number. We leave such
+roots undefined in this book. They become available after the complex
+numbers are introduced.
+
+\begin{lemma}[Existence of $n$-th roots]
+\label{lem:5.6.5}
+Let $x\ge 0$ be a real number, and let $n\ge 1$ be a positive integer.
+Then the set $E:=\{y\in\mathbb{R}:y\ge 0\text{ and }y^n\le x\}$ is
+non-empty and bounded above. In particular, $x^{1/n}$ is a real number.
+\end{lemma}
+
+\begin{proof}
+The set $E$ contains $0$, so it is non-empty. We find an upper bound
+in two cases.
+
+Suppose first that $x\le 1$. Then $1$ is an upper bound for $E$. If
+some $y\in E$ had $y>1$, then induction would give $y^n>1\ge x$, so
+$y^n>x$, a contradiction. Thus $1$ bounds $E$.
+
+Now suppose that $x>1$. Then $x$ is an upper bound for $E$. If some
+$y\in E$ had $y>x$, then $y>1$. For $y>1$ and $n\ge 1$, induction shows
+$y^n\ge y>x$. This contradicts $y^n\le x$. Thus $x$ bounds $E$.
+
+In both cases $E$ is non-empty and bounded above. Hence its supremum
+exists by Theorem~\ref{thm:5.5.9}.
+\end{proof}
+
+\begin{lemma}
+\label{lem:5.6.6}
+Let $x,y\ge 0$ be non-negative reals, and let $n,m\ge 1$ be positive
+integers.
+\begin{enumerate}[label=(\alph*)]
+  \item If $y=x^{1/n}$, then $y^n=x$.
+  \item Conversely, if $y^n=x$, then $y=x^{1/n}$.
+  \item The number $x^{1/n}$ is non-negative, and it is positive if and
+        only if $x$ is positive.
+  \item We have $x>y$ if and only if $x^{1/n}>y^{1/n}$.
+  \item If $x>1$, then $k\mapsto x^{1/k}$ is decreasing: $x^{1/k}<x^{1/l}$
+        whenever $k>l$. If $0<x<1$, then $k\mapsto x^{1/k}$ is
+        increasing: $x^{1/k}>x^{1/l}$ whenever $k>l$. If $x=1$, then
+        $x^{1/k}=1$ for all $k$.
+  \item We have $(xy)^{1/n}=x^{1/n}y^{1/n}$.
+  \item We have $(x^{1/n})^{1/m}=x^{1/(nm)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We follow the hints of Exercise~5.6.1 of \cite{analysis-i}.
+
+For (a), let $y:=x^{1/n}=\sup E$, where
+$E:=\{z\ge 0:z^n\le x\}$. If $x=0$, then $E=\{0\}$, so $y=0$ and
+$y^n=0=x$. Now suppose $x>0$. Then $E$ contains a positive rational
+$q$ smaller than $\min(1,x)$; indeed $q^n\le q<x$. Hence $y>0$.
+
+Suppose that $y^n<x$. For $0<\varepsilon<1$, the binomial theorem gives
+\[
+  (y+\varepsilon)^n
+  =y^n+\sum_{k=1}^{n}\binom{n}{k}y^{n-k}\varepsilon^k
+  \le y^n+C\varepsilon
+\]
+for a constant $C$ which depends only on $y$ and $n$. Since $y^n<x$, we
+can choose $\varepsilon>0$ small enough that $y^n+C\varepsilon<x$.
+Then $(y+\varepsilon)^n<x$, so $y+\varepsilon\in E$, contradicting
+$y=\sup E$.
+
+Suppose next that $y^n>x$. For $0<\varepsilon<y$, the same expansion
+gives
+\[
+  (y-\varepsilon)^n\ge y^n-C'\varepsilon
+\]
+for a constant $C'$. Choose $\varepsilon>0$ small enough that
+$(y-\varepsilon)^n>x$. For any $z\in E$, we cannot have
+$z\ge y-\varepsilon$, because then
+$z^n\ge(y-\varepsilon)^n>x$. Hence $z<y-\varepsilon$ for all $z\in E$.
+Thus $y-\varepsilon$ is an upper bound for $E$ smaller than $y$, a
+contradiction. Therefore $y^n=x$. This proves (a).
+
+Part (b) follows from (a) and the strict increase of $z\mapsto z^n$ on
+non-negative reals. Indeed, $y\in E$, so $y\le y'$ where
+$y':=x^{1/n}$. If $y<y'$, then $y^n<(y')^n=x$, a contradiction. Thus
+$y=y'$.
+
+For (c), $x^{1/n}\ge 0$ because $0\in E$ and the supremum is an upper
+bound. If $x=0$, then $E=\{0\}$ and $x^{1/n}=0$. If $x>0$, the
+positive rational $q\in E$ above gives $x^{1/n}\ge q>0$.
+
+For (d), suppose $x>y\ge 0$. If $x^{1/n}\le y^{1/n}$, then raising to
+the $n$-th power and using (a) gives $x\le y$, a contradiction. Hence
+$x^{1/n}>y^{1/n}$. The converse follows by the same argument with $x$
+and $y$ exchanged.
+
+For (e), first note from (d) that $x>1$ implies $x^{1/k}>1$. Let
+$k>l\ge 1$, and write $a:=x^{1/k}$ and $b:=x^{1/l}$. Suppose that
+$a\ge b$. Then $a>1$ and
+\[
+  x=a^k\ge b^k>b^l=x,
+\]
+where $b^k>b^l$ because $b>1$ and $k>l$. This is a contradiction. Thus
+$a<b$. If $0<x<1$, then $x^{1/k}<1$ by (d). For $k>l$, write $a$ and
+$b$ as above. If $a\le b$, then $a<1$ and $a^k\le b^k<b^l=x$,
+contradiction. Hence $a>b$. If $x=1$, then (b) gives $x^{1/k}=1$ for
+all $k$.
+
+For (f), both sides are non-negative. By (a), the $n$-th power of the
+right side is
+\[
+  (x^{1/n}y^{1/n})^n=(x^{1/n})^n(y^{1/n})^n=xy.
+\]
+By (b), the right side is $(xy)^{1/n}$.
+
+For (g), both sides are non-negative. By (a) applied twice,
+\[
+  \big((x^{1/n})^{1/m}\big)^{nm}
+  =\Big(\big((x^{1/n})^{1/m}\big)^m\Big)^n
+  =(x^{1/n})^n
+  =x.
+\]
+By (b), the left side equals $x^{1/(nm)}$.
+\end{proof}
+
+The definition of $x^{1/n}$ agrees with $x^n$ when $n=1$. Indeed,
+$x^{1/1}=x$. One consequence of Lemma~\ref{lem:5.6.6}(b) is another
+proof of the cancellation law: if $y,z>0$ and $y^n=z^n$, then
+$y=z$. This fails without positivity; for example, $(-3)^2=3^2$.
+
+Now we raise a positive real to a rational power.
+
+\begin{definition}
+\label{def:5.6.7}
+Let $x>0$ be a positive real number, and let $q$ be a rational number.
+Write $q=a/b$ for an integer $a$ and a positive integer $b$. We define
+\[
+  x^q:=(x^{1/b})^a.
+\]
+\end{definition}
+
+Every rational $q$ can be written as $a/b$ with $a\in\mathbb{Z}$ and
+$b\ge 1$. However, the representation is not unique. For example,
+$1/2=2/4=3/6$. We must check that different choices give the same
+value.
+
+\begin{lemma}
+\label{lem:5.6.8}
+Let $a,a'$ be integers and $b,b'$ positive integers such that
+$a/b=a'/b'$, and let $x$ be a positive real number. Then
+$(x^{1/b})^a=(x^{1/b'})^{a'}$.
+\end{lemma}
+
+\begin{proof}
+There are three cases: $a=0$, $a>0$, and $a<0$.
+
+If $a=0$, then $a'=0$, and both sides equal $1$.
+
+Suppose that $a>0$. Then $a'>0$ and $ab'=ba'$. Put
+$y:=x^{1/(ab')}=x^{1/(ba')}$. By Lemma~\ref{lem:5.6.6}(g),
+\[
+  y=(x^{1/b})^{1/a'},
+  \qquad
+  y=(x^{1/b'})^{1/a}.
+\]
+The first equality uses $ba'=ab'$, and the second uses $b'a=ab'$.
+By Lemma~\ref{lem:5.6.6}(a), we have $y^{a'}=x^{1/b}$ and
+$y^{a}=x^{1/b'}$. Therefore
+\[
+  (x^{1/b})^a=(y^{a'})^a=y^{aa'}
+  =(y^{a})^{a'}=(x^{1/b'})^{a'}.
+\]
+This proves the claim.
+
+Finally, suppose that $a<0$. Then $(-a)/b=(-a')/b'$, and $-a>0$. The
+previous case gives
+\[
+  (x^{1/b})^{-a}=(x^{1/b'})^{-a'}.
+\]
+Taking the reciprocal of both sides gives the result.
+\end{proof}
+
+Thus $x^q$ is well-defined for every rational $q$. The new definition
+agrees with the earlier one for $x^{1/n}$ and for $x^n$.
+
+\begin{lemma}
+\label{lem:5.6.9}
+Let $x,y>0$ be positive reals, and let $q,r$ be rationals.
+\begin{enumerate}[label=(\alph*)]
+  \item $x^q$ is a positive real.
+  \item $x^{q+r}=x^q x^r$ and $(x^q)^r=x^{qr}$.
+  \item $x^{-q}=1/x^q$.
+  \item If $q>0$, then $x>y$ if and only if $x^q>y^q$.
+  \item If $x>1$, then $x^q>x^r$ if and only if $q>r$. If $0<x<1$,
+        then $x^q>x^r$ if and only if $q<r$.
+  \item $(xy)^q=x^q y^q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $q=a/b$ and $r=c/d$ with integers $a,c$ and positive integers
+$b,d$. By Lemma~\ref{lem:5.6.6}, every $n$-th root of a positive real
+is positive. Thus (a) holds.
+
+For (b), first note that
+\[
+  q+r=\frac{ad+bc}{bd}.
+\]
+Using the laws of integer powers and Lemma~\ref{lem:5.6.6}(g),(f),
+\[
+  x^{q+r}
+  =(x^{1/(bd)})^{ad+bc}
+  =(x^{1/(bd)})^{ad}(x^{1/(bd)})^{bc}
+  =\big((x^{1/b})^a\big)\big((x^{1/d})^c\big)
+  =x^q x^r.
+\]
+For $(x^q)^r$, write $q=a/b$ and $r=c/d$ with $c\ge 0$ first. Then
+using Lemma~\ref{lem:5.6.6}(g) and integer power laws,
+\[
+  (x^q)^r
+  =\big((x^{1/b})^a\big)^{c/d}
+  =\big(((x^{1/b})^a)^{1/d}\big)^c
+  =\big((x^{1/(bd)})^{a}\big)^c
+  =x^{ac/(bd)}
+  =x^{qr}.
+\]
+For $c<0$, apply the positive case to $|c|$ and take the reciprocal.
+
+Part (c) follows from (b) with $r=-q$, because $x^0=1$.
+
+For (d), first suppose $q=a/b>0$ with $a,b>0$. By
+Lemma~\ref{lem:5.6.6}(d), raising to the $1/b$ power preserves strict
+order on positive reals. Raising to the positive integer power $a$
+also preserves strict order. Hence $x^q>y^q$ exactly when $x>y$. For
+general $q>0$, write $q=a/b$ in lowest terms with $a,b>0$. The same
+argument applies.
+
+For (e), suppose $x>1$ and $q>r$. Then $q-r>0$. By (b),
+$x^q=x^{q-r}x^r$. Since $x>1$ and $q-r>0$, part (d) gives
+$x^{q-r}>1$. Hence $x^q>x^r$. Conversely, if $x^q>x^r$, subtract the
+exponent $r$ using (b) to get $x^{q-r}>1$. If $q\le r$, then
+$x^{q-r}\le 1$, a contradiction. The case $0<x<1$ is similar, using
+the fact that $x^s<1$ for $s>0$.
+
+For (f),
+\[
+  (xy)^q
+  =((xy)^{1/b})^a
+  =\big(x^{1/b}y^{1/b}\big)^a
+  =(x^{1/b})^a(y^{1/b})^a
+  =x^q y^q,
+\]
+where we used Lemma~\ref{lem:5.6.6}(f) and the distributivity law for
+integer powers.
+\end{proof}
+
+We still have to define $x^y$ when $x>0$ and $y$ is a real number. We
+defer this to Section~6.7, after we define limits. In the rest of
+the text we assume that the real numbers satisfy all the usual laws of
+algebra, order, and powers.
+
+\begin{exercise}
+\label{exr:5.6.1}
+Prove Lemma~\ref{lem:5.6.6}. Review the proof of
+Proposition~\ref{prop:5.5.12}. Proof by contradiction is useful,
+especially with the order properties of Proposition~\ref{prop:5.4.7}
+and Proposition~\ref{prop:5.4.12}. For part (e), first show that
+$x>1$ implies $x^{1/n}>1$, and $x<1$ implies $x^{1/n}<1$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.6.2}
+Prove Lemma~\ref{lem:5.6.9}. Use Lemma~\ref{lem:5.6.6} and algebra.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.6.3}
+If $x$ is a real number and $n$ is an even natural number, show that
+$x^n\ge 0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.6.4}
+If $x$ is a real number, show that $|x|=(x^2)^{1/2}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:5.6.5}
+If $x,y$ are positive reals, and $q$ is a positive rational with
+$q\ge 1$, show that
+\[
+  \max(x^q,y^q)=\max(x,y)^q,\qquad
+  \min(x^q,y^q)=\min(x,y)^q.
+\]
+What happens if $q<1$ instead of $q\ge 1$?
+\end{exercise}
+
+\subsection*{Selected answers}
+\textbf{Answer to Exercise~\ref{exr:5.6.1}.} The proof of
+Lemma~\ref{lem:5.6.6} above follows the hints. The key step is (a).
+Use the binomial expansion to show that $y^n$ cannot be smaller or
+larger than $x$. Then (b) follows from strict increase of power
+functions. Parts (c) and (d) follow from (a) and (b). For (e), compare
+powers with different exponents. Parts (f) and (g) follow by raising
+both sides to a common power and applying (b).
+
+\textbf{Answer to Exercise~\ref{exr:5.6.2}.} The proof of
+Lemma~\ref{lem:5.6.9} above gives the details. For (b), combine
+fractions to put the exponents over a common denominator. For (d),
+reduce to positive integer powers. For (e), factor out the smaller
+power. For (f), distribute the integer power over a product.
+
+\textbf{Answer to Exercise~\ref{exr:5.6.3}.} Write $n=2m$. Then
+$x^n=(x^m)^2$. The square of any real number is non-negative: if
+$x^m\ge 0$ it is a product of two non-negative numbers, and if
+$x^m\le 0$ then $-x^m\ge 0$ and $(-x^m)^2=(x^m)^2$.
+
+\textbf{Answer to Exercise~\ref{exr:5.6.4}.} We have $x^2=|x|^2$ for
+every real $x$. Both $|x|$ and $(x^2)^{1/2}$ are non-negative. By
+Lemma~\ref{lem:5.6.6}(b), two non-negative numbers with the same square
+are equal. Hence $|x|=(x^2)^{1/2}$.
+
+\textbf{Answer to Exercise~\ref{exr:5.6.5}.} If $q\ge 1$, then
+$q>0$, and Lemma~\ref{lem:5.6.9}(d) says that $u\mapsto u^q$ preserves
+strict order on positive reals. Hence it preserves the maximum and the
+minimum. If $0<q<1$, the map still preserves order because
+$q>0$. So the same identities hold for every positive rational $q$,
+not only for $q\ge 1$. The condition $q\ge 1$ is not needed.
+

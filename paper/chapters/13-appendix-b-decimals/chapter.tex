@@ -1,0 +1,488 @@
+\chapter{The Decimal System}
+\label{app:decimals}
+
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+In Chapters~2, 4 and 5 we built the natural numbers, the integers, the
+rationals and the reals. The natural numbers came from five axioms. The
+integers came from formal differences of natural numbers. The rationals
+came from formal quotients of integers. The reals came from formal limits
+of Cauchy sequences of rationals. This construction used very few decimal
+symbols. For example, the only decimals in the construction were $0$, $1$
+and $2$.
+
+The decimal system is not essential to mathematics. It is convenient for
+calculation, and we have used it for many centuries. However, other number
+systems also work. The Babylonians used base $60$. The ancient Greeks used
+Roman numerals and still proved deep results. Modern computers often use
+base $2$ or base $16$. Today, computers do most numerical work, so decimals
+are less important than before.
+
+Still, decimals deserve an appendix. We use them every day, and we write
+$3.14159\ldots$ for a real number. This notation is much shorter than a
+limit of sequences. This appendix checks that the decimal notation is
+sound. We follow \cite[Appendix B]{analysis-i}. In Section~B.1 we study
+positive integers. In Section~B.2 we study real numbers. We use results
+from earlier chapters freely.
+
+\section{The Decimal Representation of Natural Numbers}
+\label{sec:B.1}
+\setcounter{exercise}{0}
+
+In this section we avoid the usual abbreviation of $a\times b$ as $ab$.
+The reason is that the decimal string $34$ could then mean $3\times4$. We
+first define the ten digits as natural numbers.
+
+\begin{definition}[Digits]
+\label{def:B.1.1}
+A digit is one of the ten symbols $0,1,2,\ldots,9$. We identify these
+symbols with natural numbers by
+\[
+  0\equiv0,\qquad 1\equiv0{++},\qquad 2\equiv1{++},\qquad\ldots,\qquad
+  9\equiv8{++}.
+\]
+We define $\mathrm{ten}:=9{++}$.
+\end{definition}
+
+We cannot use the decimal string $10$ for $\mathrm{ten}$ yet. That string
+belongs to the decimal system, which we are about to define. Using it now
+would make the definition circular.
+
+\begin{definition}[Positive integer decimals]
+\label{def:B.1.2}
+A positive integer decimal is a string $a_na_{n-1}\ldots a_0$ of digits.
+Here $n\ge0$ is a natural number, and the first digit $a_n$ is non-zero. We
+identify this string with the positive integer
+\[
+  a_na_{n-1}\ldots a_0\equiv\sum_{i=0}^{n}a_i\times\mathrm{ten}^i.
+\]
+\end{definition}
+
+For example, $3049$ is a positive integer decimal. The strings $0493$ and
+$0$ are not positive integer decimals. The definition gives
+\[
+  3049=3\times\mathrm{ten}^3+0\times\mathrm{ten}^2
+       +4\times\mathrm{ten}+9.
+\]
+
+\begin{remark}
+\label{rem:B.1.3}
+The decimal string $10$ equals
+\[
+  0\times\mathrm{ten}^0+1\times\mathrm{ten}^1=\mathrm{ten}.
+\]
+So we may write $\mathrm{ten}$ as $10$ once the definition is in place. A
+single-digit decimal equals that digit. For example, the decimal $3$ equals
+$3\times\mathrm{ten}^0=3$. Thus a single digit and a single-digit decimal
+have the same value.
+\end{remark}
+
+Every positive integer decimal has a positive integer value. Each term in
+the sum is a natural number, and the last term $a_n\mathrm{ten}^n$ is
+non-zero. We now prove the converse. Every positive integer has exactly
+one decimal representation.
+
+\begin{theorem}[Existence and uniqueness of decimal representations]
+\label{thm:B.1.4}
+Every positive integer $m$ is equal to exactly one positive integer decimal.
+\end{theorem}
+
+\begin{proof}
+We use strong induction (Proposition~\ref{prop:2.2.14}) with $m_0:=1$. Let
+$P(m)$ be the statement that $m$ is equal to exactly one positive integer
+decimal. Suppose that $P(m')$ holds for all positive integers $m'<m$. We
+prove $P(m)$.
+
+First, either $m\ge\mathrm{ten}$ or $m\in\{1,2,\ldots,9\}$. A short
+induction proves this fact. Suppose that $m\in\{1,2,\ldots,9\}$. Then $m$
+equals the single-digit decimal $a_0$ with $a_0=m$. This decimal is unique.
+A decimal with two or more digits has $n>0$ and value at least
+$a_n\mathrm{ten}^n\ge\mathrm{ten}>m$. So no longer decimal equals $m$.
+
+Now suppose that $m\ge\mathrm{ten}$. Euclid's division lemma
+(Proposition~\ref{prop:2.3.9}) gives
+\[
+  m=s\times\mathrm{ten}+r,
+\]
+where $s$ is a positive integer and $r\in\{0,1,\ldots,9\}$. We have
+$s<s\times\mathrm{ten}\le m$, so $s<m$. By the induction hypothesis, $s$
+has a unique decimal representation
+\[
+  s=b_p\ldots b_0=\sum_{i=0}^{p}b_i\times\mathrm{ten}^i.
+\]
+Multiplying by $\mathrm{ten}$ gives
+\[
+  s\times\mathrm{ten}=\sum_{i=0}^{p}b_i\times\mathrm{ten}^{i+1}.
+\]
+Adding $r$ gives the decimal representation $m=b_p\ldots b_0r$. So $m$ has
+at least one representation.
+
+It remains to show that $m$ has at most one representation. Suppose that
+\[
+  m=a_n\ldots a_0=a'_{n'}\ldots a'_0.
+\]
+By the earlier bound, both sides have one digit or both have at least two
+digits. In the one-digit case, $m<10$, and the digit is $m$ itself. So
+assume $n,n'\ge1$. Write
+\[
+  a_n\ldots a_0=(a_n\ldots a_1)\times\mathrm{ten}+a_0
+\]
+and similarly for the primed digits. Subtraction gives
+\[
+  a'_0-a_0=(a_n\ldots a_1-a'_{n'}\ldots a'_1)\times\mathrm{ten}.
+\]
+The right side is a multiple of $\mathrm{ten}$. The left side lies
+strictly between $-\mathrm{ten}$ and $\mathrm{ten}$, because $a_0$ and
+$a'_0$ are digits. Thus both sides are zero. Hence $a_0=a'_0$ and
+$a_n\ldots a_1=a'_{n'}\ldots a'_1$. This smaller integer is less than
+$m$. By the induction hypothesis, it has only one decimal representation.
+Thus $n=n'$ and $a_i=a'_i$ for all $i\ge1$. The two decimals are identical,
+so the representation is unique.
+\end{proof}
+
+The proof of Theorem~\ref{thm:B.1.4} gives an algorithm to find the
+decimal of $m$. Divide by $\mathrm{ten}$ and record the remainder $r$.
+Repeat with the quotient $s$. The remainders give the digits from right to
+left. Long addition and long multiplication connect the decimal of $x+y$
+or $x\times y$ to the decimals of $x$ and $y$. Exercise~\ref{exc:B.1.1}
+checks long addition.
+
+Once positive integers have decimals, negative integers use the minus
+sign. We also give $0$ a decimal. So every integer has a decimal
+representation. Every rational number is a ratio of two decimals, such as
+$335/113$ or $-1/2$. Of course, the denominator must be non-zero, and one
+rational has many such ratios: $6/4=3/2$.
+
+From now on we write $10$ instead of $\mathrm{ten}$. This agrees with
+Remark~\ref{rem:B.1.3} and with common usage.
+
+\lean{AnalysisIBook.AppendixB.IsDigit}
+\lean{AnalysisIBook.AppendixB.Ten}
+\lean{AnalysisIBook.AppendixB.decimalValue}
+\leancaption{Lean definitions: digits, ten and decimal values (Definitions B.1.1 and B.1.2)}
+\begin{leancode}
+-- Lean definitions: digits, ten and decimal values (Definitions B.1.1 and B.1.2).
+import Mathlib
+
+namespace AnalysisIBook.AppendixB
+
+/-- Definition B.1.1: a digit is one of the numbers from zero to nine. -/
+def IsDigit (d : ℕ) : Prop := d < 10
+
+/-- Definition B.1.1: ten is the successor of nine. -/
+def Ten : ℕ := 9 + 1
+
+/-- Remark B.1.3: the decimal string `10` equals `ten`. -/
+theorem ten_eq : Ten = 10 := rfl
+
+/-- Definition B.1.2: the value of a string of digits, read left to right. -/
+def decimalValue (L : List ℕ) : ℕ :=
+  L.foldl (fun acc d => 10 * acc + d) 0
+
+/-- Example B.1: the decimal string `3049` has value `3049`. -/
+theorem decimalValue_3049 : decimalValue [3, 0, 4, 9] = 3049 := rfl
+
+end AnalysisIBook.AppendixB
+\end{leancode}
+
+The Lean library gives a second form of the definition. The function
+\texttt{Nat.digits} returns the digits from the units end. The next block
+states Theorem~\ref{thm:B.1.4} in that form. We list the conditions which
+make the list of digits unique: every entry is below $10$, and the last
+entry is non-zero.
+
+\lean{AnalysisIBook.AppendixB.decimal_representation_unique}
+\leancaption{Lean proof: existence and uniqueness of decimal representations (Theorem B.1.4)}
+\begin{leancode}
+-- Lean proof: existence and uniqueness of decimal representations (Theorem B.1.4).
+import Mathlib
+
+namespace AnalysisIBook.AppendixB
+
+/-- Theorem B.1.4: every positive integer has exactly one decimal list,
+read from the units end. -/
+theorem decimal_representation_unique {m : ℕ} (hm : 0 < m) :
+    ∃! L : List ℕ, (∀ d ∈ L, d < 10) ∧
+      (∀ h : L ≠ [], L.getLast h ≠ 0) ∧
+      Nat.ofDigits 10 L = m := by
+  refine ⟨Nat.digits 10 m, ?_, ?_⟩
+  · refine ⟨?_, ?_, Nat.ofDigits_digits 10 m⟩
+    · intro d hd
+      exact Nat.digits_lt_base (by omega) hd
+    · intro h
+      exact Nat.getLast_digit_ne_zero 10 (by omega)
+  · intro L ⟨hdigits, hlast, hval⟩
+    rw [← hval]
+    exact (Nat.digits_ofDigits 10 (by omega) L hdigits hlast).symm
+
+end AnalysisIBook.AppendixB
+\end{leancode}
+
+\begin{exercise}
+\label{exc:B.1.1}
+Let $A=a_n\ldots a_0$ and $B=b_m\ldots b_0$ be positive integer decimals.
+Set $a_i=0$ for $i>n$ and $b_i=0$ for $i>m$. Define numbers $c_0,c_1,\ldots$
+and $\varepsilon_0,\varepsilon_1,\ldots$ by the long addition algorithm.
+Set $\varepsilon_0:=0$. If $\varepsilon_i$ is defined, then:
+\begin{enumerate}[leftmargin=2em]
+  \item if $a_i+b_i+\varepsilon_i<10$, set $c_i:=a_i+b_i+\varepsilon_i$
+        and $\varepsilon_{i+1}:=0$;
+  \item if $a_i+b_i+\varepsilon_i\ge10$, set
+        $c_i:=a_i+b_i+\varepsilon_i-10$ and $\varepsilon_{i+1}:=1$.
+\end{enumerate}
+Prove that every $c_i$ is a digit. Prove that there is $l$ with $c_l\ne0$
+and $c_i=0$ for $i>l$. Show that $c_lc_{l-1}\ldots c_0$ is the decimal
+representation of $A+B$.
+\end{exercise}
+
+\section{The Decimal Representation of Real Numbers}
+\label{sec:B.2}
+\setcounter{exercise}{0}
+
+We now extend the decimal system to real numbers. We need one new symbol,
+the decimal point ``$.$''. The digits to the left of the point are finite
+in number. The digits to the right are infinite.
+
+\begin{definition}[Real decimals]
+\label{def:B.2.1}
+A real decimal is a sequence of digits and a decimal point,
+\[
+  \pm a_n\ldots a_0.a_{-1}a_{-2}\ldots,
+\]
+which is finite to the left of the point and infinite to the right. Here
+$n$ is a natural number, $\pm$ is $+$ or $-$, and $a_n\ldots a_0$ is a
+positive integer decimal or $0$. We identify this decimal with the real
+number
+\[
+  \pm a_n\ldots a_0.a_{-1}a_{-2}\ldots
+  \equiv\pm\sum_{i=-\infty}^{n}a_i\times10^i.
+\]
+\end{definition}
+
+The definition needs the series to converge. The next lemma checks this.
+The proof compares the series with a geometric series.
+
+\begin{lemma}
+\label{lem:B.2.2}
+Let $\pm a_n\ldots a_0.a_{-1}a_{-2}\ldots$ be a real decimal. Then the
+series $\sum_{i=-\infty}^{n}a_i\times10^i$ is absolutely convergent.
+\end{lemma}
+
+\begin{proof}
+Each digit satisfies $0\le a_i\le9$. Hence
+\[
+  |a_i\times10^i|\le9\times10^i
+\]
+for every $i\le n$. Write $i=n-k$ with $k\ge0$. The series of bounds is
+\[
+  \sum_{k=0}^{\infty}9\times10^{n-k}
+  =9\times10^n\sum_{k=0}^{\infty}(1/10)^k
+  =10^{n+1}.
+\]
+The geometric series converges absolutely by Lemma~\ref{lem:7.3.3}. The
+comparison test (Corollary~\ref{cor:7.3.2}) gives absolute convergence of
+$\sum_{i=-\infty}^{n}a_i\times10^i$.
+\end{proof}
+
+We now show that every real number has at least one decimal expansion. The
+proof uses the Archimedean property and the squeeze test.
+
+\begin{theorem}[Existence of decimal representations]
+\label{thm:B.2.3}
+Every real number $x$ has at least one decimal representation
+\[
+  x=\pm a_n\ldots a_0.a_{-1}a_{-2}\ldots.
+\]
+\end{theorem}
+
+\begin{proof}
+The number $0$ has the representation $0.000\ldots$. Changing the sign
+gives a representation of $-x$ from one of $x$. So we may assume that
+$x>0$.
+
+Fix a natural number $n\ge0$. The Archimedean property
+(Corollary~\ref{cor:5.4.13}) gives a natural number $M$ with
+$M\times10^{-n}>x$. Since $0\times10^{-n}\le x$, there is a natural
+number $s_n$ with
+\[
+  s_n\times10^{-n}\le x<(s_n+1)\times10^{-n}.
+\]
+Indeed, if no such $s_n$ existed, induction would give
+$s\times10^{-n}\le x$ for every natural number $s$. This contradicts the
+Archimedean property.
+
+Consider the sequence $s_0,s_1,s_2,\ldots$. We have
+\[
+  (10s_n)\times10^{-(n+1)}\le x<(10s_n+10)\times10^{-(n+1)}.
+\]
+On the other hand,
+\[
+  s_{n+1}\times10^{-(n+1)}\le x<(s_{n+1}+1)\times10^{-(n+1)}.
+\]
+Comparing these bounds gives
+\[
+  10s_n\le s_{n+1}\le10s_n+9.
+\]
+So there is a digit $a_{n+1}\in\{0,1,\ldots,9\}$ with
+\[
+  s_{n+1}=10s_n+a_{n+1}.
+\]
+Thus
+\[
+  s_{n+1}\times10^{-(n+1)}
+  =s_n\times10^{-n}+a_{n+1}\times10^{-(n+1)}.
+\]
+By induction,
+\[
+  s_n\times10^{-n}=s_0+\sum_{i=1}^{n}a_i\times10^{-i}.
+\]
+Let $n\to\infty$. The left side tends to $x$, because
+\[
+  x-10^{-n}\le s_n\times10^{-n}\le x.
+\]
+The squeeze test (Corollary~\ref{cor:6.4.14}) gives
+$\lim_{n\to\infty}s_n\times10^{-n}=x$. The series on the right converges
+by Lemma~\ref{lem:B.2.2}, so $x=s_0+\sum_{i=1}^{\infty}a_i\times10^{-i}$.
+Theorem~\ref{thm:B.1.4} gives a decimal representation of $s_0$. So $x$ has
+a decimal representation.
+\end{proof}
+
+\lean{AnalysisIBook.AppendixB.exists_decimal_truncation}
+\leancaption{Lean proof: truncation of a real number to $n$ decimal places (Theorem B.2.3)}
+\begin{leancode}
+-- Lean proof: truncation of a real number to n decimal places (Theorem B.2.3).
+import Mathlib
+
+namespace AnalysisIBook.AppendixB
+
+/-- Theorem B.2.3: every non-negative real has a cutoff to any fixed
+number of decimal places. -/
+theorem exists_decimal_truncation {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
+    ∃ s : ℕ, (s : ℝ) / 10 ^ n ≤ x ∧ x < (s + 1 : ℝ) / 10 ^ n := by
+  refine ⟨Nat.floor (x * 10 ^ n), ?_, ?_⟩
+  · have h10 : (0 : ℝ) < 10 ^ n := by positivity
+    rw [div_le_iff₀ h10]
+    exact Nat.floor_le (mul_nonneg hx (le_of_lt h10))
+  · have h10 : (0 : ℝ) < 10 ^ n := by positivity
+    rw [lt_div_iff₀ h10]
+    exact Nat.lt_floor_add_one _
+
+end AnalysisIBook.AppendixB
+\end{leancode}
+
+The decimal system has one small defect. A real number can have two
+different decimal representations. The number $1$ is an example.
+
+\begin{proposition}[Failure of uniqueness of decimal representations]
+\label{prop:B.2.4}
+The number $1$ has two different decimal representations: $1.000\ldots$
+and $0.999\ldots$.
+\end{proposition}
+
+\begin{proof}
+The representation $1=1.000\ldots$ is clear. By definition, $0.999\ldots$
+is the real number given by the sequence
+\[
+  0.9,\ 0.99,\ 0.999,\ 0.9999,\ \ldots.
+\]
+This sequence equals $1-10^{-n}$ for $n=1,2,\ldots$. Proposition~\ref{prop:5.2.8}
+says that the sequences $1-10^{-n}$ and $1+10^{-n}$ are equivalent. The
+second sequence is equivalent to the constant sequence $1$, because
+$10^{-n}\to0$. Thus $0.999\ldots=1$.
+\end{proof}
+
+The two representations in Proposition~\ref{prop:B.2.4} are the only ones
+for $1$ (Exercise~\ref{exc:B.2.2}). Every real number has either one or two
+decimal representations. A terminating decimal has two representations.
+Every other real number has one (Exercise~\ref{exc:B.2.3}).
+
+\lean{AnalysisIBook.AppendixB.decimal_point_nines}
+\leancaption{Lean example: $0.999\ldots=1$ (Proposition B.2.4)}
+\begin{leancode}
+-- Lean example: 0.999... = 1 (Proposition B.2.4).
+import Mathlib
+
+namespace AnalysisIBook.AppendixB
+
+/-- Proposition B.2.4: the decimal `0.999...` equals the real number `1`. -/
+theorem decimal_point_nines : (∑' n : ℕ, (9 : ℝ) / 10 ^ (n + 1)) = 1 := by
+  have hterm : (fun n : ℕ => (9 : ℝ) / 10 ^ (n + 1)) =
+      fun n : ℕ => (9 / 10 : ℝ) * ((1 : ℝ) / 10) ^ n := by
+    funext n
+    have h10 : (10 : ℝ) ^ n ≠ 0 := pow_ne_zero n (by norm_num)
+    rw [pow_succ', one_div, inv_pow]
+    ring
+  rw [hterm, tsum_mul_left,
+    tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+  have h9 : (1 : ℝ) - 1 / 10 = 9 / 10 := by norm_num
+  rw [h9]
+  exact mul_inv_cancel₀ (by norm_num : (9 / 10 : ℝ) ≠ 0)
+
+end AnalysisIBook.AppendixB
+\end{leancode}
+
+\begin{exercise}
+\label{exc:B.2.1}
+Let $a_n\ldots a_0.a_{-1}a_{-2}\ldots$ be a real decimal. Show that the
+series $\sum_{i=-\infty}^{n}a_i\times10^i$ is absolutely convergent.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:B.2.2}
+Show that the only decimal representations
+\[
+  1=\pm a_n\ldots a_0.a_{-1}a_{-2}\ldots
+\]
+of $1$ are $1=1.000\ldots$ and $1=0.999\ldots$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:B.2.3}
+A real number $x$ is a terminating decimal when $x=n/10^m$ for some
+integers $n,m$. Show that a terminating decimal has exactly two decimal
+representations. Show that every other real number has exactly one.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:B.2.4}
+Rewrite the proof of Corollary~\ref{cor:8.3.4} using the decimal system.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\paragraph{Exercise~\ref{exc:B.1.1}.}
+Each $c_i$ equals $a_i+b_i+\varepsilon_i$ modulo $10$, so it is a digit.
+The carry satisfies $\varepsilon_{i+1}\in\{0,1\}$. For large $i$, both
+$a_i$ and $b_i$ are zero. Then the carry stops, and all later $c_i$ are
+zero. Summing the digits with weights $10^i$ gives $A+B$. So
+$c_l\ldots c_0$ is the decimal of $A+B$.
+
+\paragraph{Exercise~\ref{exc:B.2.1}.}
+This is Lemma~\ref{lem:B.2.2}. Bound each term by $9\times10^i$ and sum
+the geometric series.
+
+\paragraph{Exercise~\ref{exc:B.2.2}.}
+Suppose that $1=\pm a_n\ldots a_0.a_{-1}a_{-2}\ldots$. The sign is $+$.
+The integer part $a_n\ldots a_0$ is $1$, so the digits before the point
+are $0,1$ or just $1$. If every $a_i$ for $i\le0$ is zero, we get
+$1.000\ldots$. Otherwise, let $j$ be the first place with $a_{-j}\ne0$.
+The tail is at most $\sum_{i>j}9\times10^{-i}=10^{1-j}$. Equality with
+the value forces $a_i=9$ for all $i\le-j$ and $a_{-j}=9$. This gives
+$0.999\ldots$.
+
+\paragraph{Exercise~\ref{exc:B.2.3}.}
+Let $x=n/10^m$ with $n$ an integer. Multiplying by $10^m$ shifts the
+decimal point. Reduce $n/10^m$ so that $10$ does not divide $n$. The
+decimal of $x$ ends with a non-zero digit followed by zeros. Replacing
+that last digit by one less and filling with $9$'s gives a second
+representation. The argument of Exercise~\ref{exc:B.2.2} applies at the
+first place where two representations differ. So there are no others.
+
+\paragraph{Exercise~\ref{exc:B.2.4}.}
+Assume that $\mathbb{R}$ is countable, so there is a list
+$x_1,x_2,\ldots$ of all real numbers. Write each $x_n$ in decimal form.
+Choose a digit $b_n$ with $b_n\ne9$ and with $b_n$ different from the
+$n$-th fractional digit of $x_n$. Set $y=0.b_1b_2\ldots$. Since no
+$b_n$ is $9$, the decimal of $y$ is unique. If $y=x_n$, then the $n$-th
+digits would agree, a contradiction. So $\mathbb{R}$ is uncountable. This
+is Cantor's diagonal argument.

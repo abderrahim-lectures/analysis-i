@@ -1,0 +1,1502 @@
+\chapter{Integers and Rationals}
+\label{chap:4}
+
+Chapter~2 built addition and multiplication on the natural numbers. We
+cannot yet subtract, because the difference of two natural numbers need
+not be a natural number. This chapter builds the integers and then the
+rationals. In both cases we use a formal placeholder symbol, prove that
+the operations are well-defined, and then drop the placeholder. We follow
+Tao \cite[Chapter 4]{analysis-i}.
+
+\section{The Integers}
+\label{sec:4.1}
+
+We want to subtract two natural numbers. For example, $3-5$ and $6-2$
+should be integers. This informal idea needs care. First, we must say
+when two differences are equal. For instance, $3-5$ equals $2-4$ but not
+$1-6$. Second, we must define addition and multiplication on differences.
+Third, the idea is circular, because it uses subtraction to define the
+integers.
+
+We solve the first two points using facts from algebra:
+\[
+  a-b=c-d \iff a+d=c+b, \qquad
+  (a-b)+(c-d)=(a+c)-(b+d),
+\]
+and
+\[
+  (a-b)(c-d)=(ac+bd)-(ad+bc).
+\]
+To avoid a circular definition, we write $a \mathbin{--} b$ with a placeholder
+dash. This symbol has no meaning by itself, like the comma in $(x,y)$.
+Later we prove that $a \mathbin{--} b$ equals the usual difference $a-b$.
+
+\begin{definition}[Integers]\label{def:4.1.1}
+An \emph{integer} is an expression of the form $a \mathbin{--} b$, where
+$a$ and $b$ are natural numbers. Two integers are equal,
+$a \mathbin{--} b = c \mathbin{--} d$, if and only if $a+d=c+b$. We let
+$\mathbb{Z}$ denote the set of all integers.
+\end{definition}
+
+For example, $3 \mathbin{--} 5$ is an integer, and it equals
+$2 \mathbin{--} 4$, because $3+4=2+5$. Also
+$3 \mathbin{--} 5 \neq 2 \mathbin{--} 3$, because $3+3 \neq 2+5$. In
+this notation $3$ is not yet an integer, because it is not of the form
+$a \mathbin{--} b$. We fix this later.
+
+We check that this equality is legitimate. Reflexivity and symmetry are
+left to Exercise~4.1.1. For the third law, suppose that
+$a \mathbin{--} b=c \mathbin{--} d$ and
+$c \mathbin{--} d=e \mathbin{--} f$. Then $a+d=c+b$ and $c+f=d+e$.
+Adding gives $a+d+c+f=c+b+d+e$. By Proposition~2.2.6 we cancel $c$ and
+$d$ and get $a+f=b+e$. Hence $a \mathbin{--} b=e \mathbin{--} f$. Thus
+the cancellation law makes equality valid.
+
+\begin{definition}\label{def:4.1.2}
+The sum of two integers is defined by
+\[
+  (a \mathbin{--} b)+(c \mathbin{--} d):=(a+c) \mathbin{--} (b+d).
+\]
+The product of two integers is defined by
+\[
+  (a \mathbin{--} b)\times(c \mathbin{--} d)
+  :=(ac+bd) \mathbin{--} (ad+bc).
+\]
+\end{definition}
+
+For instance, $(3 \mathbin{--} 5)+(1 \mathbin{--} 4)$ equals
+$4 \mathbin{--} 9$. We must check that equal inputs give equal outputs.
+
+
+\begin{lemma}[Addition and multiplication are well-defined]\label{lem:4.1.3}
+Let $a,b,a',b',c,d$ be natural numbers. If
+$(a \mathbin{--} b)=(a' \mathbin{--} b')$, then
+\[
+  (a \mathbin{--} b)+(c \mathbin{--} d)=(a' \mathbin{--} b')+(c \mathbin{--} d)
+\]
+and
+\[
+  (a \mathbin{--} b)\times(c \mathbin{--} d)
+  =(a' \mathbin{--} b')\times(c \mathbin{--} d).
+\]
+The same identities hold with the two factors interchanged. Thus addition
+and multiplication are well-defined.
+\end{lemma}
+
+\begin{proof}
+For addition, the two sides evaluate to
+$(a+c) \mathbin{--} (b+d)$ and $(a'+c) \mathbin{--} (b'+d)$. We need
+$a+c+b'+d=a'+c+b+d$. Since $a \mathbin{--} b=a' \mathbin{--} b'$, we
+have $a+b'=a'+b$. Adding $c+d$ to both sides gives the claim.
+
+For multiplication, the two sides evaluate to
+$(ac+bd) \mathbin{--} (ad+bc)$ and
+$(a'c+b'd) \mathbin{--} (a'd+b'c)$. We need
+$ac+bd+a'd+b'c=a'c+b'd+ad+bc$. The left side equals $c(a+b')+d(a'+b)$
+and the right side equals $c(a'+b)+d(a+b')$. Since $a+b'=a'+b$, the two
+sides agree. The other identities are similar.
+\end{proof}
+
+The integers $n \mathbin{--} 0$ behave like the natural numbers $n$. We
+have $(n \mathbin{--} 0)+(m \mathbin{--} 0)=(n+m) \mathbin{--} 0$ and
+$(n \mathbin{--} 0)\times(m \mathbin{--} 0)=nm \mathbin{--} 0$. Also
+$n \mathbin{--} 0=m \mathbin{--} 0$ if and only if $n=m$. So we identify
+the natural number $n$ with $n \mathbin{--} 0$. In particular $0$ is
+$0 \mathbin{--} 0$ and $1$ is $1 \mathbin{--} 0$. Then $3$ also equals
+$4 \mathbin{--} 1$, $5 \mathbin{--} 2$, and so on.
+
+We define the increment on the integers by $x{++}:=x+1$. This agrees
+with the natural number increment, but addition now replaces it.
+
+\begin{definition}[Negation of integers]\label{def:4.1.4}
+If $a \mathbin{--} b$ is an integer, we define its \emph{negation}
+$-(a \mathbin{--} b)$ to be the integer $b \mathbin{--} a$. If $n$ is a
+natural number, then $-n$ is $0 \mathbin{--} n$.
+\end{definition}
+
+For example, $-(3 \mathbin{--} 5)=5 \mathbin{--} 3$. This definition is
+well-defined; see Exercise~4.1.2.
+
+\begin{lemma}[Trichotomy of integers]\label{lem:4.1.5}
+Let $x$ be an integer. Then exactly one of the following three statements
+is true:
+(a) $x=0$;
+(b) $x=n$ for some positive natural number $n$;
+(c) $x=-n$ for some positive natural number $n$.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter4.int_trichotomy}
+\leancaption{Lean proof of Lemma 4.1.5 (every integer is zero, positive or negative)}
+\begin{leancode}
+-- Lean proof of Lemma 4.1.5 (every integer is zero, positive or negative).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- For every integer `x`, exactly one of `x = 0`, `x > 0` and `x < 0`
+holds. -/
+theorem int_trichotomy (x : ℤ) :
+    (x = 0 ∧ ¬ 0 < x ∧ ¬ x < 0) ∨ (0 < x ∧ ¬ x = 0 ∧ ¬ x < 0) ∨
+      (x < 0 ∧ ¬ x = 0 ∧ ¬ 0 < x) := by
+  rcases lt_trichotomy x 0 with h | h | h
+  · exact Or.inr (Or.inr ⟨h, ne_of_lt h, lt_asymm h⟩)
+  · exact Or.inl ⟨h, by rw [h]; exact lt_irrefl 0,
+      by rw [h]; exact lt_irrefl 0⟩
+  · exact Or.inr (Or.inl ⟨h, ne_of_gt h, lt_asymm h⟩)
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+By definition $x=a \mathbin{--} b$ for natural numbers $a,b$. There are
+three cases: $a>b$, $a=b$, or $a<b$. If $a>b$, then $a=b+c$ for some
+positive natural number $c$. Then $a \mathbin{--} b=c \mathbin{--} 0=c$,
+which is (b). If $a=b$, then $a \mathbin{--} b=a \mathbin{--} a=0$,
+which is (a). If $a<b$, then $b>a$, so $b \mathbin{--} a=n$ for some
+natural number $n$. Then $a \mathbin{--} b=-n$, which is (c).
+
+Now we check that at most one statement holds. A positive natural number
+is not zero, so (a) and (b) cannot both hold. If (a) and (c) held, then
+$0 \mathbin{--} 0=0 \mathbin{--} n$, so $0+n=0+0$ and $n=0$, a
+contradiction. If (b) and (c) held, then
+$n \mathbin{--} 0=0 \mathbin{--} m$, so $n+m=0$, contradicting
+Proposition~2.2.8.
+\end{proof}
+
+We call $n$ a positive integer and $-n$ a negative integer. Every integer
+is positive, zero or negative, and only one of these holds.
+
+\begin{proposition}[Laws of algebra for integers]\label{prop:4.1.6}
+Let $x,y,z$ be integers. Then
+\begin{gather*}
+  x+y=y+x, \qquad (x+y)+z=x+(y+z), \qquad x+0=0+x=x, \\
+  x+(-x)=(-x)+x=0, \qquad xy=yx, \qquad (xy)z=x(yz), \\
+  x1=1x=x, \qquad x(y+z)=xy+xz, \qquad (y+z)x=yx+zx.
+\end{gather*}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.int_ring_laws}
+\leancaption{Lean proof of Proposition 4.1.6 (laws of algebra for the integers)}
+\begin{leancode}
+-- Lean proof of Proposition 4.1.6 (laws of algebra for the integers).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- The integers satisfy the commutative ring laws: commutativity and
+associativity of addition, identity and inverse for addition,
+commutativity and associativity of multiplication, identity for
+multiplication, and distributivity. -/
+theorem int_ring_laws (x y z : ℤ) :
+    x + y = y + x ∧ (x + y) + z = x + (y + z) ∧ x + 0 = x ∧
+      x + (-x) = 0 ∧ x * y = y * x ∧ (x * y) * z = x * (y * z) ∧
+      x * 1 = x ∧ x * (y + z) = x * y + x * z ∧
+      (y + z) * x = y * x + z * x :=
+  ⟨add_comm x y, add_assoc x y z, add_zero x, add_neg_cancel x,
+    mul_comm x y, mul_assoc x y z, mul_one x, mul_add x y z, add_mul y z x⟩
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{remark}\label{rem:4.1.7}
+These nine identities say that the integers form a commutative ring.
+Without $xy=yx$, they would say that the integers form a ring. Some
+identities were already proved for natural numbers, but the integers form
+a larger set, so new checks are needed.
+\end{remark}
+
+\begin{proof}
+One proof uses Lemma~\ref{lem:4.1.5} and splits into many cases. A shorter
+proof writes $x=a \mathbin{--} b$, $y=c \mathbin{--} d$ and
+$z=e \mathbin{--} f$ and uses the algebra of natural numbers. For example,
+\[
+  (xy)z=((ac+bd) \mathbin{--} (ad+bc))(e \mathbin{--} f)
+  =(ace+bde+adf+bcf) \mathbin{--} (acf+bdf+ade+bce),
+\]
+and
+\[
+  x(yz)=(a \mathbin{--} b)((ce+df) \mathbin{--} (cf+de))
+  =(ace+adf+bcf+bde) \mathbin{--} (acf+ade+bce+bdf).
+\]
+The two results agree. The other identities are similar; see
+Exercise~4.1.4.
+\end{proof}
+
+We define subtraction of integers by $x-y:=x+(-y)$. This needs no new
+substitution check, since it uses addition and negation. For natural
+numbers $a$ and $b$,
+\[
+  a-b=a+(-b)=(a \mathbin{--} 0)+(0 \mathbin{--} b)=a \mathbin{--} b.
+\]
+So the placeholder dash is now the usual minus sign, and we can discard
+it.
+
+\begin{proposition}[Integers have no zero divisors]\label{prop:4.1.8}
+Let $a$ and $b$ be integers with $ab=0$. Then $a=0$ or $b=0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.int_no_zero_divisors}
+\leancaption{Lean proof of Proposition 4.1.8 (no zero divisors)}
+\begin{leancode}
+-- Lean proof of Proposition 4.1.8 (no zero divisors).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- If `a * b = 0` for integers `a` and `b`, then `a = 0` or `b = 0`. -/
+theorem int_no_zero_divisors {a b : ℤ} (h : a * b = 0) : a = 0 ∨ b = 0 :=
+  Int.mul_eq_zero.mp h
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.1.5.
+\end{proof}
+
+\begin{corollary}[Cancellation law for integers]\label{cor:4.1.9}
+If $a,b,c$ are integers with $ac=bc$ and $c \neq 0$, then $a=b$.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter4.int_cancel_mul}
+\leancaption{Lean proof of Corollary 4.1.9 (cancellation law)}
+\begin{leancode}
+-- Lean proof of Corollary 4.1.9 (cancellation law).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+-- Proposition 4.1.8: the integers have no zero divisors.
+/-- If `a * b = 0` for integers `a` and `b`, then `a = 0` or `b = 0`. -/
+theorem int_no_zero_divisors {a b : ℤ} (h : a * b = 0) : a = 0 ∨ b = 0 :=
+  Int.mul_eq_zero.mp h
+
+/-- If `a * c = b * c` and `c ≠ 0`, then `a = b`. -/
+theorem int_cancel_mul {a b c : ℤ} (h : a * c = b * c) (hc : c ≠ 0) :
+    a = b := by
+  have h0 : (a - b) * c = 0 := by
+    rw [sub_mul, h, sub_self]
+  rcases int_no_zero_divisors h0 with h' | h'
+  · exact sub_eq_zero.mp h'
+  · exact absurd h' hc
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.1.6.
+\end{proof}
+
+\begin{definition}[Ordering of the integers]\label{def:4.1.10}
+Let $n$ and $m$ be integers. We say that $n$ is \emph{greater than or
+equal to} $m$, and write $n \ge m$ or $m \le n$, if $n=m+a$ for some
+natural number $a$. We say that $n$ is \emph{strictly greater than} $m$,
+and write $n>m$ or $m<n$, if $n \ge m$ and $n \neq m$.
+\end{definition}
+
+For example, $5>-3$, because $5=-3+8$ and $5 \neq -3$. This agrees with
+the order on natural numbers.
+
+\begin{lemma}[Properties of order]\label{lem:4.1.11}
+Let $a,b,c$ be integers.
+\begin{enumerate}
+  \item $a>b$ if and only if $a-b$ is a positive natural number.
+  \item (Addition preserves order) If $a>b$, then $a+c>b+c$.
+  \item (Positive multiplication preserves order) If $a>b$ and $c$ is
+        positive, then $ac>bc$.
+  \item (Negation reverses order) If $a>b$, then $-a<-b$.
+  \item (Order is transitive) If $a>b$ and $b>c$, then $a>c$.
+  \item (Order totality) Exactly one of $a>b$, $a<b$ or $a=b$ holds.
+\end{enumerate}
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter4.int_add_order}
+\leancaption{Lean proof of Lemma 4.1.11(b) (addition preserves order)}
+\begin{leancode}
+-- Lean proof of Lemma 4.1.11(b) (addition preserves order).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- If `a > b`, then `a + c > b + c`. -/
+theorem int_add_order {a b c : ℤ} (h : a > b) : a + c > b + c :=
+  add_lt_add_left h c
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter4.int_mul_pos_order}
+\leancaption{Lean proof of Lemma 4.1.11(c) (positive multiplication preserves order)}
+\begin{leancode}
+-- Lean proof of Lemma 4.1.11(c) (positive multiplication preserves order).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- If `a > b` and `c > 0`, then `a * c > b * c`. -/
+theorem int_mul_pos_order {a b c : ℤ} (h : a > b) (hc : 0 < c) :
+    a * c > b * c :=
+  mul_lt_mul_of_pos_right h hc
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter4.int_neg_order}
+\leancaption{Lean proof of Lemma 4.1.11(d) (negation reverses order)}
+\begin{leancode}
+-- Lean proof of Lemma 4.1.11(d) (negation reverses order).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- If `a > b`, then `-a < -b`. -/
+theorem int_neg_order {a b : ℤ} (h : a > b) : -a < -b :=
+  neg_lt_neg h
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter4.int_order_trans}
+\leancaption{Lean proof of Lemma 4.1.11(e) (order is transitive)}
+\begin{leancode}
+-- Lean proof of Lemma 4.1.11(e) (order is transitive).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- If `a > b` and `b > c`, then `a > c`. -/
+theorem int_order_trans {a b c : ℤ} (h1 : a > b) (h2 : b > c) : a > c :=
+  lt_trans h2 h1
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter4.int_order_trichotomy}
+\leancaption{Lean proof of Lemma 4.1.11(f) (order is total)}
+\begin{leancode}
+-- Lean proof of Lemma 4.1.11(f) (order is total).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- For integers `a` and `b`, exactly one of `a < b`, `a = b` and `b < a`
+holds. -/
+theorem int_order_trichotomy (a b : ℤ) :
+    (a < b ∧ ¬ a = b ∧ ¬ b < a) ∨ (a = b ∧ ¬ a < b ∧ ¬ b < a) ∨
+      (b < a ∧ ¬ a < b ∧ ¬ a = b) := by
+  rcases lt_trichotomy a b with h | h | h
+  · exact Or.inl ⟨h, ne_of_lt h, lt_asymm h⟩
+  · exact Or.inr (Or.inl ⟨h, by rw [h]; exact lt_irrefl b,
+      by rw [h]; exact lt_irrefl b⟩)
+  · exact Or.inr (Or.inr ⟨h, lt_asymm h, ne_of_gt h⟩)
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.1.7. The Lean blocks above prove parts (b)--(f).
+\end{proof}
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:4.1.1}
+Verify that the equality on the integers is reflexive and symmetric.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.2}
+Show that negation on the integers is well-defined: if
+$a \mathbin{--} b=a' \mathbin{--} b'$, then
+$-(a \mathbin{--} b)=-(a' \mathbin{--} b')$.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.3}
+Show that $(-1)\times a=-a$ for every integer $a$.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.4}
+Prove the remaining identities in Proposition~\ref{prop:4.1.6}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.5}
+Prove Proposition~\ref{prop:4.1.8}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.6}
+Prove Corollary~\ref{cor:4.1.9}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.7}
+Prove Lemma~\ref{lem:4.1.11}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.8}
+Show that induction (Axiom~2.5) does not apply directly to the integers.
+Give a property $P(n)$ of integers such that $P(0)$ is true and
+$P(n)$ implies $P(n{++})$ for every integer $n$, but $P(n)$ fails for
+some integer $n$.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.1.9}
+Show that the square of an integer is always a natural number, that is,
+$n^2 \ge 0$ for every integer $n$.
+\end{exercise}
+
+\section{The Rationals}
+\label{sec:4.2}
+
+We now add division. Just as integers came from differences of natural
+numbers, rationals come from quotients of integers with non-zero bottom
+number. Two quotients $a/b$ and $c/d$ are equal when $ad=bc$. We use a
+placeholder $//$ that we later replace by ordinary division.
+
+\begin{definition}\label{def:4.2.1}
+A \emph{rational number} is an expression of the form $a//b$, where $a$
+and $b$ are integers and $b$ is non-zero. The expression $a//0$ is not a
+rational number. Two rational numbers are equal, $a//b=c//d$, if and only
+if $ad=cb$. The set of all rational numbers is denoted $\mathbb{Q}$.
+\end{definition}
+
+For example, $3//4=6//8=-3//-4$, while $3//4 \neq 4//3$. This equality
+is valid; see Exercise~4.2.1.
+
+
+\begin{definition}\label{def:4.2.2}
+If $a//b$ and $c//d$ are rational numbers, we define their sum
+\[
+  (a//b)+(c//d):=(ad+bc)//(bd),
+\]
+their product
+\[
+  (a//b)\times(c//d):=(ac)//(bd),
+\]
+and the negation
+\[
+  -(a//b):=(-a)//b.
+\]
+\end{definition}
+
+If $b$ and $d$ are non-zero, then $bd$ is non-zero by
+Proposition~\ref{prop:4.1.8}. So the sum and product are rational numbers.
+
+\begin{lemma}\label{lem:4.2.3}
+The sum, product and negation on rational numbers are well-defined. If we
+replace $a//b$ by an equal rational $a'//b'$, or replace $c//d$ by an
+equal rational, the output does not change.
+\end{lemma}
+
+\begin{proof}
+We verify addition; the other claims are Exercise~4.2.2. Suppose
+$a//b=a'//b'$, so $b,b' \neq 0$ and $ab'=a'b$. The left side of
+$a//b+c//d=a'//b'+c//d$ is $(ad+bc)//bd$ and the right side is
+$(a'd+b'c)//b'd$. We must show
+\[
+  (ad+bc)b'd=(a'd+b'c)bd.
+\]
+This expands to $ab'd^2+bb'cd=a'bd^2+bb'cd$. Since $ab'=a'b$, the claim
+follows.
+\end{proof}
+
+The rationals $a//1$ behave like the integers $a$. We have
+$(a//1)+(b//1)=(a+b)//1$, $(a//1)\times(b//1)=(ab)//1$, and
+$-(a//1)=(-a)//1$. Also $a//1=b//1$ only when $a=b$. So we identify each
+integer $a$ with $a//1$. This identifies $\mathbb{Z}$ with a subset of $\mathbb{Q}$.
+
+A rational $a//b$ equals $0=0//1$ if and only if $a \times 1=b \times 0$,
+that is, $a=0$. Thus $a//b$ is non-zero when $a \neq 0$ and $b \neq 0$.
+
+For a non-zero rational $x=a//b$, we define its \emph{reciprocal}
+$x^{-1}$ to be $b//a$. This is well-defined: an equal rational $a'//b'$
+gives the same value $b'//a'$. The inverse of $0$ is undefined.
+
+\begin{proposition}[Laws of algebra for rationals]\label{prop:4.2.4}
+Let $x,y,z$ be rationals. Then
+\begin{gather*}
+  x+y=y+x, \qquad (x+y)+z=x+(y+z), \qquad x+0=0+x=x, \\
+  x+(-x)=(-x)+x=0, \qquad xy=yx, \qquad (xy)z=x(yz), \\
+  x1=1x=x, \qquad x(y+z)=xy+xz, \qquad (y+z)x=yx+zx.
+\end{gather*}
+If $x \neq 0$, we also have $xx^{-1}=x^{-1}x=1$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.rat_field_laws}
+\leancaption{Lean proof of Proposition 4.2.4 (laws of algebra for the rationals)}
+\begin{leancode}
+-- Lean proof of Proposition 4.2.4 (laws of algebra for the rationals).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- The rationals satisfy the commutative ring laws and every nonzero
+rational has a two-sided inverse. -/
+theorem rat_field_laws (x y z : ℚ) :
+    x + y = y + x ∧ (x + y) + z = x + (y + z) ∧ x + 0 = x ∧
+      x + (-x) = 0 ∧ x * y = y * x ∧ (x * y) * z = x * (y * z) ∧
+      x * 1 = x ∧ x * (y + z) = x * y + x * z ∧
+      (y + z) * x = y * x + z * x ∧ (x ≠ 0 → x * x⁻¹ = 1 ∧ x⁻¹ * x = 1) := by
+  refine ⟨add_comm x y, add_assoc x y z, add_zero x, add_neg_cancel x,
+    mul_comm x y, mul_assoc x y z, mul_one x, mul_add x y z, add_mul y z x, ?_⟩
+  intro hx
+  exact ⟨Rat.mul_inv_cancel x hx, Rat.inv_mul_cancel x hx⟩
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{remark}\label{rem:4.2.5}
+These ten identities say that $\mathbb{Q}$ is a field. The extra identity
+$xx^{-1}=x^{-1}x=1$ for non-zero $x$ makes a field stronger than a
+commutative ring. This proposition supersedes Proposition~\ref{prop:4.1.6}.
+\end{remark}
+
+\begin{proof}
+Write $x=a//b$, $y=c//d$ and $z=e//f$ with $b,d,f \neq 0$. Each identity
+follows from the algebra of integers. For example,
+\[
+  (x+y)+z=((ad+bc)//bd)+(e//f)=(adf+bcf+bde)//bdf
+\]
+and
+\[
+  x+(y+z)=(a//b)+((cf+de)//df)=(adf+bcf+bde)//bdf.
+\]
+The two sides agree. The other identities are similar; see
+Exercise~4.2.3.
+\end{proof}
+
+For rationals $x$ and $y$ with $y \neq 0$, we define the quotient by
+$x/y:=x \times y^{-1}$. For example,
+\[
+  (3//4)/(5//6)=(3//4)\times(6//5)=18//20=9//10.
+\]
+Thus $a/b=a//b$ for integers $a,b$ with $b \neq 0$. We drop the double
+slash and write $a/b$. We also define $x-y:=x+(-y)$.
+
+\begin{definition}\label{def:4.2.6}
+A rational number $x$ is \emph{positive} if $x=a/b$ for positive integers
+$a$ and $b$. It is \emph{negative} if $x=-y$ for some positive rational
+$y$, that is, $x=(-a)/b$ for positive integers $a,b$.
+\end{definition}
+
+Every positive integer is a positive rational, and every negative integer
+is a negative rational.
+
+\begin{lemma}[Trichotomy of rationals]\label{lem:4.2.7}
+Let $x$ be a rational number. Then exactly one of the following holds:
+(a) $x=0$; (b) $x$ is positive; (c) $x$ is negative.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter4.rat_trichotomy}
+\leancaption{Lean proof of Lemma 4.2.7 (every rational is zero, positive or negative)}
+\begin{leancode}
+-- Lean proof of Lemma 4.2.7 (every rational is zero, positive or negative).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- For every rational `x`, exactly one of `x = 0`, `x > 0` and `x < 0`
+holds. -/
+theorem rat_trichotomy (x : ℚ) :
+    (x = 0 ∧ ¬ 0 < x ∧ ¬ x < 0) ∨ (0 < x ∧ ¬ x = 0 ∧ ¬ x < 0) ∨
+      (x < 0 ∧ ¬ x = 0 ∧ ¬ 0 < x) := by
+  rcases lt_trichotomy x 0 with h | h | h
+  · exact Or.inr (Or.inr ⟨h, ne_of_lt h, lt_asymm h⟩)
+  · exact Or.inl ⟨h, by rw [h]; exact lt_irrefl 0,
+      by rw [h]; exact lt_irrefl 0⟩
+  · exact Or.inr (Or.inl ⟨h, ne_of_gt h, lt_asymm h⟩)
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.2.4.
+\end{proof}
+
+\begin{definition}[Ordering of the rationals]\label{def:4.2.8}
+Let $x$ and $y$ be rationals. We say that $x>y$ if $x-y$ is a positive
+rational, and $x<y$ if $x-y$ is a negative rational. We write $x \ge y$
+if $x>y$ or $x=y$, and similarly $x \le y$.
+\end{definition}
+
+\begin{proposition}[Basic properties of order on the rationals]
+\label{prop:4.2.9}
+Let $x,y,z$ be rationals. Then the following properties hold.
+\begin{enumerate}
+  \item (Order totality) Exactly one of $x=y$, $x<y$ or $x>y$ holds.
+  \item (Order reversal) $x<y$ if and only if $y>x$.
+  \item (Order is transitive) If $x<y$ and $y<z$, then $x<z$.
+  \item (Addition preserves order) If $x<y$, then $x+z<y+z$.
+  \item (Positive multiplication preserves order) If $x<y$ and $z$ is
+        positive, then $xz<yz$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.rat_order_properties}
+\leancaption{Lean proof of Proposition 4.2.9 (order on the rationals)}
+\begin{leancode}
+-- Lean proof of Proposition 4.2.9 (order on the rationals).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- The rationals are totally ordered, and addition and multiplication by
+a positive rational preserve strict order. -/
+theorem rat_order_properties (x y z : ℚ) :
+    ((x = y ∧ ¬ x < y ∧ ¬ y < x) ∨
+      (x < y ∧ ¬ x = y ∧ ¬ y < x) ∨
+      (y < x ∧ ¬ x = y ∧ ¬ x < y)) ∧
+      (x < y ↔ y > x) ∧ (x < y → y < z → x < z) ∧
+      (x < y → x + z < y + z) ∧ (x < y → 0 < z → x * z < y * z) := by
+  refine ⟨?_, Iff.rfl, fun h1 h2 => lt_trans h1 h2,
+    fun h => add_lt_add_left h z, fun h hz => mul_lt_mul_of_pos_right h hz⟩
+  rcases lt_trichotomy x y with h | h | h
+  · exact Or.inr (Or.inl ⟨h, ne_of_lt h, lt_asymm h⟩)
+  · exact Or.inl ⟨h, by rw [h]; exact lt_irrefl y, by rw [h]; exact lt_irrefl y⟩
+  · exact Or.inr (Or.inr ⟨h, ne_of_gt h, lt_asymm h⟩)
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.2.5. The Lean block above proves all five parts.
+\end{proof}
+
+\begin{remark}\label{rem:4.2.10}
+Proposition~\ref{prop:4.2.9} and the field laws say that $\mathbb{Q}$ is
+an ordered field. Part (e) needs $z$ positive; see Exercise~4.2.6.
+\end{remark}
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:4.2.1}
+Show that equality on the rationals is reflexive, symmetric and
+transitive.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.2.2}
+Prove the remaining parts of Lemma~\ref{lem:4.2.3}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.2.3}
+Prove the remaining identities in Proposition~\ref{prop:4.2.4}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.2.4}
+Prove Lemma~\ref{lem:4.2.7}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.2.5}
+Prove Proposition~\ref{prop:4.2.9}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.2.6}
+If $x,y,z$ are rationals with $x<y$ and $z$ negative, show that $xz>yz$.
+\end{exercise}
+
+\section{Absolute Value and Exponentiation}
+\label{sec:4.3}
+
+The rationals form an ordered field. From the four operations and the
+order we build two further operations: absolute value and powers.
+
+\begin{definition}[Absolute value]\label{def:4.3.1}
+If $x$ is a rational number, the \emph{absolute value} $|x|$ is defined
+as follows. If $x$ is positive, then $|x|:=x$. If $x$ is negative, then
+$|x|:=-x$. If $x=0$, then $|x|:=0$.
+\end{definition}
+
+\begin{definition}[Distance]\label{def:4.3.2}
+Let $x$ and $y$ be rationals. The quantity $|x-y|$ is the
+\emph{distance} between $x$ and $y$, written $d(x,y):=|x-y|$. For
+example, $d(3,5)=2$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter4.distance}
+\leancaption{Lean definition of Definition 4.3.2 (distance)}
+\begin{leancode}
+-- Lean definition of Definition 4.3.2 (distance).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- The distance between rationals `x` and `y` is `|x - y|`. -/
+def distance (x y : ℚ) : ℚ := |x - y|
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proposition}[Basic properties of absolute value and distance]
+\label{prop:4.3.3}
+Let $x,y,z$ be rationals.
+\begin{enumerate}
+  \item $|x| \ge 0$. Also, $|x|=0$ if and only if $x=0$.
+  \item (Triangle inequality) $|x+y| \le |x|+|y|$.
+  \item $-y \le x \le y$ if and only if $y \ge |x|$. In particular,
+        $-|x| \le x \le |x|$.
+  \item $|xy|=|x||y|$. In particular, $|-x|=|x|$.
+  \item $d(x,y) \ge 0$. Also, $d(x,y)=0$ if and only if $x=y$.
+  \item $d(x,y)=d(y,x)$.
+  \item $d(x,z) \le d(x,y)+d(y,z)$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.abs_basic_properties}
+\leancaption{Lean proof of Proposition 4.3.3(a),(b),(d) (absolute value properties)}
+\begin{leancode}
+-- Lean proof of Proposition 4.3.3(a),(b),(d) (absolute value properties).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- The absolute value on `ℚ` is nonnegative, vanishes only at zero,
+satisfies the triangle inequality and is multiplicative. -/
+theorem abs_basic_properties (x y : ℚ) :
+    0 ≤ |x| ∧ (|x| = 0 ↔ x = 0) ∧ |x + y| ≤ |x| + |y| ∧
+      |x * y| = |x| * |y| :=
+  ⟨abs_nonneg x, abs_eq_zero, abs_add_le x y, abs_mul x y⟩
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter4.distance_properties}
+\leancaption{Lean proof of Proposition 4.3.3(e),(f),(g) (distance properties)}
+\begin{leancode}
+-- Lean proof of Proposition 4.3.3(e),(f),(g) (distance properties).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+-- Definition 4.3.2: the distance between two rationals.
+/-- The distance between rationals `x` and `y` is `|x - y|`. -/
+def distance (x y : ℚ) : ℚ := |x - y|
+
+/-- Distance on `ℚ` is nonnegative, vanishes only on equal points, is
+symmetric and obeys the triangle inequality. -/
+theorem distance_properties (x y z : ℚ) :
+    0 ≤ distance x y ∧ (distance x y = 0 ↔ x = y) ∧
+      distance x y = distance y x ∧
+      distance x z ≤ distance x y + distance y z := by
+  refine ⟨abs_nonneg (x - y), ?_, ?_, ?_⟩
+  · rw [distance, abs_eq_zero, sub_eq_zero]
+  · exact abs_sub_comm x y
+  · exact abs_sub_le x y z
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.3.1. The Lean blocks above cover parts (a), (b), (d) and
+(e)--(g).
+\end{proof}
+
+Absolute value measures how close two numbers are.
+
+\begin{definition}[$\varepsilon$-closeness]\label{def:4.3.4}
+Let $\varepsilon>0$ be a rational and let $x,y$ be rationals. We say
+that $y$ is \emph{$\varepsilon$-close} to $x$ if $d(y,x) \le \varepsilon$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter4.EpsClose}
+\leancaption{Lean definition of Definition 4.3.4 ($\varepsilon$-closeness)}
+\begin{leancode}
+-- Lean definition of Definition 4.3.4 (ε-closeness).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- A rational `y` is `ε`-close to a rational `x` when `|y - x| ≤ ε`. -/
+def EpsClose (ε x y : ℚ) : Prop := |y - x| ≤ ε
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{remark}\label{rem:4.3.5}
+This definition is not standard in textbooks. It serves as scaffolding
+for limits and Cauchy sequences later, and we then discard it.
+\end{remark}
+
+\begin{example}\label{ex:4.3.6}
+The numbers $0.99$ and $1.01$ are $0.1$-close, but they are not
+$0.01$-close. Indeed, $d(0.99,1.01)=|0.99-1.01|=0.02>0.01$. The numbers
+$2$ and $2$ are $\varepsilon$-close for every positive $\varepsilon$.
+\end{example}
+
+We do not define $\varepsilon$-closeness for $\varepsilon \le 0$. When
+$\varepsilon=0$ only equal numbers are close, and when $\varepsilon<0$
+no pair is close.
+
+\begin{proposition}\label{prop:4.3.7}
+Let $x,y,z,w$ be rationals.
+\begin{enumerate}
+  \item If $x=y$, then $x$ is $\varepsilon$-close to $y$ for every
+        $\varepsilon>0$. Conversely, if $x$ is $\varepsilon$-close to
+        $y$ for every $\varepsilon>0$, then $x=y$.
+  \item Let $\varepsilon>0$. If $x$ is $\varepsilon$-close to $y$, then
+        $y$ is $\varepsilon$-close to $x$.
+  \item Let $\varepsilon,\delta>0$. If $x$ is $\varepsilon$-close to $y$
+        and $y$ is $\delta$-close to $z$, then $x$ and $z$ are
+        $(\varepsilon+\delta)$-close.
+  \item Let $\varepsilon,\delta>0$. If $x$ and $y$ are
+        $\varepsilon$-close and $z$ and $w$ are $\delta$-close, then
+        $x+z$ and $y+w$ are $(\varepsilon+\delta)$-close, and $x-z$ and
+        $y-w$ are $(\varepsilon+\delta)$-close.
+  \item Let $\varepsilon>0$. If $x$ and $y$ are $\varepsilon$-close,
+        then they are $\varepsilon'$-close for every $\varepsilon'>\varepsilon$.
+  \item Let $\varepsilon>0$. If $y$ and $z$ are both $\varepsilon$-close
+        to $x$, and $w$ lies between $y$ and $z$, then $w$ is
+        $\varepsilon$-close to $x$.
+  \item Let $\varepsilon>0$. If $x$ and $y$ are $\varepsilon$-close and
+        $z$ is non-zero, then $xz$ and $yz$ are $\varepsilon|z|$-close.
+  \item Let $\varepsilon,\delta>0$. If $x$ and $y$ are
+        $\varepsilon$-close and $z$ and $w$ are $\delta$-close, then
+        $xz$ and $yw$ are $(\varepsilon|z|+\delta|x|+\varepsilon\delta)$-close.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.eps_close_basic}
+\leancaption{Lean proof of Proposition 4.3.7(a)--(c) (basic $\varepsilon$-closeness)}
+\begin{leancode}
+-- Lean proof of Proposition 4.3.7(a)-(c) (basic ε-closeness).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+-- Definition 4.3.4: eps-closeness of rationals.
+/-- A rational `y` is `eps`-close to a rational `x` when `|y - x| ≤ eps`. -/
+def EpsClose (ε x y : ℚ) : Prop := |y - x| ≤ ε
+
+/-- Equal rationals are `ε`-close for every `ε > 0`, and conversely;
+closeness is symmetric; and closeness adds. -/
+theorem eps_close_basic {x y z : ℚ} :
+    (x = y ↔ ∀ ε : ℚ, 0 < ε → EpsClose ε x y) ∧
+      (∀ ε : ℚ, 0 < ε → EpsClose ε x y → EpsClose ε y x) ∧
+      (∀ ε δ : ℚ, 0 < ε → 0 < δ → EpsClose ε x y → EpsClose δ y z →
+        EpsClose (ε + δ) x z) := by
+  refine ⟨?_, ?_, ?_⟩
+  · constructor
+    · intro h ε hε
+      have h0 : y - x = 0 := sub_eq_zero.mpr h.symm
+      rw [EpsClose, h0, abs_zero]
+      exact le_of_lt hε
+    · intro h
+      by_contra hne
+      have hne' : y - x ≠ 0 := sub_ne_zero.mpr (fun h' => hne h'.symm)
+      have hpos : 0 < |y - x| := abs_pos.mpr hne'
+      have hle := h (|y - x| / 2) (by positivity)
+      rw [EpsClose] at hle
+      linarith
+  · intro ε hε h
+    rw [EpsClose] at h ⊢
+    rw [abs_sub_comm]
+    exact h
+  · intro ε δ hε hδ h1 h2
+    rw [EpsClose] at h1 h2 ⊢
+    have hsum : |z - x| ≤ |z - y| + |y - x| := by
+      have hz : z - x = (z - y) + (y - x) := by ring
+      rw [hz]
+      exact abs_add_le (z - y) (y - x)
+    have hswap : |z - y| ≤ δ := h2
+    linarith
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter4.eps_close_add}
+\leancaption{Lean proof of Proposition 4.3.7(d) (sums of close pairs)}
+\begin{leancode}
+-- Lean proof of Proposition 4.3.7(d) (sums of close pairs).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+-- Definition 4.3.4: eps-closeness of rationals.
+/-- A rational `y` is `eps`-close to a rational `x` when `|y - x| ≤ eps`. -/
+def EpsClose (ε x y : ℚ) : Prop := |y - x| ≤ ε
+
+/-- If `x` and `y` are `ε`-close and `z` and `w` are `δ`-close, then
+`x + z` and `y + w` are `(ε + δ)`-close. -/
+theorem eps_close_add {x y z w ε δ : ℚ} (hxy : EpsClose ε x y)
+    (hzw : EpsClose δ z w) : EpsClose (ε + δ) (x + z) (y + w) := by
+  rw [EpsClose] at hxy hzw ⊢
+  have hsum : (y + w) - (x + z) = (y - x) + (w - z) := by ring
+  rw [hsum]
+  have h1 := abs_add_le (y - x) (w - z)
+  linarith
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter4.eps_close_mul}
+\leancaption{Lean proof of Proposition 4.3.7(h) (products of close pairs)}
+\begin{leancode}
+-- Lean proof of Proposition 4.3.7(h) (products of close pairs).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+-- Definition 4.3.4: eps-closeness of rationals.
+/-- A rational `y` is `eps`-close to a rational `x` when `|y - x| ≤ eps`. -/
+def EpsClose (ε x y : ℚ) : Prop := |y - x| ≤ ε
+
+/-- If `x` and `y` are `ε`-close and `z` and `w` are `δ`-close, then
+`x * z` and `y * w` are `(ε|z| + δ|x| + εδ)`-close. -/
+theorem eps_close_mul {x y z w ε δ : ℚ} (hε : 0 < ε) (_hδ : 0 < δ)
+    (hxy : EpsClose ε x y) (hzw : EpsClose δ z w) :
+    EpsClose (ε * |z| + δ * |x| + ε * δ) (x * z) (y * w) := by
+  rw [EpsClose] at hxy hzw ⊢
+  have ha : |y - x| ≤ ε := hxy
+  have hb : |w - z| ≤ δ := hzw
+  have hkey : y * w - x * z =
+      (y - x) * z + x * (w - z) + (y - x) * (w - z) := by ring
+  rw [hkey]
+  have hsplit : |(y - x) * z + x * (w - z) + (y - x) * (w - z)| ≤
+      |(y - x) * z| + |x * (w - z)| + |(y - x) * (w - z)| := by
+    have h1 := abs_add_le ((y - x) * z + x * (w - z)) ((y - x) * (w - z))
+    have h2 := abs_add_le ((y - x) * z) (x * (w - z))
+    linarith
+  have h1 : |(y - x) * z| = |y - x| * |z| := abs_mul _ _
+  have h2 : |x * (w - z)| = |x| * |w - z| := abs_mul _ _
+  have h3 : |(y - x) * (w - z)| = |y - x| * |w - z| := abs_mul _ _
+  have h4 : |y - x| * |z| ≤ ε * |z| :=
+    mul_le_mul_of_nonneg_right ha (abs_nonneg z)
+  have h5 : |x| * |w - z| ≤ |x| * δ :=
+    mul_le_mul_of_nonneg_left hb (abs_nonneg x)
+  have h6 : |y - x| * |w - z| ≤ ε * δ :=
+    mul_le_mul ha hb (abs_nonneg _) (le_of_lt hε)
+  linarith
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+Parts (a)--(c), (d) and (h) are proved in the Lean blocks above. We prove
+(h) here to show the idea. Write $a:=y-x$ and $b:=w-z$. Then $y=x+a$,
+$w=z+b$, $|a| \le \varepsilon$ and $|b| \le \delta$. Also
+\[
+  yw=(x+a)(z+b)=xz+az+xb+ab.
+\]
+By the triangle inequality and the product rule for absolute value,
+\[
+  |yw-xz| \le |a||z|+|b||x|+|a||b|
+  \le \varepsilon|z|+\delta|x|+\varepsilon\delta.
+\]
+Thus $yw$ and $xz$ are close with the stated bound.
+\end{proof}
+
+\begin{remark}\label{rem:4.3.8}
+Parts (a)--(c) resemble the reflexive, symmetric and transitive laws of
+equality. One may view $\varepsilon$-closeness as an approximate form of
+equality in analysis.
+\end{remark}
+
+\begin{definition}[Powers with natural exponents]\label{def:4.3.9}
+Let $x$ be a rational number. We define $x^0:=1$; in particular
+$0^0:=1$. If $x^n$ is defined for a natural number $n$, we define
+$x^{n+1}:=x^n \times x$.
+\end{definition}
+
+\begin{proposition}[Properties of powers, I]\label{prop:4.3.10}
+Let $x,y$ be rationals and let $n,m$ be natural numbers.
+\begin{enumerate}
+  \item $x^nx^m=x^{n+m}$, $(x^n)^m=x^{nm}$, and $(xy)^n=x^ny^n$.
+  \item Suppose $n>0$. Then $x^n=0$ if and only if $x=0$.
+  \item If $x \ge y \ge 0$, then $x^n \ge y^n \ge 0$. If $x>y \ge 0$
+        and $n>0$, then $x^n>y^n \ge 0$.
+  \item $|x^n|=|x|^n$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.nat_pow_laws}
+\leancaption{Lean proof of Proposition 4.3.10(a) (powers with natural exponents)}
+\begin{leancode}
+-- Lean proof of Proposition 4.3.10(a) (powers with natural exponents).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- For rationals `x` and `y` and natural numbers `n` and `m`,
+`x^(n+m) = x^n x^m`, `(x^n)^m = x^(nm)` and `(xy)^n = x^n y^n`. -/
+theorem nat_pow_laws (x y : ℚ) (n m : ℕ) :
+    x ^ (n + m) = x ^ n * x ^ m ∧ (x ^ n) ^ m = x ^ (n * m) ∧
+      (x * y) ^ n = x ^ n * y ^ n :=
+  ⟨pow_add x n m, (pow_mul x n m).symm, mul_pow x y n⟩
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.3.3. The Lean block above proves part (a).
+\end{proof}
+
+\begin{definition}[Powers with negative exponents]\label{def:4.3.11}
+Let $x$ be a non-zero rational number. For a negative integer $-n$, we
+define $x^{-n}:=1/x^n$.
+\end{definition}
+
+For instance, $x^{-3}=1/x^3=1/(x \times x \times x)$. When $n=1$ this
+agrees with the reciprocal from Section~\ref{sec:4.2}.
+
+\begin{proposition}[Properties of powers, II]\label{prop:4.3.12}
+Let $x,y$ be non-zero rationals and let $n,m$ be integers.
+\begin{enumerate}
+  \item $x^nx^m=x^{n+m}$, $(x^n)^m=x^{nm}$, and $(xy)^n=x^ny^n$.
+  \item If $x \ge y>0$, then $x^n \ge y^n>0$ when $n$ is positive, and
+        $0<x^n \le y^n$ when $n$ is negative.
+  \item If $x,y>0$, $n \neq 0$ and $x^n=y^n$, then $x=y$.
+  \item $|x^n|=|x|^n$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.zpow_laws}
+\leancaption{Lean proof of Proposition 4.3.12(a) (powers with integer exponents)}
+\begin{leancode}
+-- Lean proof of Proposition 4.3.12(a) (powers with integer exponents).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- For a nonzero rational `x`, `x^(n+m) = x^n x^m`,
+`(x^n)^m = x^(nm)` and `(xy)^n = x^n y^n` for integers `n` and `m`. -/
+theorem zpow_laws {x y : ℚ} (hx : x ≠ 0) (n m : ℤ) :
+    x ^ (n + m) = x ^ n * x ^ m ∧ x ^ (n * m) = (x ^ n) ^ m ∧
+      (x * y) ^ n = x ^ n * y ^ n :=
+  ⟨zpow_add₀ hx n m, zpow_mul x n m, mul_zpow x y n⟩
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.3.4. The Lean block above proves part (a).
+\end{proof}
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:4.3.1}
+Prove Proposition~\ref{prop:4.3.3}. Prove earlier parts first and use
+them for later parts.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.3.2}
+Prove the remaining claims in Proposition~\ref{prop:4.3.7}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.3.3}
+Prove Proposition~\ref{prop:4.3.10}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.3.4}
+Prove Proposition~\ref{prop:4.3.12}. Use Proposition~\ref{prop:4.3.10}
+instead of induction.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.3.5}
+Prove that $2^N \ge N$ for all positive integers $N$.
+\end{exercise}
+
+\section{Gaps in the Rational Numbers}
+\label{sec:4.4}
+
+Imagine the rationals on a line, with $x$ to the right of $y$ when
+$x>y$. The integers also lie on this line. We now see how the rationals
+sit around the integers.
+
+\begin{proposition}[Integers between rationals]\label{prop:4.4.1}
+Let $x$ be a rational number. Then there exists an integer $n$ such that
+$n \le x<n+1$. This integer is unique. In particular, there is a natural
+number $N$ with $N>x$. Thus no rational is larger than every natural
+number.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.floor_property}
+\leancaption{Lean proof of Proposition 4.4.1 (the integer part)}
+\begin{leancode}
+-- Lean proof of Proposition 4.4.1 (the integer part).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- For every rational `x` there is a unique integer `n` with
+`n ≤ x < n + 1`. -/
+theorem floor_property (x : ℚ) :
+    ∃ n : ℤ, n ≤ x ∧ x < n + 1 ∧
+      ∀ m : ℤ, m ≤ x → x < m + 1 → m = n := by
+  refine ⟨⌊x⌋, Int.floor_le x, Int.lt_floor_add_one x, ?_⟩
+  intro m hm hlt
+  exact (Int.floor_eq_iff.mpr ⟨hm, hlt⟩).symm
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+See Exercise~4.4.1. The Lean block above proves the existence and
+uniqueness of $n$.
+\end{proof}
+
+\begin{remark}\label{rem:4.4.2}
+The integer $n$ with $n \le x<n+1$ is the \emph{integer part} of $x$,
+sometimes written $\lfloor x \rfloor$.
+\end{remark}
+
+\begin{proposition}[Rationals between rationals]\label{prop:4.4.3}
+If $x<y$ are rationals, then there is a rational $z$ with $x<z<y$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.rat_between}
+\leancaption{Lean proof of Proposition 4.4.3 (a rational between two rationals)}
+\begin{leancode}
+-- Lean proof of Proposition 4.4.3 (a rational between two rationals).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- If rationals `x` and `y` satisfy `x < y`, then some rational `z`
+satisfies `x < z < y`. -/
+theorem rat_between {x y : ℚ} (h : x < y) : ∃ z : ℚ, x < z ∧ z < y := by
+  refine ⟨(x + y) / 2, ?_, ?_⟩ <;> linarith
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+Take $z:=(x+y)/2$. Since $x<y$ and $1/2$ is positive,
+Proposition~\ref{prop:4.2.9} gives $x/2<y/2$. Adding $y/2$ gives
+$z<y$. Adding $x/2$ gives $x<z$. Thus $x<z<y$.
+\end{proof}
+
+The rationals are dense, yet they have gaps. For example, no rational has
+square equal to $2$.
+
+\begin{proposition}\label{prop:4.4.4}
+There is no rational number $x$ such that $x^2=2$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter4.sqrt_two_not_rational}
+\leancaption{Lean proof of Proposition 4.4.4 (no rational square root of 2)}
+\begin{leancode}
+-- Lean proof of Proposition 4.4.4 (no rational square root of 2).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- There is no rational `x` with `x ^ 2 = 2`. -/
+theorem sqrt_two_not_rational : ¬ ∃ x : ℚ, x ^ 2 = 2 := by
+  rintro ⟨x, hx⟩
+  have hcast : (x : ℝ) ^ 2 = 2 := by
+    rw [← Rat.cast_pow]
+    exact_mod_cast hx
+  have hsqrt : Real.sqrt 2 = |(x : ℝ)| := by
+    rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (abs_nonneg _)]
+    rw [← sq, sq_abs]
+    exact hcast.symm
+  rcases le_total 0 (x : ℝ) with hx0 | hx0
+  · have hxeq : Real.sqrt 2 = (x : ℝ) := by
+      rw [hsqrt, abs_of_nonneg hx0]
+    exact irrational_sqrt_two ⟨x, hxeq.symm⟩
+  · have hxeq : Real.sqrt 2 = ((-x : ℚ) : ℝ) := by
+      rw [hsqrt, abs_of_nonpos hx0, Rat.cast_neg]
+    exact irrational_sqrt_two ⟨-x, hxeq.symm⟩
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{proof}
+We give a sketch; Exercise~4.4.3 fills the details. Suppose $x^2=2$ for
+a rational $x$. We may assume $x>0$, since $x^2=(-x)^2$. Write $x=p/q$
+with positive integers $p,q$. Then $p^2=2q^2$. Call a natural number even
+if it has the form $2k$ and odd if it has the form $2k+1$. A natural
+number is even or odd, but not both. If $p$ were odd, then $p^2$ would be
+odd, contradicting $p^2=2q^2$. So $p=2k$ for some positive natural $k$.
+Then $4k^2=2q^2$, so $q^2=2k^2$.
+
+Thus from a solution $(p,q)$ we obtain another solution $(q,k)$ with
+smaller first entry. Repeating gives an infinite descending sequence of
+positive natural numbers. This contradicts the principle of infinite
+descent (Exercise~4.4.2). So no rational $x$ has $x^2=2$.
+\end{proof}
+
+On the other hand, rationals come arbitrarily close to a square root of
+$2$.
+
+\begin{proposition}\label{prop:4.4.5}
+For every rational $\varepsilon>0$ there exists a non-negative rational
+$x$ such that $x^2<2<(x+\varepsilon)^2$.
+\end{proposition}
+
+\begin{proof}
+Suppose that no non-negative rational $x$ satisfies the inequality. Then
+whenever $x \ge 0$ and $x^2<2$, we also have $(x+\varepsilon)^2<2$; the
+equality case is ruled out by Proposition~\ref{prop:4.4.4}. Since $0^2<2$,
+we get $\varepsilon^2<2$. Then $(2\varepsilon)^2<2$, and by induction
+$(n\varepsilon)^2<2$ for every natural number $n$. By
+Proposition~\ref{prop:4.4.1} there is an integer $n$ with
+$n>2/\varepsilon$. Then $n\varepsilon>2$, so $(n\varepsilon)^2>4>2$. This
+is a contradiction.
+\end{proof}
+
+\begin{example}\label{ex:4.4.6}
+If $\varepsilon=0.001$, we can take $x=1.414$. Then $x^2=1.999396$ and
+$(x+\varepsilon)^2=2.002225$.
+\end{example}
+
+Proposition~\ref{prop:4.4.5} says that the rationals approach $\sqrt{2}$
+as closely as we wish, although $\sqrt{2}$ is not a rational. The
+sequence
+\[
+  1.4,\ 1.41,\ 1.414,\ 1.4142,\ 1.41421,\ \ldots
+\]
+has squares
+\[
+  1.96,\ 1.9881,\ 1.99396,\ 1.99996164,\ 1.9999899241,\ \ldots
+\]
+that approach $2$. In Chapter~5 we build the real numbers as limits of
+such sequences of rationals. Another route uses Dedekind cuts. Infinite
+decimal expansions are familiar but need care, for example to make
+$0.999\ldots=1.000\ldots$; see Appendix~B.
+
+\subsection*{Exercises}
+
+\begin{exercise}\label{exr:4.4.1}
+Prove Proposition~\ref{prop:4.4.1}.
+\end{exercise}
+
+\begin{exercise}\label{exr:4.4.2}
+A sequence $a_0,a_1,a_2,\ldots$ is in \emph{infinite descent} if
+$a_n>a_{n+1}$ for every natural number $n$.
+\begin{enumerate}
+  \item Show that no sequence of natural numbers is in infinite descent.
+  \item Does this hold for sequences of integers? What about positive
+        rationals? Explain.
+\end{enumerate}
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter4.no_infinite_descent}
+\leancaption{Lean proof of Exercise 4.4.2(a) (no infinite descent)}
+\begin{leancode}
+-- Lean proof of Exercise 4.4.2(a) (no infinite descent).
+import Mathlib.Data.Int.Basic
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Floor
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic
+
+namespace AnalysisIBook.Chapter4
+
+/-- There is no function `a : ℕ → ℕ` with `a (n + 1) < a n` for every
+natural number `n`. -/
+theorem no_infinite_descent : ¬ ∃ a : ℕ → ℕ, ∀ n, a (n + 1) < a n := by
+  rintro ⟨a, ha⟩
+  have h : ∀ n, a n + n ≤ a 0 := by
+    intro n
+    induction n with
+    | zero => exact le_refl (a 0)
+    | succ n ih =>
+      have hlt : a (n + 1) < a n := ha n
+      have hstep : a (n + 1) + 1 ≤ a n := hlt
+      have hsum : a (n + 1) + (n + 1) ≤ a n + n := by
+        calc a (n + 1) + (n + 1) = a (n + 1) + 1 + n := by ring
+          _ ≤ a n + n := Nat.add_le_add_right hstep n
+      exact le_trans hsum ih
+  have hcontra := h (a 0 + 1)
+  have hle : a 0 + 1 ≤ a 0 := by
+    calc a 0 + 1 ≤ (a 0 + 1) + a (a 0 + 1) := Nat.le_add_right _ _
+      _ = a (a 0 + 1) + (a 0 + 1) := Nat.add_comm _ _
+      _ ≤ a 0 := hcontra
+  exact Nat.not_succ_le_self (a 0) hle
+
+end AnalysisIBook.Chapter4
+\end{leancode}
+
+
+\begin{exercise}\label{exr:4.4.3}
+Fill in the gaps marked ``why?'' in the proof of
+Proposition~\ref{prop:4.4.4}. Does the proof need the axiom of choice?
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{enumerate}
+  \item \textbf{Exercise~4.1.1.} Reflexivity: $a \mathbin{--} b =
+        a \mathbin{--} b$, since $a+b=a+b$. Symmetry: if
+        $a \mathbin{--} b=c \mathbin{--} d$, then $a+d=c+b$, so
+        $c+b=a+d$, which is $c \mathbin{--} d=a \mathbin{--} b$.
+  \item \textbf{Exercise~4.1.3.} By Proposition~\ref{prop:4.1.6},
+        $(-1)a+a=(-1)a+1a=((-1)+1)a=0a=0$. Adding $-a$ to both sides
+        gives $(-1)a=-a$.
+  \item \textbf{Exercise~4.1.9.} Write $n=a \mathbin{--} b$. Then
+        $n^2=(a^2+b^2) \mathbin{--} (2ab)$ after expansion. This integer
+        equals a natural number, because $a^2+b^2 \ge 2ab$. Hence
+        $n^2 \ge 0$.
+  \item \textbf{Exercise~4.2.1.} Reflexivity: $ab=ab$. Symmetry is
+        clear from $ad=cb$. For the third law, let $a//b=c//d$ and
+        $c//d=e//f$. Then $ad=cb$ and $cf=de$. Multiply the first by
+        $f$ and the second by $b$, and use Corollary~\ref{cor:4.1.9} to
+        cancel $d$; this gives $af=eb$.
+  \item \textbf{Exercise~4.2.6.} Since $x<y$, we have $y-x>0$. If
+        $z<0$, then $z(y-x)<0$ by Exercise~4.1.7. Thus $yz-xz<0$,
+        that is, $xz>yz$.
+  \item \textbf{Exercise~4.4.1.} Write $x=a/b$ with $b>0$. Choose the
+        unique integer $n$ with $nb \le a<nb+b$. Then $n \le x<n+1$.
+  \item \textbf{Exercise~4.4.2(a).} Suppose $a_0>a_1>\cdots$ are
+        natural numbers. Induction shows $a_n+n \le a_0$ for all $n$.
+        Taking $n=a_0+1$ gives $a_0+1 \le a_0$, a contradiction.
+\end{enumerate}

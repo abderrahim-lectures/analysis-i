@@ -1,0 +1,1970 @@
+\chapter{Starting at the Beginning: The Natural Numbers}
+\label{chap:2}
+
+\newtheorem{peanoaxiom}{Axiom}[chapter]
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+In Chapter~\ref{chap:1} we saw that a familiar rule can fail when we apply
+it without proof. This chapter goes back to the most basic number system,
+the natural numbers. We ask what these numbers are and why the rules of
+algebra hold for them. For example, why is $a(b+c)=ab+ac$ true for all
+natural numbers $a,b,c$? The answer follows from a small list of axioms and
+the principle of induction. We follow Tao \cite[Chapter 2]{analysis-i}.
+
+At school you learned to count, add and multiply with natural numbers. Now
+we set these habits aside and build the numbers from two ideas. The first
+idea is the number $0$. The second idea is the operation that sends $n$ to
+its successor $n{++}$. We derive every other rule from these two ideas.
+This method avoids circular reasoning. For instance, we may not write
+$n+1$ before we define addition. The same care applies to subtraction and
+division, which appear in later chapters. We also set aside the decimal
+system for now. Tao reviews it in \cite[Appendix B]{analysis-i}.
+
+\section{The Peano Axioms}\label{sec:2.1}
+
+Suppose we start at $0$ and count forward: $0,1,2,3,\dots$. Each step
+moves from a number to the next number. This informal picture is a good
+starting point, but it leaves many questions open. For example, can we keep
+counting forever without returning to $0$? How do we define addition,
+multiplication and powers from counting alone? The next definition records
+the informal picture. Later axioms make it precise.
+
+\begin{definition}[Natural numbers, informal]\label{def:2.1.1}
+A \emph{natural number} is any element of the set
+\[
+  \mathbb{N} := \{0,1,2,3,4,\dots\}.
+\]
+This is the set of all numbers created by starting with $0$ and counting
+forward without end. We call $\mathbb{N}$ the set of natural numbers.
+\end{definition}
+
+This definition is informal. We have not yet defined what a set is, and we
+have not yet defined the membership symbol $\in$. For the rest of this
+chapter we avoid sets as far as we can, except in informal comments.
+
+\begin{remark}\label{rem:2.1.2}
+Some books start the natural numbers at $1$. This is a choice of notation.
+In this book the set $\{1,2,3,\dots\}$ is the set of positive integers,
+written $\mathbb{Z}^{+}$. Natural numbers are also called whole numbers.
+\end{remark}
+
+A definition of $\mathbb{N}$ as a set still leaves the operations open. We
+build complex operations from simple ones. Exponentiation repeats
+multiplication: $5^3$ is three copies of $5$ multiplied together.
+Multiplication repeats addition: $5\times 3$ is three copies of $5$ added
+together. Addition repeats counting forward: to add $3$ to $5$, we increment
+$5$ three times. Subtraction and division do not fit the natural numbers, so
+they wait for later chapters.
+
+Counting forward is the basic operation. We call it the \emph{increment} or
+\emph{successor} operation. We write $n{++}$ for the successor of $n$. For
+example, $3{++}=4$ and $(3{++}){++}=5$. Some authors write $Sn$ or $S(n)$
+instead of $n{++}$. We avoid the notation $n+1$ here, because addition is
+not defined yet. We also avoid the C language meaning of $n{++}$, which
+changes the value of $n$. In mathematics a variable keeps one value inside
+a calculation.
+
+We want $\mathbb{N}$ to consist of $0$ and all numbers obtained from $0$
+by taking successors:
+\[
+  0,\quad 0{++},\quad (0{++}){++},\quad ((0{++}){++}){++},\quad \dots
+\]
+The following axioms describe the number $0$ and the successor operation.
+
+\begin{peanoaxiom}\label{ax:2.1}
+$0$ is a natural number.
+\end{peanoaxiom}
+
+\begin{peanoaxiom}\label{ax:2.2}
+If $n$ is a natural number, then $n{++}$ is also a natural number.
+\end{peanoaxiom}
+
+From Axiom~\ref{ax:2.1} and two uses of Axiom~\ref{ax:2.2}, the number
+$(0{++}){++}$ is a natural number. The long expressions become hard to
+read, so we introduce shorter names.
+
+\begin{definition}\label{def:2.1.3}
+We define $1$ to be $0{++}$, $2$ to be $(0{++}){++}$, $3$ to be
+$((0{++}){++}){++}$, and so on. In other words, $1:=0{++}$, $2:=1{++}$,
+$3:=2{++}$, and so on. We write $x:=y$ when we define $x$ to equal $y$.
+\end{definition}
+
+With this notation we can state a first small result.
+
+\begin{proposition}\label{prop:2.1.4}
+$3$ is a natural number.
+\end{proposition}
+
+\begin{proof}
+By Axiom~\ref{ax:2.1}, $0$ is a natural number. By Axiom~\ref{ax:2.2},
+$0{++}=1$ is a natural number. By Axiom~\ref{ax:2.2} again, $1{++}=2$ is
+a natural number. By Axiom~\ref{ax:2.2} again, $2{++}=3$ is a natural
+number.
+\end{proof}
+
+These two axioms do not describe $\mathbb{N}$ completely. The next example
+shows a small number system that obeys both axioms.
+
+\begin{example}\label{ex:2.1.5}
+Take the four numbers $0,1,2,3$. Define the successor operation by
+$0{++}=1$, $1{++}=2$, $2{++}=3$, and $3{++}=0$. Then $4=3{++}=0$. This
+system obeys Axiom~\ref{ax:2.1} and Axiom~\ref{ax:2.2}. Computer arithmetic
+behaves in this way when a stored number overflows its memory. For example,
+a two-byte counter returns to $0$ after $65{,}536$ increments.
+\end{example}
+
+The example shows a wrap-around problem. We prevent it with a third axiom.
+
+\begin{peanoaxiom}\label{ax:2.3}
+$0$ is not the successor of any natural number. That is, $n{++}\neq 0$
+for every natural number $n$.
+\end{peanoaxiom}
+
+\lean{AnalysisIBook.Chapter2.succ_ne_zero}
+\leancaption{Lean proof of Axiom 2.3 (zero is not a successor)}
+\begin{leancode}
+-- Lean proof of Axiom 2.3 (zero is not a successor).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem succ_ne_zero (n : ℕ) : n + 1 ≠ 0 := Nat.succ_ne_zero n
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+Now we can rule out some cases of wrap-around.
+
+\begin{proposition}\label{prop:2.1.6}
+$4$ is not equal to $0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.four_ne_zero}
+\leancaption{Lean proof of Proposition 2.1.6 (four is not zero)}
+\begin{leancode}
+-- Lean proof of Proposition 2.1.6 (four is not zero).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem four_ne_zero : (4 : ℕ) ≠ 0 := Nat.succ_ne_zero 3
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+By Definition~\ref{def:2.1.3}, $4=3{++}$. By Axioms~\ref{ax:2.1}
+and~\ref{ax:2.2}, $3$ is a natural number. Thus Axiom~\ref{ax:2.3} gives
+$3{++}\neq 0$, so $4\neq 0$. This claim looks obvious, but it needs a
+proof. In the wrap-around example above, $4=0$ was true.
+\end{proof}
+
+Even with this new axiom, other strange number systems remain possible.
+
+\begin{example}\label{ex:2.1.7}
+Take five numbers $0,1,2,3,4$ with $0{++}=1$, $1{++}=2$, $2{++}=3$,
+$3{++}=4$, and $4{++}=4$. Then $5=4$, and later every number equals $4$.
+This system obeys Axioms~\ref{ax:2.1}, \ref{ax:2.2} and~\ref{ax:2.3}.
+Another example uses the rule $4{++}=1$. Then $5=1$, $6=2$, and so on.
+\end{example}
+
+We need another axiom to rule out these cases.
+
+\begin{peanoaxiom}\label{ax:2.4}
+Different natural numbers have different successors. If $n,m$ are natural
+numbers and $n\neq m$, then $n{++}\neq m{++}$. Equivalently, if
+$n{++}=m{++}$, then $n=m$.
+\end{peanoaxiom}
+
+\lean{AnalysisIBook.Chapter2.succ_inj}
+\leancaption{Lean proof of Axiom 2.4 (successors determine their inputs)}
+\begin{leancode}
+-- Lean proof of Axiom 2.4 (successors determine their inputs).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem succ_inj {n m : ℕ} (h : n + 1 = m + 1) : n = m :=
+  Nat.succ.inj h
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proposition}\label{prop:2.1.8}
+$6$ is not equal to $2$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.six_ne_two}
+\leancaption{Lean proof of Proposition 2.1.8 (six is not two)}
+\begin{leancode}
+-- Lean proof of Proposition 2.1.8 (six is not two).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem six_ne_two : (6 : ℕ) ≠ 2 := by
+  intro h
+  have h5 : 5 = 1 := Nat.succ.inj h
+  have h4 : 4 = 0 := Nat.succ.inj h5
+  exact Nat.succ_ne_zero 3 h4
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+Suppose that $6=2$. Then $5{++}=1{++}$. By Axiom~\ref{ax:2.4}, $5=1$.
+So $4{++}=0{++}$, and Axiom~\ref{ax:2.4} gives $4=0$. This contradicts
+Proposition~\ref{prop:2.1.6}.
+\end{proof}
+
+With these axioms we can show that $0,1,2,3,\dots$ are all different. A
+new problem remains. The axioms allow extra elements that are not of this
+form. The next informal example shows this.
+
+\begin{example}[Informal]\label{ex:2.1.9}
+Let $\mathbb{N}$ be the collection
+\[
+  \{0,\,0.5,\,1,\,1.5,\,2,\,2.5,\,3,\,3.5,\,\dots\}.
+\]
+This example is informal, because it uses real numbers that we have not
+defined yet. One checks that Axioms~\ref{ax:2.1}--\ref{ax:2.4} hold for
+this collection.
+\end{example}
+
+We want an axiom that says every natural number comes from $0$ by repeated
+successors. This rules out numbers such as $0.5$. It is hard to say "comes
+from" without using the natural numbers that we are defining. The next
+axiom solves this problem.
+
+\begin{peanoaxiom}[Principle of mathematical induction]\label{ax:2.5}
+Let $P(n)$ be a property of a natural number $n$. Suppose that $P(0)$ is
+true. Suppose also that whenever $P(n)$ is true, $P(n{++})$ is true. Then
+$P(n)$ is true for every natural number $n$.
+\end{peanoaxiom}
+
+\lean{AnalysisIBook.Chapter2.induction_principle}
+\leancaption{Lean proof of Axiom 2.5 (principle of induction)}
+\begin{leancode}
+-- Lean proof of Axiom 2.5 (principle of induction).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem induction_principle (P : ℕ → Prop) (h0 : P 0)
+    (hs : ∀ n, P n → P (n + 1)) : ∀ n, P n := by
+  intro n
+  induction n with
+  | zero => exact h0
+  | succ n ih => exact hs n ih
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{remark}\label{rem:2.1.10}
+The word "property" is not yet precise. Examples of $P(n)$ include "$n$ is
+even", "$n=3$" and "$(n+1)^2=n^2+2n+1$". We have not defined all these
+ideas yet, but Axiom~\ref{ax:2.5} will apply to them once we do. This axiom
+talks about properties, not only about numbers. In logic, Axiom~\ref{ax:2.5}
+is an axiom schema. It is a pattern that produces one axiom for each
+property $P$.
+\end{remark}
+
+The idea behind the axiom is a chain of steps. Suppose $P(0)$ is true and
+$P(n)$ implies $P(n{++})$. Then $P(0)$ gives $P(1)$. Then $P(1)$ gives
+$P(2)$, and so on. This chain does not reach $P(0.5)$. So a system with
+$0.5$ cannot obey Axiom~\ref{ax:2.5}. One can try the property "$n$ is not
+a half-integer". It holds for $0$ and passes from $n$ to $n{++}$.
+Axiom~\ref{ax:2.5} would then say that no natural number is a
+half-integer. This argument is only a sketch, because we have not defined
+"half-integer" yet. Still, it shows how induction excludes extra elements.
+
+\begin{remark}[Induction proof template]\label{rem:2.1.11}
+A proof by induction has two steps. First we prove the base case $P(0)$.
+Then we suppose that $P(n)$ is true for some $n$ and prove $P(n{++})$.
+This is the induction step. The axiom then gives $P(n)$ for all natural
+numbers $n$.
+\end{remark}
+
+Axioms~\ref{ax:2.1}--\ref{ax:2.5} are the Peano axioms for the natural
+numbers. They are all plausible, so we make the following assumption.
+
+\begin{remark}[Assumption 2.6, informal]\label{ax:2.6}
+There exists a number system $\mathbb{N}$, whose elements we call natural
+numbers, for which Axioms~\ref{ax:2.1}--\ref{ax:2.5} are true.
+\end{remark}
+
+We make this assumption more precise after we define sets and functions in
+Chapter~\ref{chap:3}.
+
+\begin{remark}\label{rem:2.1.12}
+We call this system the natural number system. Could there be two different
+systems? For example, the Hindu-Arabic numerals
+\[
+  \{0,1,2,3,\dots\}
+\]
+and the Roman numerals
+\[
+  \{O,I,II,III,IV,V,VI,\dots\}
+\]
+(with a zero symbol $O$ added) look different. They are equivalent. A
+one-to-one matching $0\leftrightarrow O$, $1\leftrightarrow I$,
+$2\leftrightarrow II$, and so on respects the zeros and the successors. The
+technical word is isomorphic.
+Exercise~\ref{exr:3.5.13} states this equivalence precisely. Since all
+versions are equivalent, we use a single natural number system.
+\end{remark}
+
+\begin{remark}\label{rem:2.1.13}
+Each natural number is finite, but the set $\mathbb{N}$ is infinite. There
+are no infinite natural numbers. We can prove this from Axiom~\ref{ax:2.5}
+once we define "finite". The number $0$ is finite, and if $n$ is finite
+then $n{++}$ is finite. So every natural number is finite. The natural
+numbers approach infinity but never reach it. Other number systems contain
+infinite elements. They do not obey induction, and they lie beyond this
+book.
+\end{remark}
+
+\begin{remark}\label{rem:2.1.14}
+Our definition of the natural numbers is axiomatic. We did not say what the
+numbers are made of. We listed some operations on them and some properties
+they have. The only operation so far is the successor. Mathematics treats
+its objects in this abstract way. It cares about the properties of objects,
+not about what they are. A natural number may be a group of beads on an
+abacus, or a pattern of bits in a computer memory. The exact model does not
+matter. Any model that obeys the axioms works as the natural numbers.
+\end{remark}
+
+\begin{remark}\label{rem:2.1.15}
+Historically, mathematicians treated numbers as tied to counting or
+measuring. This worked well for counting objects, but it caused trouble
+for negative numbers, fractions and complex numbers. In the late nineteenth
+century they learned to describe numbers by axioms. A concrete model can
+still help our intuition. We may use one when it helps and set it aside
+when it gets in the way.
+\end{remark}
+
+The axioms also let us define sequences by recursion. Start with a value
+$a_0:=c$. Then set $a_1:=f_0(a_0)$, $a_2:=f_1(a_1)$, and so on. In
+general, $a_{n{++}}:=f_n(a_n)$ for a function $f_n$ from $\mathbb{N}$ to
+$\mathbb{N}$. The next proposition says this recipe gives exactly one value
+$a_n$ for each natural number $n$.
+
+\begin{proposition}[Recursive definitions]\label{prop:2.1.16}
+Suppose that for each natural number $n$ we have a function
+$f_n\colon\mathbb{N}\to\mathbb{N}$. Let $c$ be a natural number. Then we
+can assign a unique natural number $a_n$ to each natural number $n$ such
+that
+\[
+  a_0=c \qquad\text{and}\qquad a_{n{++}}=f_n(a_n)
+\]
+for every natural number $n$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.recursive_definition}
+\leancaption{Lean proof of Proposition 2.1.16 (recursive definitions)}
+\begin{leancode}
+-- Lean proof of Proposition 2.1.16 (recursive definitions).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def recFun {α : Type} (c : α) (f : ℕ → α → α) : ℕ → α
+  | 0 => c
+  | n + 1 => f n (recFun c f n)
+
+theorem recursive_definition {α : Type} (c : α) (f : ℕ → α → α) :
+    recFun c f 0 = c ∧
+    (∀ n, recFun c f (n + 1) = f n (recFun c f n)) ∧
+    (∀ b : ℕ → α, b 0 = c → (∀ n, b (n + 1) = f n (b n)) →
+      b = recFun c f) := by
+  refine ⟨rfl, fun n => rfl, ?_⟩
+  intro b h0 hs
+  funext n
+  induction n with
+  | zero => exact h0
+  | succ n ih =>
+    rw [hs n, ih]
+    rfl
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We use induction. The base case $a_0=c$ has one value. No other rule
+$a_{m{++}}=f_m(a_m)$ changes $a_0$, because of Axiom~\ref{ax:2.3}. Suppose
+that $a_n$ has one value. Then $a_{n{++}}=f_n(a_n)$ has one
+value. No other rule changes $a_{n{++}}$, because of Axiom~\ref{ax:2.4}.
+This closes the induction.
+\end{proof}
+
+The proof uses every axiom. In a system with wrap-around, a recursive
+definition could assign two values to one element. For example, if
+$3{++}=0$, then $a_0$ is both $c$ and $f_3(a_3)$. In a system with extra
+elements such as $0.5$, the element $a_{0.5}$ never receives a value.
+Strictly speaking, we have not defined functions yet. The concept of a
+function does not need the Peano axioms, so there is no circular reasoning. We
+treat this point carefully in Exercise~\ref{exr:3.5.12}.
+
+\section{Addition}\label{sec:2.2}
+
+To add $3$ to $5$, we increment $5$ three times: $5,6,7,8$. Thus $3+5=8$.
+This example suggests a recursive definition. We define $0+m$ first. Then
+we define $(n{++})+m$ from $n+m$.
+
+\begin{definition}[Addition of natural numbers]\label{def:2.2.1}
+Let $m$ be a natural number. To add zero to $m$, we define $0+m:=m$.
+Suppose that $n+m$ has been defined. Then we define
+\[
+  (n{++})+m := (n+m){++}.
+\]
+\end{definition}
+
+For example, $1+m=(0{++})+m=(0+m){++}=m{++}$, and
+$2+m=(1{++})+m=(1+m){++}=(m{++}){++}$. Thus
+$2+3=(3{++}){++}=4{++}=5$. Proposition~\ref{prop:2.1.16} justifies this
+recursive definition, with $a_n:=n+m$ and $f_n(x):=x{++}$.
+
+The definition treats the two inputs differently. The expression $3+5$
+increments $5$ three times, while $5+3$ increments $3$ five times. Both
+give $8$, but this agreement is not clear from the definition. We prove it
+below in Proposition~\ref{prop:2.2.4}. Axioms~\ref{ax:2.1}, \ref{ax:2.2}
+and~\ref{ax:2.5} also show that the sum of two natural numbers is a natural
+number.
+
+So far we have only two facts about addition: $0+m=m$ and
+$(n{++})+m=(n+m){++}$. Remarkably, these facts imply all the usual rules
+of addition. We begin with two lemmas.
+
+\begin{lemma}\label{lem:2.2.2}
+For any natural number $n$, we have $n+0=n$.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter2.add_zero_right}
+\leancaption{Lean proof of Lemma 2.2.2 (adding zero on the right)}
+\begin{leancode}
+-- Lean proof of Lemma 2.2.2 (adding zero on the right).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_zero_right (n : ℕ) : n + 0 = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Nat.succ_add, ih]
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We use induction on $n$. The base case $0+0=0$ follows from the definition
+of addition, since $0+m=m$ for every natural number $m$. Suppose
+that $n+0=n$. We must show that $(n{++})+0=n{++}$. By the
+definition of addition, $(n{++})+0=(n+0){++}$. By the induction hypothesis,
+this equals $n{++}$. This closes the induction.
+\end{proof}
+
+We cannot get Lemma~\ref{lem:2.2.2} directly from $0+m=m$, because
+commutativity of addition is not proved yet.
+
+\begin{lemma}\label{lem:2.2.3}
+For any natural numbers $n$ and $m$, we have $n+(m{++})=(n+m){++}$.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter2.add_succ_right}
+\leancaption{Lean proof of Lemma 2.2.3 (moving a successor)}
+\begin{leancode}
+-- Lean proof of Lemma 2.2.3 (moving a successor).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_succ_right (n m : ℕ) : n + (m + 1) = n + m + 1 :=
+  Nat.add_succ n m
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We use induction on $n$, keeping $m$ fixed. For the base case $n=0$, the left side
+is $0+(m{++})=m{++}$ by definition. The right side is $(0+m){++}=m{++}$.
+So both sides are equal. Now suppose that
+$n+(m{++})=(n+m){++}$. We must show that
+$(n{++})+(m{++})=((n{++})+m){++}$. The left side is $(n+(m{++})){++}$ by
+the definition of addition. By the induction hypothesis, this equals
+$((n+m){++}){++}$. Also $(n{++})+m=(n+m){++}$ by definition, so the right
+side equals $((n+m){++}){++}$. The two sides agree, and the induction is
+closed.
+\end{proof}
+
+As a consequence of Lemmas~\ref{lem:2.2.2} and~\ref{lem:2.2.3}, we get
+$n{++}=n+1$. Indeed,
+$n+1=n+(0{++})=(n+0){++}=n{++}$. As promised, we can now prove that
+addition does not depend on the order of the inputs.
+
+\begin{proposition}[Addition is commutative]\label{prop:2.2.4}
+For any natural numbers $n$ and $m$, we have $n+m=m+n$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.add_comm}
+\leancaption{Lean proof of Proposition 2.2.4 (addition is commutative)}
+\begin{leancode}
+-- Lean proof of Proposition 2.2.4 (addition is commutative).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_comm (n m : ℕ) : n + m = m + n := by
+  induction n with
+  | zero => rw [Nat.zero_add, Nat.add_zero]
+  | succ n ih => rw [Nat.succ_add, Nat.add_succ, ih]
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We use induction on $n$, keeping $m$ fixed. For the base case $n=0$, the
+definition of addition gives $0+m=m$. Lemma~\ref{lem:2.2.2} gives
+$m+0=m$. So $0+m=m+0$. Now suppose that $n+m=m+n$. We must
+show that $(n{++})+m=m+(n{++})$. By the definition of addition,
+$(n{++})+m=(n+m){++}$. Lemma~\ref{lem:2.2.3} gives
+$m+(n{++})=(m+n){++}$. By the induction hypothesis $m+n=n+m$, so
+$(m+n){++}=(n+m){++}$. Thus the two sides agree, and the induction is
+closed.
+\end{proof}
+
+\begin{proposition}[Addition is associative]\label{prop:2.2.5}
+For any natural numbers $a,b,c$, we have $(a+b)+c=a+(b+c)$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.add_assoc}
+\leancaption{Lean proof of Proposition 2.2.5 (addition is associative)}
+\begin{leancode}
+-- Lean proof of Proposition 2.2.5 (addition is associative).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_assoc (a b c : ℕ) : a + b + c = a + (b + c) := by
+  induction a with
+  | zero => rw [Nat.zero_add, Nat.zero_add]
+  | succ a ih =>
+    calc
+      (a + 1) + b + c = ((a + b) + c) + 1 := by rw [Nat.succ_add, Nat.succ_add]
+      _ = (a + (b + c)) + 1 := by rw [ih]
+      _ = (a + 1) + (b + c) := by rw [Nat.succ_add]
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We fix $a$ and $b$, and use induction on $c$. For the base case $c=0$, both sides
+equal $a+b$ by Lemma~\ref{lem:2.2.2}. Suppose that
+$(a+b)+c=a+(b+c)$. Then
+\[
+  (a+b)+(c++)
+  = ((a+b)+c){++}
+  = (a+(b+c)){++}
+  = a+(b+c){++}
+  = a+(b+(c++)).
+\]
+The first and third equations use Lemma~\ref{lem:2.2.3}. The second uses
+the induction hypothesis. The last uses Lemma~\ref{lem:2.2.3} again. This
+closes the induction.
+\end{proof}
+
+By associativity we may write sums such as $a+b+c$ without parentheses.
+The next result is a cancellation law.
+
+\begin{proposition}[Cancellation law]\label{prop:2.2.6}
+Let $a,b,c$ be natural numbers such that $a+b=a+c$. Then $b=c$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.add_cancel_left}
+\leancaption{Lean proof of Proposition 2.2.6 (cancellation law for addition)}
+\begin{leancode}
+-- Lean proof of Proposition 2.2.6 (cancellation law for addition).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_cancel_left (a b c : ℕ) (h : a + b = a + c) : b = c := by
+  induction a with
+  | zero =>
+    rw [Nat.zero_add, Nat.zero_add] at h
+    exact h
+  | succ a ih =>
+    rw [Nat.succ_add, Nat.succ_add] at h
+    exact ih (Nat.succ.inj h)
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We use induction on $a$. For the base case $a=0$, the equation $0+b=0+c$ gives
+$b=c$ by the definition of addition. Suppose that $a+b=a+c$
+implies $b=c$. Now suppose that $(a{++})+b=(a{++})+c$. By the definition
+of addition, $(a+b){++}=(a+c){++}$. Axiom~\ref{ax:2.4} gives $a+b=a+c$.
+The induction hypothesis then gives $b=c$. This closes the induction.
+\end{proof}
+
+We cannot use subtraction or negative numbers here, because they are not
+defined yet. This cancellation law is the first step towards subtraction.
+It allows a kind of virtual subtraction even before we define it.
+
+\begin{definition}\label{def:2.2.7}
+A natural number $n$ is \emph{positive} if and only if $n\neq 0$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter2.IsPositive}
+\leancaption{Lean definition: positive natural numbers}
+\begin{leancode}
+-- Lean definition: positive natural numbers.
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proposition}\label{prop:2.2.8}
+If $a$ is a positive natural number and $b$ is a natural number, then $a+b$
+is positive. By commutativity, $b+a$ is also positive.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.add_pos}
+\leancaption{Lean proof of Proposition 2.2.8 (a positive sum is positive)}
+\begin{leancode}
+-- Lean proof of Proposition 2.2.8 (a positive sum is positive).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+theorem add_pos (a b : ℕ) (ha : IsPositive a) : IsPositive (a + b) := by
+  cases a with
+  | zero => exact False.elim (ha rfl)
+  | succ a => rw [Nat.succ_add]; exact Nat.succ_ne_zero (a + b)
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We use induction on $b$. If $b=0$, then $a+b=a+0=a$ by Lemma~\ref{lem:2.2.2}.
+This number is positive by hypothesis. Now suppose that $a+b$
+is positive. Then $a+(b{++})=(a+b){++}$ by Lemma~\ref{lem:2.2.3}. This
+successor is not zero by Axiom~\ref{ax:2.3}, so it is positive. This closes
+the induction.
+\end{proof}
+
+\begin{corollary}\label{cor:2.2.9}
+If $a$ and $b$ are natural numbers such that $a+b=0$, then $a=0$ and $b=0$.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter2.add_eq_zero}
+\leancaption{Lean proof of Corollary 2.2.9 (a zero sum has zero terms)}
+\begin{leancode}
+-- Lean proof of Corollary 2.2.9 (a zero sum has zero terms).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_eq_zero (a b : ℕ) (h : a + b = 0) : a = 0 ∧ b = 0 := by
+  cases a with
+  | zero =>
+    rw [Nat.zero_add] at h
+    exact ⟨rfl, h⟩
+  | succ a =>
+    rw [Nat.succ_add] at h
+    exact False.elim (Nat.succ_ne_zero (a + b) h)
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+Suppose that $a+b=0$ and $a\neq 0$. Then $a$ is positive, so
+Proposition~\ref{prop:2.2.8} says that $a+b$ is positive. This contradicts
+$a+b=0$. So $a=0$. Similarly, if $b\neq 0$, then $b$ is positive and
+$b+a=0$ is positive by Proposition~\ref{prop:2.2.8} and commutativity.
+Again this is a contradiction, so $b=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:2.2.10}
+Let $a$ be a positive number. Then there exists exactly one natural number
+$b$ such that $b{++}=a$.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter2.exists_unique_pred}
+\leancaption{Lean proof of Lemma 2.2.10 (every positive number has a unique predecessor)}
+\begin{leancode}
+-- Lean proof of Lemma 2.2.10 (every positive number has a unique predecessor).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+theorem exists_unique_pred (a : ℕ) (ha : IsPositive a) :
+    ∃! b, b + 1 = a := by
+  cases a with
+  | zero => exact False.elim (ha rfl)
+  | succ a =>
+    refine ⟨a, rfl, ?_⟩
+    intro b hb
+    exact Nat.succ.inj hb
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+First we show that every natural number $a$ is either $0$ or a successor.
+We use induction on $a$. The base case $a=0$ holds. For the step, assume
+the claim for $a$. Then $a{++}$ is itself a successor, so the claim holds
+for $a{++}$. Now let $a$ be positive. Then $a\neq 0$, so the claim gives
+$a=b{++}$ for some natural number $b$. This proves existence. If also
+$a=c{++}$, then $b{++}=c{++}$, and Axiom~\ref{ax:2.4} gives $b=c$. So the
+number $b$ is unique.
+\end{proof}
+
+With addition we can define an order on the natural numbers.
+
+\begin{definition}[Ordering of the natural numbers]\label{def:2.2.11}
+Let $n$ and $m$ be natural numbers. We say that $n$ is \emph{greater than
+or equal to} $m$, and write $n\ge m$ or $m\le n$, if and only if
+$n=m+a$ for some natural number $a$. We say that $n$ is \emph{strictly
+greater than} $m$, and write $n>m$ or $m<n$, if and only if $n\ge m$ and
+$n\neq m$.
+\end{definition}
+
+\lean{AnalysisIBook.Chapter2.le}
+\leancaption{Lean definition: order on the natural numbers}
+\begin{leancode}
+-- Lean definition: order on the natural numbers.
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter2.lt}
+\leancaption{Lean definition: strict order on the natural numbers}
+\begin{leancode}
+-- Lean definition: strict order on the natural numbers.
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+For example, $8>5$, because $8=5+3$ and $8\neq 5$. Also $n{++}>n$ for
+every $n$. Thus there is no largest natural number, because $n{++}$ is
+always larger.
+
+\begin{proposition}[Basic properties of order]\label{prop:2.2.12}
+Let $a,b,c$ be natural numbers. Then
+\begin{enumerate}[label=(\alph*)]
+  \item (Order is reflexive) $a\ge a$.
+  \item (Order is transitive) If $a\ge b$ and $b\ge c$, then $a\ge c$.
+  \item (Order is antisymmetric) If $a\ge b$ and $b\ge a$, then $a=b$.
+  \item (Addition preserves order) $a\ge b$ if and only if
+        $a+c\ge b+c$.
+  \item $a<b$ if and only if $a{++}\le b$.
+  \item $a<b$ if and only if $b=a+d$ for some positive number $d$.
+\end{enumerate}
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.order_basic}
+\leancaption{Lean proof of Proposition 2.2.12 (basic properties of order)}
+\begin{leancode}
+-- Lean proof of Proposition 2.2.12 (basic properties of order).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_comm (n m : ℕ) : n + m = m + n := by
+  induction n with
+  | zero => rw [Nat.zero_add, Nat.add_zero]
+  | succ n ih => rw [Nat.succ_add, Nat.add_succ, ih]
+
+theorem add_assoc (a b c : ℕ) : a + b + c = a + (b + c) := by
+  induction a with
+  | zero => rw [Nat.zero_add, Nat.zero_add]
+  | succ a ih =>
+    calc
+      (a + 1) + b + c = ((a + b) + c) + 1 := by rw [Nat.succ_add, Nat.succ_add]
+      _ = (a + (b + c)) + 1 := by rw [ih]
+      _ = (a + 1) + (b + c) := by rw [Nat.succ_add]
+
+theorem add_cancel_left (a b c : ℕ) (h : a + b = a + c) : b = c := by
+  induction a with
+  | zero =>
+    rw [Nat.zero_add, Nat.zero_add] at h
+    exact h
+  | succ a ih =>
+    rw [Nat.succ_add, Nat.succ_add] at h
+    exact ih (Nat.succ.inj h)
+
+theorem add_cancel_right (a b c : ℕ) (h : a + c = b + c) : a = b := by
+  apply add_cancel_left c
+  rw [add_comm c a, add_comm c b]
+  exact h
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+theorem add_eq_zero (a b : ℕ) (h : a + b = 0) : a = 0 ∧ b = 0 := by
+  cases a with
+  | zero =>
+    rw [Nat.zero_add] at h
+    exact ⟨rfl, h⟩
+  | succ a =>
+    rw [Nat.succ_add] at h
+    exact False.elim (Nat.succ_ne_zero (a + b) h)
+
+theorem exists_unique_pred (a : ℕ) (ha : IsPositive a) :
+    ∃! b, b + 1 = a := by
+  cases a with
+  | zero => exact False.elim (ha rfl)
+  | succ a =>
+    refine ⟨a, rfl, ?_⟩
+    intro b hb
+    exact Nat.succ.inj hb
+
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+
+theorem le_refl (a : ℕ) : le a a := ⟨0, (Nat.add_zero a).symm⟩
+
+theorem le_zero (a : ℕ) : le 0 a := ⟨a, (Nat.zero_add a).symm⟩
+
+theorem le_succ (a : ℕ) : le a (a + 1) := ⟨1, rfl⟩
+
+theorem succ_ne_self (a : ℕ) : a + 1 ≠ a := by
+  induction a with
+  | zero => exact Nat.succ_ne_zero 0
+  | succ a ih =>
+    intro h
+    rw [Nat.succ_add] at h
+    exact ih (Nat.succ.inj h)
+
+theorem lt_succ_self (a : ℕ) : lt a (a + 1) :=
+  ⟨le_succ a, fun h => succ_ne_self a h.symm⟩
+
+theorem le_trans {a b c : ℕ} (hab : le a b) (hbc : le b c) : le a c := by
+  obtain ⟨x, hx⟩ := hab
+  obtain ⟨y, hy⟩ := hbc
+  refine ⟨x + y, ?_⟩
+  rw [hy, hx, add_assoc]
+
+theorem le_antisymm {a b : ℕ} (hab : le a b) (hba : le b a) : a = b := by
+  obtain ⟨x, hx⟩ := hab
+  obtain ⟨y, hy⟩ := hba
+  have hxy : a + (x + y) = a + 0 := by
+    rw [← add_assoc, ← hx, ← hy, Nat.add_zero]
+  have hsum : x + y = 0 := add_cancel_left a (x + y) 0 hxy
+  have hx0 : x = 0 := (add_eq_zero x y hsum).1
+  rw [hx, hx0, Nat.add_zero]
+
+theorem add_le_add_iff (a b c : ℕ) : le a b ↔ le (a + c) (b + c) := by
+  constructor
+  · rintro ⟨d, hd⟩
+    refine ⟨d, ?_⟩
+    calc
+      b + c = (a + d) + c := by rw [hd]
+      _ = (a + c) + d := by rw [add_assoc, add_comm d c, ← add_assoc]
+  · rintro ⟨d, hd⟩
+    refine ⟨d, ?_⟩
+    apply add_cancel_right b (a + d) c
+    calc
+      b + c = (a + c) + d := hd
+      _ = (a + d) + c := by rw [add_assoc, add_comm c d, ← add_assoc]
+
+theorem lt_iff_succ_le (a b : ℕ) : lt a b ↔ le (a + 1) b := by
+  constructor
+  · rintro ⟨⟨d, hd⟩, hne⟩
+    cases d with
+    | zero =>
+      rw [Nat.add_zero] at hd
+      exact False.elim (hne hd.symm)
+    | succ d =>
+      refine ⟨d, ?_⟩
+      rw [hd, Nat.add_succ, Nat.succ_add]
+  · rintro ⟨d, hd⟩
+    constructor
+    · refine ⟨d + 1, ?_⟩
+      rw [hd, Nat.succ_add, Nat.add_succ]
+    · intro h
+      have h' : a + 0 = a + (1 + d) := by
+        calc
+          a + 0 = a := Nat.add_zero a
+          _ = b := h
+          _ = (a + 1) + d := hd
+          _ = a + (1 + d) := add_assoc a 1 d
+      have h1 : 0 = 1 + d := add_cancel_left a 0 (1 + d) h'
+      have h2 : 1 + d = d + 1 := add_comm 1 d
+      rw [h2] at h1
+      exact Nat.succ_ne_zero d h1.symm
+
+theorem lt_iff_exists_pos (a b : ℕ) :
+    lt a b ↔ ∃ d, IsPositive d ∧ b = a + d := by
+  constructor
+  · rintro ⟨⟨d, hd⟩, hne⟩
+    refine ⟨d, ?_, hd⟩
+    intro hd0
+    apply hne
+    rw [hd, hd0, Nat.add_zero]
+  · rintro ⟨d, hpos, hd⟩
+    constructor
+    · exact ⟨d, hd⟩
+    · intro h
+      have h' : a + 0 = a + d := by
+        calc
+          a + 0 = a := Nat.add_zero a
+          _ = b := h
+          _ = a + d := hd
+      exact hpos (add_cancel_left a 0 d h').symm
+
+theorem order_basic (a b c : ℕ) :
+    le a a ∧ (le a b → le b c → le a c) ∧
+    (le a b → le b a → a = b) ∧
+    (le a b ↔ le (a + c) (b + c)) ∧
+    (lt a b ↔ le (a + 1) b) ∧
+    (lt a b ↔ ∃ d, IsPositive d ∧ b = a + d) :=
+  ⟨le_refl a, fun h1 h2 => le_trans h1 h2, fun h1 h2 => le_antisymm h1 h2,
+    add_le_add_iff a b c, lt_iff_succ_le a b, lt_iff_exists_pos a b⟩
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We prove each part in turn.
+
+(a) Lemma~\ref{lem:2.2.2} gives $a=a+0$, so $a\ge a$.
+
+(b) Suppose that $a=b+x$ and $b=c+y$. Then
+$a=b+x=(c+y)+x=c+(y+x)$ by associativity. So $a\ge c$.
+
+(c) Suppose that $a=b+x$ and $b=a+y$. Then
+$a=a+(x+y)$ by associativity. Lemma~\ref{lem:2.2.2} gives
+$a+0=a+(x+y)$. Cancellation (Proposition~\ref{prop:2.2.6}) gives
+$0=x+y$. Corollary~\ref{cor:2.2.9} gives $x=0$ and $y=0$. So $a=b$.
+
+(d) Suppose that $a\ge b$, and write $a=b+d$. Then
+$a+c=(b+d)+c=(b+c)+d$ by associativity, so $a+c\ge b+c$. Conversely,
+suppose that $a+c\ge b+c$. Then $a+c=(b+c)+d=(b+d)+c$ for some $d$.
+Cancellation gives $a=b+d$, so $a\ge b$.
+
+(e) Suppose that $a<b$. Then $b=a+d$ for some $d$, and $d\neq 0$. So $d$
+is positive. By Lemma~\ref{lem:2.2.10}, $d=e{++}$ for some $e$. Then
+$b=a+(e{++})=(a+e){++}=((a+e)+1)$ and $(a+1)+e=(a+e)+1$ by associativity
+and commutativity of addition. So $b=(a{++})+e$, which gives
+$a{++}\le b$. Conversely, suppose that $a{++}\le b$. Then
+$b=(a{++})+e$ for some $e$. By associativity this is $a+(1+e)$. The number
+$1+e$ is positive, since $1+e\neq 0$. Thus $b=a+d$ with $d$ positive, so
+$a<b$ by part (f) below and the definition.
+
+(f) Suppose that $a<b$. Then $b=a+d$ for some $d$, and $a\neq b$. If
+$d=0$, then $b=a$, which is false. So $d$ is positive. Conversely, if
+$b=a+d$ with $d$ positive, then $a\le b$. Also $a\neq b$, because $d\neq 0$.
+So $a<b$.
+\end{proof}
+
+\begin{proposition}[Trichotomy of order]\label{prop:2.2.13}
+Let $a$ and $b$ be natural numbers. Then exactly one of the following
+statements is true: $a<b$, $a=b$, or $a>b$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.trichotomy}
+\leancaption{Lean proof of Proposition 2.2.13 (trichotomy of order)}
+\begin{leancode}
+-- Lean proof of Proposition 2.2.13 (trichotomy of order).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+theorem add_comm (n m : ℕ) : n + m = m + n := by
+  induction n with
+  | zero => rw [Nat.zero_add, Nat.add_zero]
+  | succ n ih => rw [Nat.succ_add, Nat.add_succ, ih]
+
+theorem add_assoc (a b c : ℕ) : a + b + c = a + (b + c) := by
+  induction a with
+  | zero => rw [Nat.zero_add, Nat.zero_add]
+  | succ a ih =>
+    calc
+      (a + 1) + b + c = ((a + b) + c) + 1 := by rw [Nat.succ_add, Nat.succ_add]
+      _ = (a + (b + c)) + 1 := by rw [ih]
+      _ = (a + 1) + (b + c) := by rw [Nat.succ_add]
+
+theorem add_cancel_left (a b c : ℕ) (h : a + b = a + c) : b = c := by
+  induction a with
+  | zero =>
+    rw [Nat.zero_add, Nat.zero_add] at h
+    exact h
+  | succ a ih =>
+    rw [Nat.succ_add, Nat.succ_add] at h
+    exact ih (Nat.succ.inj h)
+
+theorem add_cancel_right (a b c : ℕ) (h : a + c = b + c) : a = b := by
+  apply add_cancel_left c
+  rw [add_comm c a, add_comm c b]
+  exact h
+theorem add_eq_zero (a b : ℕ) (h : a + b = 0) : a = 0 ∧ b = 0 := by
+  cases a with
+  | zero =>
+    rw [Nat.zero_add] at h
+    exact ⟨rfl, h⟩
+  | succ a =>
+    rw [Nat.succ_add] at h
+    exact False.elim (Nat.succ_ne_zero (a + b) h)
+
+theorem exists_unique_pred (a : ℕ) (ha : IsPositive a) :
+    ∃! b, b + 1 = a := by
+  cases a with
+  | zero => exact False.elim (ha rfl)
+  | succ a =>
+    refine ⟨a, rfl, ?_⟩
+    intro b hb
+    exact Nat.succ.inj hb
+
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+
+theorem le_refl (a : ℕ) : le a a := ⟨0, (Nat.add_zero a).symm⟩
+
+theorem le_zero (a : ℕ) : le 0 a := ⟨a, (Nat.zero_add a).symm⟩
+
+theorem le_succ (a : ℕ) : le a (a + 1) := ⟨1, rfl⟩
+theorem le_trans {a b c : ℕ} (hab : le a b) (hbc : le b c) : le a c := by
+  obtain ⟨x, hx⟩ := hab
+  obtain ⟨y, hy⟩ := hbc
+  refine ⟨x + y, ?_⟩
+  rw [hy, hx, add_assoc]
+
+theorem le_antisymm {a b : ℕ} (hab : le a b) (hba : le b a) : a = b := by
+  obtain ⟨x, hx⟩ := hab
+  obtain ⟨y, hy⟩ := hba
+  have hxy : a + (x + y) = a + 0 := by
+    rw [← add_assoc, ← hx, ← hy, Nat.add_zero]
+  have hsum : x + y = 0 := add_cancel_left a (x + y) 0 hxy
+  have hx0 : x = 0 := (add_eq_zero x y hsum).1
+  rw [hx, hx0, Nat.add_zero]
+theorem le_total (a b : ℕ) : le a b ∨ le b a := by
+  induction a with
+  | zero => exact Or.inl (le_zero b)
+  | succ a ih =>
+    cases ih with
+    | inl hab =>
+      obtain ⟨d, hd⟩ := hab
+      cases d with
+      | zero =>
+        rw [Nat.add_zero] at hd
+        exact Or.inr ⟨1, by rw [← hd]⟩
+      | succ d =>
+        refine Or.inl ⟨d, ?_⟩
+        rw [hd, Nat.add_succ, Nat.succ_add]
+    | inr hba => exact Or.inr (le_trans hba (le_succ a))
+
+theorem trichotomy (a b : ℕ) :
+    (lt a b ∨ a = b ∨ lt b a) ∧
+    ¬ (lt a b ∧ lt b a) ∧
+    ¬ (lt a b ∧ a = b) ∧
+    ¬ (lt b a ∧ a = b) := by
+  have hex : lt a b ∨ a = b ∨ lt b a := by
+    cases le_total a b with
+    | inl hab =>
+      by_cases h : a = b
+      · exact Or.inr (Or.inl h)
+      · exact Or.inl ⟨hab, h⟩
+    | inr hba =>
+      by_cases h : b = a
+      · exact Or.inr (Or.inl h.symm)
+      · exact Or.inr (Or.inr ⟨hba, h⟩)
+  refine ⟨hex, ?_, ?_, ?_⟩
+  · rintro ⟨⟨hab, hne⟩, ⟨hba, _⟩⟩
+    exact hne (le_antisymm hab hba)
+  · rintro ⟨⟨_, hne⟩, heq⟩
+    exact hne heq
+  · rintro ⟨⟨_, hne⟩, heq⟩
+    exact hne heq.symm
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+First we show that at most one statement holds. If $a<b$, then $a\neq b$
+by definition. If $a>b$, then $a\neq b$ by definition. If both $a<b$ and
+$a>b$ held, then Proposition~\ref{prop:2.2.12} would give $a=b$, a
+contradiction. So at most one statement holds.
+
+Now we show that at least one statement holds. We keep $b$ fixed and
+use induction on $a$. For the base case $a=0$, we have $0\le b$ for all $b$,
+because $b=0+b$. So either $0=b$ or $0<b$. Now suppose the claim holds for
+$a$. There are three cases. If $a>b$, then $a=b+d$ with $d$ positive by
+Proposition~\ref{prop:2.2.12}(f). Then
+$a{++}=a+1=(b+d)+1=b+(d+1)$, and $d+1$ is positive. So $a{++}>b$. If
+$a=b$, then $a{++}=b+1=b+1$ and $1$ is positive, so $a{++}>b$. If $a<b$,
+then Proposition~\ref{prop:2.2.12}(e) gives $a{++}\le b$. Thus either
+$a{++}=b$ or $a{++}<b$. In every case the claim holds for $a{++}$, which
+closes the induction.
+\end{proof}
+
+The properties of order give a stronger form of induction.
+
+\begin{proposition}[Strong principle of induction]\label{prop:2.2.14}
+Let $m_0$ be a natural number, and let $P(m)$ be a property of a natural
+number $m$. Suppose that for each $m\ge m_0$ the following holds. If
+$P(m')$ is true for all natural numbers $m'$ with $m_0\le m'<m$, then
+$P(m)$ is true. Then $P(m)$ is true for all natural numbers $m\ge m_0$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.strong_induction}
+\leancaption{Lean proof of Proposition 2.2.14 (strong principle of induction)}
+\begin{leancode}
+-- Lean proof of Proposition 2.2.14 (strong principle of induction).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_comm (n m : ℕ) : n + m = m + n := by
+  induction n with
+  | zero => rw [Nat.zero_add, Nat.add_zero]
+  | succ n ih => rw [Nat.succ_add, Nat.add_succ, ih]
+theorem add_assoc (a b c : ℕ) : a + b + c = a + (b + c) := by
+  induction a with
+  | zero => rw [Nat.zero_add, Nat.zero_add]
+  | succ a ih =>
+    calc
+      (a + 1) + b + c = ((a + b) + c) + 1 := by rw [Nat.succ_add, Nat.succ_add]
+      _ = (a + (b + c)) + 1 := by rw [ih]
+      _ = (a + 1) + (b + c) := by rw [Nat.succ_add]
+theorem add_cancel_left (a b c : ℕ) (h : a + b = a + c) : b = c := by
+  induction a with
+  | zero =>
+    rw [Nat.zero_add, Nat.zero_add] at h
+    exact h
+  | succ a ih =>
+    rw [Nat.succ_add, Nat.succ_add] at h
+    exact ih (Nat.succ.inj h)
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+
+theorem le_refl (a : ℕ) : le a a := ⟨0, (Nat.add_zero a).symm⟩
+
+theorem le_zero (a : ℕ) : le 0 a := ⟨a, (Nat.zero_add a).symm⟩
+
+theorem le_succ (a : ℕ) : le a (a + 1) := ⟨1, rfl⟩
+theorem succ_ne_self (a : ℕ) : a + 1 ≠ a := by
+  induction a with
+  | zero => exact Nat.succ_ne_zero 0
+  | succ a ih =>
+    intro h
+    rw [Nat.succ_add] at h
+    exact ih (Nat.succ.inj h)
+
+theorem lt_succ_self (a : ℕ) : lt a (a + 1) :=
+  ⟨le_succ a, fun h => succ_ne_self a h.symm⟩
+theorem lt_iff_succ_le (a b : ℕ) : lt a b ↔ le (a + 1) b := by
+  constructor
+  · rintro ⟨⟨d, hd⟩, hne⟩
+    cases d with
+    | zero =>
+      rw [Nat.add_zero] at hd
+      exact False.elim (hne hd.symm)
+    | succ d =>
+      refine ⟨d, ?_⟩
+      rw [hd, Nat.add_succ, Nat.succ_add]
+  · rintro ⟨d, hd⟩
+    constructor
+    · refine ⟨d + 1, ?_⟩
+      rw [hd, Nat.succ_add, Nat.add_succ]
+    · intro h
+      have h' : a + 0 = a + (1 + d) := by
+        calc
+          a + 0 = a := Nat.add_zero a
+          _ = b := h
+          _ = (a + 1) + d := hd
+          _ = a + (1 + d) := add_assoc a 1 d
+      have h1 : 0 = 1 + d := add_cancel_left a 0 (1 + d) h'
+      have h2 : 1 + d = d + 1 := add_comm 1 d
+      rw [h2] at h1
+      exact Nat.succ_ne_zero d h1.symm
+theorem strong_induction (m0 : ℕ) (P : ℕ → Prop)
+    (h : ∀ m, le m0 m → (∀ m', le m0 m' → lt m' m → P m') → P m) :
+    ∀ m, le m0 m → P m := by
+  have hQ : ∀ n, ∀ m, le m0 m → lt m n → P m := by
+    intro n
+    induction n with
+    | zero =>
+      intro m _ hlt
+      obtain ⟨d, hd⟩ := hlt.1
+      cases m with
+      | zero => exact False.elim (hlt.2 rfl)
+      | succ m =>
+        rw [Nat.succ_add] at hd
+        exact False.elim (Nat.succ_ne_zero (m + d) hd.symm)
+    | succ n ih =>
+      intro m hm hlt
+      have hle : le (m + 1) (n + 1) := (lt_iff_succ_le m (n + 1)).1 hlt
+      obtain ⟨d, hd⟩ := hle
+      have hmn : le m n := by
+        refine ⟨d, ?_⟩
+        rw [Nat.succ_add] at hd
+        exact Nat.succ.inj hd
+      by_cases heq : m = n
+      · subst heq
+        exact h m hm (fun m' hm' hlt' => ih m' hm' hlt')
+      · exact ih m hm ⟨hmn, heq⟩
+  intro m hm
+  exact hQ (m + 1) m hm (lt_succ_self m)
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+Define $Q(n)$ to be the statement that $P(m)$ is true for all natural
+numbers $m$ with $m_0\le m<n$. When $n\le m_0$, there is no such $m$, so
+$Q(n)$ is true without further check.
+
+We show $Q(n)$ for all $n$ by ordinary induction. The base case $Q(0)$ is
+true. Suppose that $Q(n)$ holds. If $n<m_0$, then $Q(n+1)$ holds by the
+same remark. If $n\ge m_0$, then $Q(n)$ gives $P(m)$ for all
+$m_0\le m<n$. The hypothesis with $m=n$ then gives $P(n)$. Together with
+$Q(n)$, this gives $Q(n+1)$. The induction is closed.
+
+Now let $m\ge m_0$. The statement $Q(m+1)$ includes the case $m'=m$, so
+$P(m)$ is true.
+\end{proof}
+
+\begin{remark}\label{rem:2.2.15}
+In applications we usually use this principle with $m_0=0$ or $m_0=1$.
+\end{remark}
+
+\subsection*{Exercises}
+\setcounter{exercise}{0}
+
+\begin{exercise}\label{exr:2.2.1}
+Prove Proposition~\ref{prop:2.2.5}. (Hint: fix two of the variables and
+use induction on the third.)
+\end{exercise}
+
+\begin{exercise}\label{exr:2.2.2}
+Prove Lemma~\ref{lem:2.2.10}. (Hint: use induction. The induction
+hypothesis is not used, and the argument is still valid.)
+\end{exercise}
+
+\begin{exercise}\label{exr:2.2.3}
+Prove Proposition~\ref{prop:2.2.12}. (Hint: you will need many of the
+preceding propositions, corollaries and lemmas.)
+\end{exercise}
+
+\begin{exercise}\label{exr:2.2.4}
+Justify these three statements in the proof of
+Proposition~\ref{prop:2.2.13}: $0\le b$ for all $b$; if $a>b$ then
+$a{++}>b$; and if $a=b$ then $a{++}>b$.
+\end{exercise}
+
+\begin{exercise}\label{exr:2.2.5}
+Prove Proposition~\ref{prop:2.2.14}. (Hint: define $Q(n)$ to be the
+statement that $P(m)$ is true for all $m_0\le m<n$. Note that $Q(n)$ is
+true without further check when $n\le m_0$.)
+\end{exercise}
+
+\begin{exercise}\label{exr:2.2.6}
+Let $n$ be a natural number, and let $P(m)$ be a property of the natural
+numbers such that $P(m{++})$ implies $P(m)$. Suppose that $P(n)$ is true.
+Prove that $P(m)$ is true for all natural numbers $m\le n$. This is the
+principle of backwards induction. (Hint: apply induction to the variable
+$n$.)
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter2.backwards_induction}
+\leancaption{Lean proof of Exercise 2.2.6 (backwards induction)}
+\begin{leancode}
+-- Lean proof of Exercise 2.2.6 (backwards induction).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+theorem backwards_induction (P : ℕ → Prop)
+    (hstep : ∀ m, P (m + 1) → P m) :
+    ∀ n, P n → ∀ m, le m n → P m := by
+  intro n
+  induction n with
+  | zero =>
+    intro hn m hmn
+    obtain ⟨d, hd⟩ := hmn
+    cases m with
+    | zero => exact hn
+    | succ m =>
+      rw [Nat.succ_add] at hd
+      exact False.elim (Nat.succ_ne_zero (m + d) hd.symm)
+  | succ n ih =>
+    intro hn m hmn
+    obtain ⟨d, hd⟩ := hmn
+    cases d with
+    | zero =>
+      rw [Nat.add_zero] at hd
+      cases hd
+      exact hn
+    | succ d =>
+      rw [Nat.add_succ] at hd
+      have hle : le m n := ⟨d, Nat.succ.inj hd⟩
+      exact ih (hstep n hn) m hle
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{exercise}\label{exr:2.2.7}
+Let $n$ be a natural number, and let $P(m)$ be a property of the natural
+numbers such that $P(m)$ implies $P(m{++})$. Show that if $P(n)$ is true,
+then $P(m)$ is true for all $m\ge n$. This is the principle of induction
+starting from the base case $n$.
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter2.induction_from_base}
+\leancaption{Lean proof of Exercise 2.2.7 (induction from a base case)}
+\begin{leancode}
+-- Lean proof of Exercise 2.2.7 (induction from a base case).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+theorem induction_from_base (P : ℕ → Prop) (n : ℕ) (hn : P n)
+    (hstep : ∀ m, P m → P (m + 1)) : ∀ m, le n m → P m := by
+  have hk : ∀ k, P (n + k) := by
+    intro k
+    induction k with
+    | zero => rw [Nat.add_zero]; exact hn
+    | succ k ih => rw [Nat.add_succ]; exact hstep (n + k) ih
+  intro m hm
+  obtain ⟨d, hd⟩ := hm
+  rw [hd]
+  exact hk d
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\section{Multiplication}\label{sec:2.3}
+
+We have proved the basic facts about addition and order. From now on we
+may use the familiar rules of algebra for addition and order without
+further comment. For example, we may write $a+b+c=c+b+a$ without
+justification. Now we introduce multiplication. Addition repeats the
+successor, and multiplication repeats addition.
+
+To multiply $3$ by $5$ in our convention, we add three copies of $5$:
+$5+5+5=15$. More generally, the product $n\times m$ adds $m$ to itself
+$n$ times.
+
+\begin{definition}[Multiplication of natural numbers]\label{def:2.3.1}
+Let $m$ be a natural number. To multiply zero by $m$, we define
+$0\times m:=0$. Suppose that $n\times m$ has been defined.
+Then we define
+\[
+  (n{++})\times m := (n\times m)+m.
+\]
+\end{definition}
+
+For example, $0\times m=0$, $1\times m=0+m=m$, and
+$2\times m=(0+m)+m=m+m$. Thus $2\times 3=3+3=6$. Induction shows that the
+product of two natural numbers is a natural number.
+
+\begin{lemma}[Multiplication is commutative]\label{lem:2.3.2}
+Let $n$ and $m$ be natural numbers. Then $n\times m=m\times n$.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter2.mul_comm}
+\leancaption{Lean proof of Lemma 2.3.2 (multiplication is commutative)}
+\begin{leancode}
+-- Lean proof of Lemma 2.3.2 (multiplication is commutative).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem mul_comm (n m : ℕ) : n * m = m * n := by
+  induction n with
+  | zero => rw [Nat.zero_mul, Nat.mul_zero]
+  | succ n ih => rw [Nat.succ_mul, Nat.mul_succ, ih]
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We first note two facts. First, $n\times 0=0$ for every $n$. This holds
+for $n=0$ by definition. If it holds for $n$, then
+$(n{++})\times 0=(n\times 0)+0=n\times 0=0$. Second,
+$n\times(m{++})=(n\times m)+n$ for all $n,m$. For $n=0$, both sides equal
+$0$. If it holds for $n$, then
+\begin{gather*}
+  (n{++})\times(m{++})
+  = (n\times(m{++}))+(m{++})
+  = (n\times m+n)+(m+1) \\
+  = (n\times m+m)+(n+1)
+  = (n{++})\times m+(n{++}).
+\end{gather*}
+Now we prove commutativity by induction on $n$, keeping $m$ fixed. For
+$n=0$, we have $0\times m=0=m\times 0$ by the first fact. Suppose that
+$n\times m=m\times n$. Then
+\[
+  (n{++})\times m
+  = (n\times m)+m
+  = (m\times n)+m
+  = m\times(n{++})
+\]
+by the induction hypothesis and the second fact. This closes the
+induction.
+\end{proof}
+
+We write $n\times m$ as $nm$. Multiplication has priority over
+addition. So $ab+c$ means $(a\times b)+c$ and not $a\times(b+c)$.
+
+\begin{lemma}[Natural numbers have no zero divisors]\label{lem:2.3.3}
+Let $n$ and $m$ be natural numbers. Then $n\times m=0$ if and only if
+$n=0$ or $m=0$. In particular, if $n$ and $m$ are both positive, then
+$nm$ is positive.
+\end{lemma}
+
+\lean{AnalysisIBook.Chapter2.mul_eq_zero}
+\leancaption{Lean proof of Lemma 2.3.3 (natural numbers have no zero divisors)}
+\begin{leancode}
+-- Lean proof of Lemma 2.3.3 (natural numbers have no zero divisors).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_eq_zero (a b : ℕ) (h : a + b = 0) : a = 0 ∧ b = 0 := by
+  cases a with
+  | zero =>
+    rw [Nat.zero_add] at h
+    exact ⟨rfl, h⟩
+  | succ a =>
+    rw [Nat.succ_add] at h
+    exact False.elim (Nat.succ_ne_zero (a + b) h)
+theorem mul_eq_zero (n m : ℕ) : n * m = 0 ↔ n = 0 ∨ m = 0 := by
+  constructor
+  · intro h
+    cases n with
+    | zero => exact Or.inl rfl
+    | succ n =>
+      have h' : n * m + m = 0 := by
+        rw [← Nat.succ_mul]
+        exact h
+      exact Or.inr (add_eq_zero (n * m) m h').2
+  · intro h
+    cases h with
+    | inl hn => rw [hn]; exact Nat.zero_mul m
+    | inr hm => rw [hm]; exact Nat.mul_zero n
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter2.mul_pos}
+\leancaption{Lean proof of Lemma 2.3.3 (a product of positive numbers is positive)}
+\begin{leancode}
+-- Lean proof of Lemma 2.3.3 (a product of positive numbers is positive).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+theorem add_eq_zero (a b : ℕ) (h : a + b = 0) : a = 0 ∧ b = 0 := by
+  cases a with
+  | zero =>
+    rw [Nat.zero_add] at h
+    exact ⟨rfl, h⟩
+  | succ a =>
+    rw [Nat.succ_add] at h
+    exact False.elim (Nat.succ_ne_zero (a + b) h)
+theorem mul_eq_zero (n m : ℕ) : n * m = 0 ↔ n = 0 ∨ m = 0 := by
+  constructor
+  · intro h
+    cases n with
+    | zero => exact Or.inl rfl
+    | succ n =>
+      have h' : n * m + m = 0 := by
+        rw [← Nat.succ_mul]
+        exact h
+      exact Or.inr (add_eq_zero (n * m) m h').2
+  · intro h
+    cases h with
+    | inl hn => rw [hn]; exact Nat.zero_mul m
+    | inr hm => rw [hm]; exact Nat.mul_zero n
+theorem mul_pos (n m : ℕ) (hn : IsPositive n) (hm : IsPositive m) :
+    IsPositive (n * m) := by
+  intro h
+  cases (mul_eq_zero n m).1 h with
+  | inl hn0 => exact hn hn0
+  | inr hm0 => exact hm hm0
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We prove the second statement first. Suppose that $n$ and $m$ are
+positive. We show that $nm$ is positive by induction on $n$. Since $n$ is
+positive, $n\neq 0$, so $n=k{++}$ for some $k$ by
+Lemma~\ref{lem:2.2.10}. Then
+$nm=(k{++})\times m=k\times m+m$. The number $m$ is positive, so
+Proposition~\ref{prop:2.2.8} and commutativity show that $k\times m+m$ is
+positive. Thus $nm\neq 0$.
+
+Now suppose that $nm=0$. If $n=0$ or $m=0$, the claim holds. If neither is
+zero, then both are positive, and the first part shows that $nm$ is
+positive. This contradicts $nm=0$. Conversely, if $n=0$, then
+$0\times m=0$; if $m=0$, then $n\times 0=0$ by the first fact in the proof
+of Lemma~\ref{lem:2.3.2}.
+\end{proof}
+
+\begin{proposition}[Distributive law]\label{prop:2.3.4}
+For any natural numbers $a,b,c$, we have $a(b+c)=ab+ac$ and
+$(b+c)a=ba+ca$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.mul_add}
+\leancaption{Lean proof of Proposition 2.3.4 (right distributive law)}
+\begin{leancode}
+-- Lean proof of Proposition 2.3.4 (right distributive law).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem mul_add (a b c : ℕ) : a * (b + c) = a * b + a * c := by
+  induction c with
+  | zero => rw [Nat.add_zero, Nat.mul_zero, Nat.add_zero]
+  | succ c ih =>
+    rw [Nat.add_succ, Nat.mul_succ, ih, Nat.mul_succ, Nat.add_assoc]
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\lean{AnalysisIBook.Chapter2.add_mul}
+\leancaption{Lean proof of Proposition 2.3.4 (left distributive law)}
+\begin{leancode}
+-- Lean proof of Proposition 2.3.4 (left distributive law).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem mul_comm (n m : ℕ) : n * m = m * n := by
+  induction n with
+  | zero => rw [Nat.zero_mul, Nat.mul_zero]
+  | succ n ih => rw [Nat.succ_mul, Nat.mul_succ, ih]
+theorem mul_add (a b c : ℕ) : a * (b + c) = a * b + a * c := by
+  induction c with
+  | zero => rw [Nat.add_zero, Nat.mul_zero, Nat.add_zero]
+  | succ c ih =>
+    rw [Nat.add_succ, Nat.mul_succ, ih, Nat.mul_succ, Nat.add_assoc]
+theorem add_mul (a b c : ℕ) : (a + b) * c = a * c + b * c := by
+  rw [mul_comm (a + b) c, mul_comm a c, mul_comm b c, mul_add]
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+By commutativity of multiplication, the second identity follows from the
+first. We prove $a(b+c)=ab+ac$ by induction on $c$, keeping $a$ and $b$
+fixed. For the base case $c=0$, the left side is $a(b+0)=ab$. The right
+side is $ab+a0=ab+0=ab$. Now suppose that $a(b+c)=ab+ac$. Then
+\[
+  a(b+(c++))
+  = a((b+c){++})
+  = a(b+c)+a
+  = (ab+ac)+a
+  = ab+(ac+a)
+  = ab+a(c++)
+\]
+by the second fact in the proof of Lemma~\ref{lem:2.3.2}, the induction
+hypothesis and associativity of addition. This closes the induction.
+\end{proof}
+
+\begin{proposition}[Multiplication is associative]\label{prop:2.3.5}
+For any natural numbers $a,b,c$, we have $(a\times b)\times c
+=a\times(b\times c)$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.mul_assoc}
+\leancaption{Lean proof of Proposition 2.3.5 (multiplication is associative)}
+\begin{leancode}
+-- Lean proof of Proposition 2.3.5 (multiplication is associative).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem mul_assoc (a b c : ℕ) : a * b * c = a * (b * c) := by
+  induction c with
+  | zero => rw [Nat.mul_zero, Nat.mul_zero, Nat.mul_zero]
+  | succ c ih =>
+    rw [Nat.mul_succ, ih, Nat.mul_succ, Nat.mul_add]
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We fix $a$ and $b$ and use induction on $c$. For the base case $c=0$, both sides
+equal $0$ by the first fact in the proof of Lemma~\ref{lem:2.3.2}. Suppose
+that $(ab)c=a(bc)$. Then
+\[
+  (ab)(c++)
+  = (ab)c+ab
+  = a(bc)+ab
+  = a(bc+b)
+  = a(b(c++))
+\]
+by the second fact in the proof of Lemma~\ref{lem:2.3.2}, the induction
+hypothesis and the distributive law. This closes the induction.
+\end{proof}
+
+\begin{proposition}[Multiplication preserves order]\label{prop:2.3.6}
+If $a,b$ are natural numbers such that $a<b$, and $c$ is positive, then
+$ac<bc$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.mul_lt_mul_right}
+\leancaption{Lean proof of Proposition 2.3.6 (multiplication preserves order)}
+\begin{leancode}
+-- Lean proof of Proposition 2.3.6 (multiplication preserves order).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem add_cancel_left (a b c : ℕ) (h : a + b = a + c) : b = c := by
+  induction a with
+  | zero =>
+    rw [Nat.zero_add, Nat.zero_add] at h
+    exact h
+  | succ a ih =>
+    rw [Nat.succ_add, Nat.succ_add] at h
+    exact ih (Nat.succ.inj h)
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+theorem add_eq_zero (a b : ℕ) (h : a + b = 0) : a = 0 ∧ b = 0 := by
+  cases a with
+  | zero =>
+    rw [Nat.zero_add] at h
+    exact ⟨rfl, h⟩
+  | succ a =>
+    rw [Nat.succ_add] at h
+    exact False.elim (Nat.succ_ne_zero (a + b) h)
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+theorem lt_iff_exists_pos (a b : ℕ) :
+    lt a b ↔ ∃ d, IsPositive d ∧ b = a + d := by
+  constructor
+  · rintro ⟨⟨d, hd⟩, hne⟩
+    refine ⟨d, ?_, hd⟩
+    intro hd0
+    apply hne
+    rw [hd, hd0, Nat.add_zero]
+  · rintro ⟨d, hpos, hd⟩
+    constructor
+    · exact ⟨d, hd⟩
+    · intro h
+      have h' : a + 0 = a + d := by
+        calc
+          a + 0 = a := Nat.add_zero a
+          _ = b := h
+          _ = a + d := hd
+      exact hpos (add_cancel_left a 0 d h').symm
+theorem mul_comm (n m : ℕ) : n * m = m * n := by
+  induction n with
+  | zero => rw [Nat.zero_mul, Nat.mul_zero]
+  | succ n ih => rw [Nat.succ_mul, Nat.mul_succ, ih]
+theorem mul_eq_zero (n m : ℕ) : n * m = 0 ↔ n = 0 ∨ m = 0 := by
+  constructor
+  · intro h
+    cases n with
+    | zero => exact Or.inl rfl
+    | succ n =>
+      have h' : n * m + m = 0 := by
+        rw [← Nat.succ_mul]
+        exact h
+      exact Or.inr (add_eq_zero (n * m) m h').2
+  · intro h
+    cases h with
+    | inl hn => rw [hn]; exact Nat.zero_mul m
+    | inr hm => rw [hm]; exact Nat.mul_zero n
+theorem mul_add (a b c : ℕ) : a * (b + c) = a * b + a * c := by
+  induction c with
+  | zero => rw [Nat.add_zero, Nat.mul_zero, Nat.add_zero]
+  | succ c ih =>
+    rw [Nat.add_succ, Nat.mul_succ, ih, Nat.mul_succ, Nat.add_assoc]
+theorem add_mul (a b c : ℕ) : (a + b) * c = a * c + b * c := by
+  rw [mul_comm (a + b) c, mul_comm a c, mul_comm b c, mul_add]
+theorem mul_pos (n m : ℕ) (hn : IsPositive n) (hm : IsPositive m) :
+    IsPositive (n * m) := by
+  intro h
+  cases (mul_eq_zero n m).1 h with
+  | inl hn0 => exact hn hn0
+  | inr hm0 => exact hm hm0
+
+theorem mul_lt_mul_right (a b c : ℕ) (hab : lt a b) (hc : IsPositive c) :
+    lt (a * c) (b * c) := by
+  obtain ⟨d, hdpos, hbd⟩ := (lt_iff_exists_pos a b).1 hab
+  have hbc : b * c = a * c + d * c := by
+    rw [hbd, add_mul]
+  constructor
+  · exact ⟨d * c, hbc⟩
+  · intro heq
+    have hz : d * c = 0 := by
+      apply add_cancel_left (a * c) (d * c) 0
+      rw [Nat.add_zero, ← hbc]
+      exact heq.symm
+    exact mul_pos d c hdpos hc hz
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+Since $a<b$, Proposition~\ref{prop:2.2.12}(f) gives $b=a+d$ for some
+positive number $d$. Multiplying by $c$ and using the distributive law
+gives
+\[
+  bc=(a+d)c=ac+dc.
+\]
+By Lemma~\ref{lem:2.3.3}, the number $dc$ is positive. So $ac<bc$ by
+Proposition~\ref{prop:2.2.12}(f).
+\end{proof}
+
+\begin{corollary}[Cancellation law]\label{cor:2.3.7}
+Let $a,b,c$ be natural numbers such that $ac=bc$ and $c$ is not zero. Then
+$a=b$.
+\end{corollary}
+
+\lean{AnalysisIBook.Chapter2.mul_cancel_right}
+\leancaption{Lean proof of Corollary 2.3.7 (cancellation law for multiplication)}
+\begin{leancode}
+-- Lean proof of Corollary 2.3.7 (cancellation law for multiplication).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem mul_cancel_right (a b c : ℕ) (h : a * c = b * c)
+    (hc : c ≠ 0) : a = b := by
+  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hc) h
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+By Proposition~\ref{prop:2.2.13}, there are three cases: $a<b$, $a=b$, or
+$a>b$. Suppose that $a<b$. Then Proposition~\ref{prop:2.3.6} gives
+$ac<bc$, which contradicts $ac=bc$. Similarly, if $a>b$, then $bc<ac$,
+again a contradiction. So only $a=b$ remains.
+\end{proof}
+
+\begin{remark}\label{rem:2.3.8}
+Proposition~\ref{prop:2.2.6} allows virtual subtraction, which will lead
+to genuine subtraction. In the same way, this corollary gives virtual
+division, which we need for genuine division later.
+\end{remark}
+
+With these propositions we can derive all the familiar rules of algebra
+for addition and multiplication. For example, see Exercise~\ref{exr:2.3.4}.
+The successor operation now becomes less important. We still have
+$n{++}=n+1$.
+
+\begin{proposition}[Euclid's division lemma]\label{prop:2.3.9}
+Let $n$ be a natural number, and let $q$ be a positive number. Then there
+exist natural numbers $m$ and $r$ such that $0\le r<q$ and $n=mq+r$.
+\end{proposition}
+
+\lean{AnalysisIBook.Chapter2.euclid_div}
+\leancaption{Lean proof of Proposition 2.3.9 (Euclid's division lemma)}
+\begin{leancode}
+-- Lean proof of Proposition 2.3.9 (Euclid's division lemma).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def IsPositive (n : ℕ) : Prop := n ≠ 0
+
+def le (m n : ℕ) : Prop := ∃ a, n = m + a
+
+def lt (m n : ℕ) : Prop := le m n ∧ m ≠ n
+
+theorem euclid_div (n q : ℕ) (hq : IsPositive q) :
+    ∃ m r, lt r q ∧ n = m * q + r := by
+  have hqpos : 0 < q := Nat.pos_of_ne_zero hq
+  have hlt : n % q < q := Nat.mod_lt n hqpos
+  refine ⟨n / q, n % q, ?_, ?_⟩
+  · constructor
+    · refine ⟨q - n % q, ?_⟩
+      exact (Nat.add_sub_of_le (Nat.le_of_lt hlt)).symm
+    · exact Nat.ne_of_lt hlt
+  · rw [Nat.mul_comm]
+    exact (Nat.div_add_mod n q).symm
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{proof}
+We fix $q$ and use induction on $n$. For the base case $n=0$, take $m=0$ and
+$r=0$. Then $0=0\cdot q+0$, and $0\le 0<q$ because $q$ is positive. Now
+suppose that $n=mq+r$ with $0\le r<q$. Then $n{++}=mq+(r{++})$. Since
+$r<q$, Proposition~\ref{prop:2.2.12}(e) gives $r{++}\le q$. If
+$r{++}<q$, then we take the same $m$ and the remainder $r{++}$. If
+$r{++}=q$, then $n{++}=mq+q=(m+1)q$, so we take $m+1$ and remainder $0$.
+This closes the induction.
+\end{proof}
+
+\begin{remark}\label{rem:2.3.10}
+In other words, we can divide a natural number $n$ by a positive number
+$q$ to obtain a quotient $m$ and a remainder $r$ with $r<q$. This
+algorithm is the start of number theory. That subject is important, but it
+lies beyond this book.
+\end{remark}
+
+Just as addition defines multiplication, multiplication defines powers.
+
+\begin{definition}[Exponentiation for natural numbers]\label{def:2.3.11}
+Let $m$ be a natural number. To raise $m$ to the power $0$, we define
+$m^0:=1$. In particular, we define $0^0:=1$. Suppose recursively that
+$m^n$ has been defined for some natural number $n$. Then we define
+\[
+  m^{n{++}} := m^n\times m.
+\]
+\end{definition}
+
+\lean{AnalysisIBook.Chapter2.natPow}
+\leancaption{Lean definition: exponentiation of natural numbers}
+\begin{leancode}
+-- Lean definition: exponentiation of natural numbers.
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def natPow (m : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | n + 1 => natPow m n * m
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{example}\label{ex:2.3.12}
+For any natural number $x$, we have
+\[
+  x^1=x^0\times x=1\times x=x,
+  \qquad x^2=x^1\times x=x\times x,
+\]
+and $x^3=x^2\times x=x\times x\times x$. In general,
+$m^{n{++}}=m^n\times m$ defines $m^n$ for all natural numbers $n$.
+\end{example}
+
+\lean{AnalysisIBook.Chapter2.pow_examples}
+\leancaption{Lean example: powers of a natural number (Examples 2.3.12)}
+\begin{leancode}
+-- Lean example: powers of a natural number (Examples 2.3.12).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+def natPow (m : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | n + 1 => natPow m n * m
+
+theorem pow_examples (x : ℕ) :
+    natPow x 1 = x ∧ natPow x 2 = x * x ∧
+    natPow x 3 = x * x * x := by
+  have h1 : natPow x 1 = x := by
+    show 1 * x = x
+    exact Nat.one_mul x
+  have h2 : natPow x 2 = x * x := by
+    show natPow x 1 * x = x * x
+    rw [h1]
+  refine ⟨h1, h2, ?_⟩
+  show natPow x 2 * x = x * x * x
+  rw [h2]
+
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+We do not develop the theory of powers deeply here. We return to it after
+we define the integers and rational numbers. In particular, see
+Proposition 4.3.10 of \cite{analysis-i}.
+
+\subsection*{Exercises}
+\setcounter{exercise}{0}
+
+\begin{exercise}\label{exr:2.3.1}
+Prove Lemma~\ref{lem:2.3.2}. (Hint: modify the proofs of
+Lemmas~\ref{lem:2.2.2} and~\ref{lem:2.2.3} and
+Proposition~\ref{prop:2.2.4}.)
+\end{exercise}
+
+\begin{exercise}\label{exr:2.3.2}
+Prove Lemma~\ref{lem:2.3.3}. (Hint: prove the second statement first.)
+\end{exercise}
+
+\begin{exercise}\label{exr:2.3.3}
+Prove Proposition~\ref{prop:2.3.5}. (Hint: modify the proof of
+Proposition~\ref{prop:2.2.5} and use the distributive law.)
+\end{exercise}
+
+\begin{exercise}\label{exr:2.3.4}
+Prove the identity $(a+b)^2=a^2+2ab+b^2$ for all natural numbers $a$ and
+$b$.
+\end{exercise}
+
+\lean{AnalysisIBook.Chapter2.sq_expansion}
+\leancaption{Lean proof of Exercise 2.3.4 (square of a sum)}
+\begin{leancode}
+-- Lean proof of Exercise 2.3.4 (square of a sum).
+import Mathlib
+
+namespace AnalysisIBook.Chapter2
+
+theorem sq_expansion (a b : ℕ) :
+    (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by
+  ring
+
+end AnalysisIBook.Chapter2
+\end{leancode}
+
+\begin{exercise}\label{exr:2.3.5}
+Prove Proposition~\ref{prop:2.3.9}. (Hint: fix $q$ and use induction on $n$.)
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{enumerate}
+  \item \textbf{Exercise~2.2.1.} Fix $a$ and $b$ and use induction on $c$.
+        The base case $c=0$ follows from Lemma~\ref{lem:2.2.2}. For the
+        step, use Lemma~\ref{lem:2.2.3} twice and the induction
+        hypothesis, as in the proof of Proposition~\ref{prop:2.2.5}.
+  \item \textbf{Exercise~2.2.2.} Induct on $a$ to show that every
+        natural number is either $0$ or a successor. Since $a$ is
+        positive, $a=b{++}$ for some $b$. Axiom~\ref{ax:2.4} gives
+        uniqueness.
+  \item \textbf{Exercise~2.2.4.} For $0\le b$, write $b=0+b$. If
+        $a>b$, write $a=b+d$ with $d$ positive, and then
+        $a{++}=b+(d+1)$. If $a=b$, then $a{++}=b+1$ with $1$ positive.
+        Both use Proposition~\ref{prop:2.2.12}(f).
+  \item \textbf{Exercise~2.2.6.} Apply induction on $n$. For the step,
+        use the hypothesis $P(m{++})\Rightarrow P(m)$ at $m=n$. The
+        base case $n=0$ is immediate.
+  \item \textbf{Exercise~2.3.1.} First prove $n\times 0=0$ and
+        $n\times(m{++})=n\times m+n$ by induction on $n$. Then use
+        induction on $n$ and the same rearrangement as in
+        Proposition~\ref{prop:2.2.4}.
+  \item \textbf{Exercise~2.3.4.} Expand using the distributive law:
+        $(a+b)^2=(a+b)(a+b)=a(a+b)+b(a+b)=a^2+ab+ba+b^2$. Now use
+        commutativity $ab=ba$ and associativity of addition. The result
+        is $a^2+2ab+b^2$.
+\end{enumerate}

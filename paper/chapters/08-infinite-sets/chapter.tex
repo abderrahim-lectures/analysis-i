@@ -1,0 +1,2015 @@
+\chapter{Infinite Sets}
+\label{chap:8}
+
+\newtheorem{axiom}{Axiom}[chapter]
+\renewcommand{\theexercise}{\thechapter.\arabic{section}.\arabic{exercise}}
+
+The previous chapter studied sums and limits. We now compare the sizes of
+infinite sets. The natural numbers and the positive integers are both
+infinite. The map $f(n)=n+1$ is a bijection from $\mathbb{N}$ to
+$\mathbb{N}\setminus\{0\}$. So a proper subset of $\mathbb{N}$ can have the
+same size as $\mathbb{N}$. Infinite sets behave in a new way here. This
+chapter follows \cite[Chapter 8]{analysis-i}.
+
+\section{Countability}
+\label{sec:8.1}
+\setcounter{exercise}{0}
+
+First look at some examples. The even natural numbers are
+$0,2,4,6,\dots$, and the map $n\mapsto2n$ is a bijection from $\mathbb{N}$ to
+this set. So the even natural numbers have the same size as $\mathbb{N}$.
+The positive integers also have the same size as $\mathbb{N}$, because
+$n\mapsto n+1$ is a bijection. We now separate two kinds of infinite sets.
+
+\begin{definition}[Countable sets]
+\label{def:8.1.1}
+A set $X$ is said to be countably infinite (or just countable) if it has the
+same size as the natural numbers $\mathbb{N}$. A set $X$ is said to be at most
+countable if it is either countable or finite. We say that a set is
+uncountable if it is infinite but not countable.
+\end{definition}
+
+The Lean companion uses Mathlib's class \texttt{Countable} for at most
+countable sets. The next theorem shows that this agrees with
+Definition~\ref{def:8.1.1}. It also defines the other two notions.
+
+\lean{AnalysisIBook.Chapter8.CountablyInfinite}
+\leancaption{Lean definition: a countably infinite set (Definition~\ref{def:8.1.1})}
+\begin{leancode}
+-- Lean definition: a countably infinite set (Definition 8.1.1).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+\lean{AnalysisIBook.Chapter8.AtMostCountable}
+\leancaption{Lean definition: an at most countable set (Definition~\ref{def:8.1.1})}
+\begin{leancode}
+-- Lean definition: an at most countable set (Definition 8.1.1).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+\lean{AnalysisIBook.Chapter8.IsUncountable}
+\leancaption{Lean definition: an uncountable set (Definition~\ref{def:8.1.1})}
+\begin{leancode}
+-- Lean definition: an uncountable set (Definition 8.1.1).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+def IsUncountable (X : Type*) : Prop := Infinite X ∧ ¬ CountablyInfinite X
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+\lean{AnalysisIBook.Chapter8.atMostCountable_iff_finite_or_countablyInfinite}
+\leancaption{Lean proof: countable sets in Mathlib (Definition~\ref{def:8.1.1})}
+\begin{leancode}
+-- Lean proof: countable sets in Mathlib (Definition 8.1.1).
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem infinite_subset_nat_equiv {X : Set ℕ} (hX : X.Infinite) :
+    Nonempty (ℕ ≃ X) := by
+  classical
+  let p : ℕ → Prop := fun n => n ∈ X
+  have hp : (Set.ofPred p).Infinite := hX
+  have hmem : ∀ k : ℕ, p (Nat.nth p k) := by
+    intro k
+    exact Nat.nth_mem k (fun hf => (hp hf).elim)
+  let f : ℕ → X := fun k => ⟨Nat.nth p k, hmem k⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      exact Nat.nth_injective hp (congrArg Subtype.val hab)
+    · intro x
+      refine ⟨Nat.count p x.1, ?_⟩
+      exact Subtype.ext (Nat.nth_count x.2)
+  exact ⟨Equiv.ofBijective f hf⟩
+
+theorem atMostCountable_iff_finite_or_countablyInfinite (X : Type*) :
+    AtMostCountable X ↔ Finite X ∨ CountablyInfinite X := by
+  constructor
+  · intro hc
+    have : Countable X := hc
+    by_cases hfin : Finite X
+    · exact Or.inl hfin
+    · right
+      have : Infinite X := Infinite.mk hfin
+      have : Nonempty X := Infinite.nonempty X
+      obtain ⟨f, hf⟩ := exists_surjective_nat X
+      classical
+      let g : X → ℕ := fun x => Nat.find (hf x)
+      have hg : Function.Injective g := by
+        intro x y hxy
+        have hx : f (g x) = x := Nat.find_spec (hf x)
+        have hy : f (g y) = y := Nat.find_spec (hf y)
+        calc
+          x = f (g x) := hx.symm
+          _ = f (g y) := by rw [hxy]
+          _ = y := hy
+      let e : X ≃ Set.range g := Equiv.ofInjective g hg
+      have hrange : (Set.range g).Infinite := by
+        intro hfinr
+        exact (not_finite_iff_infinite.mpr (inferInstance : Infinite X))
+          (e.symm.finite_iff.mp hfinr)
+      obtain ⟨e'⟩ := infinite_subset_nat_equiv hrange
+      exact ⟨e'.trans e.symm⟩
+  · rintro (hfin | hne)
+    · have : Finite X := hfin
+      exact (inferInstance : Countable X)
+    · obtain ⟨e⟩ := hne
+      exact Countable.mk ⟨e.symm, e.symm.injective⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+\lean{AnalysisIBook.Chapter8.countablyInfinite_of_countable_of_infinite}
+\leancaption{Lean lemma: an infinite countable type is countably infinite}
+\begin{leancode}
+-- Lean lemma: an infinite countable type is countably infinite.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem infinite_subset_nat_equiv {X : Set ℕ} (hX : X.Infinite) :
+    Nonempty (ℕ ≃ X) := by
+  classical
+  let p : ℕ → Prop := fun n => n ∈ X
+  have hp : (Set.ofPred p).Infinite := hX
+  have hmem : ∀ k : ℕ, p (Nat.nth p k) := by
+    intro k
+    exact Nat.nth_mem k (fun hf => (hp hf).elim)
+  let f : ℕ → X := fun k => ⟨Nat.nth p k, hmem k⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      exact Nat.nth_injective hp (congrArg Subtype.val hab)
+    · intro x
+      refine ⟨Nat.count p x.1, ?_⟩
+      exact Subtype.ext (Nat.nth_count x.2)
+  exact ⟨Equiv.ofBijective f hf⟩
+
+theorem atMostCountable_iff_finite_or_countablyInfinite (X : Type*) :
+    AtMostCountable X ↔ Finite X ∨ CountablyInfinite X := by
+  constructor
+  · intro hc
+    have : Countable X := hc
+    by_cases hfin : Finite X
+    · exact Or.inl hfin
+    · right
+      have : Infinite X := Infinite.mk hfin
+      have : Nonempty X := Infinite.nonempty X
+      obtain ⟨f, hf⟩ := exists_surjective_nat X
+      classical
+      let g : X → ℕ := fun x => Nat.find (hf x)
+      have hg : Function.Injective g := by
+        intro x y hxy
+        have hx : f (g x) = x := Nat.find_spec (hf x)
+        have hy : f (g y) = y := Nat.find_spec (hf y)
+        calc
+          x = f (g x) := hx.symm
+          _ = f (g y) := by rw [hxy]
+          _ = y := hy
+      let e : X ≃ Set.range g := Equiv.ofInjective g hg
+      have hrange : (Set.range g).Infinite := by
+        intro hfinr
+        exact (not_finite_iff_infinite.mpr (inferInstance : Infinite X))
+          (e.symm.finite_iff.mp hfinr)
+      obtain ⟨e'⟩ := infinite_subset_nat_equiv hrange
+      exact ⟨e'.trans e.symm⟩
+  · rintro (hfin | hne)
+    · have : Finite X := hfin
+      exact (inferInstance : Countable X)
+    · obtain ⟨e⟩ := hne
+      exact Countable.mk ⟨e.symm, e.symm.injective⟩
+
+theorem countablyInfinite_of_countable_of_infinite (X : Type*) [Countable X]
+    [Infinite X] : CountablyInfinite X := by
+  have hc : AtMostCountable X := (inferInstance : Countable X)
+  rcases (atMostCountable_iff_finite_or_countablyInfinite X).mp hc with hfin | hci
+  · exact ((not_finite_iff_infinite.mpr (inferInstance : Infinite X)) hfin).elim
+  · exact hci
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{remark}
+\label{rem:8.1.2}
+Some authors call countably infinite sets \texttt{denumerable} sets.
+\end{remark}
+
+\begin{example}
+\label{ex:8.1.3}
+From the discussion above, $\mathbb{N}$ is countable, and so is
+$\mathbb{N}\setminus\{0\}$. The even natural numbers $\{2n:n\in\mathbb{N}\}$
+are also countable, because $n\mapsto2n$ is a bijection from $\mathbb{N}$ to
+this set. In general, if $X$ is countable, there is a bijection
+$f\colon\mathbb{N}\to X$. Then every element of $X$ has the form $f(n)$ for
+exactly one natural number $n$. Informally,
+\[
+  X=\{f(0),f(1),f(2),f(3),\dots\}.
+\]
+So we can list a countable set as a sequence. The list starts with $f(0)$,
+then $f(1)$, then $f(2)$, and so on. All these elements are distinct, and
+together they fill $X$.
+\end{example}
+
+With this picture, the natural numbers, the positive integers, and the even
+natural numbers are countable. It is less clear whether the integers
+\[
+  \mathbb{Z}=\{\dots,-3,-2,-1,0,1,2,3,\dots\},
+\]
+the rationals, or the reals can be put in such a list. We answer these
+questions below. First we need an important principle.
+
+\begin{proposition}[Well-ordering principle]
+\label{prop:8.1.4}
+Let $X$ be a non-empty subset of the natural numbers $\mathbb{N}$. Then there
+exists exactly one element $n\in X$ such that $n\le m$ for all $m\in X$. In
+other words, every non-empty set of natural numbers has a minimum element.
+\end{proposition}
+
+\begin{proof}
+Let $X\subseteq\mathbb{N}$ be non-empty. Choose $n_0\in X$. The set
+$X\cap\{0,\dots,n_0\}$ is finite and non-empty, so it has a least element $n$.
+We claim that $n\le m$ for all $m\in X$. If $m<n$, then $m\le n_0$ and
+$m\in X\cap\{0,\dots,n_0\}$, which contradicts the choice of $n$. So $n$ is a
+minimum. It is unique, because if $n$ and $n'$ are both minima, then $n\le n'$
+and $n'\le n$, so $n=n'$.
+\end{proof}
+
+We write $\min(X)$ for the minimum of $X$. For example, the minimum of
+$\{2,4,6,8,\dots\}$ is $2$. This minimum is also the infimum of $X$.
+
+\lean{AnalysisIBook.Chapter8.wellOrderingPrinciple}
+\leancaption{Lean proof of Proposition~\ref{prop:8.1.4}, existence part}
+\begin{leancode}
+-- Lean proof of Proposition 8.1.4, existence part.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem wellOrderingPrinciple {S : Set ℕ} (hS : S.Nonempty) :
+    ∃ n ∈ S, ∀ m ∈ S, n ≤ m := by
+  classical
+  obtain ⟨n, hn⟩ := hS
+  let p : ℕ → Prop := fun k => k ∈ S ∧ k ≤ n
+  have hp : ∃ k, p k := ⟨n, hn, le_refl n⟩
+  refine ⟨Nat.find hp, (Nat.find_spec hp).1, ?_⟩
+  intro m hm
+  by_contra hlt
+  have hlt' : m < Nat.find hp := Nat.lt_of_not_le hlt
+  have hpm : p m := ⟨hm, le_trans (Nat.le_of_lt hlt') (Nat.find_spec hp).2⟩
+  exact Nat.find_min hp hlt' hpm
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{proposition}
+\label{prop:8.1.5}
+Let $X$ be an infinite subset of the natural numbers $\mathbb{N}$. Then there
+exists a unique bijection $f\colon\mathbb{N}\to X$ which is increasing, in
+the sense that $f(n+1)>f(n)$ for all $n\in\mathbb{N}$. In particular, $X$
+has the same size as $\mathbb{N}$ and is hence countable.
+\end{proposition}
+
+\begin{proof}
+We define a sequence $a_0,a_1,a_2,\dots$ in $X$ by recursion. Put
+\[
+  a_n:=\min\{x\in X:x\ne a_m\text{ for all }m<n\}.
+\]
+The set on the right is infinite, so it is non-empty. The well-ordering
+principle gives the minimum. Thus each $a_n$ is well-defined. Also $a_n\in X$
+and $a_n\ne a_m$ for $n\ne m$. The sequence increases, since the minimum is
+taken over a smaller set at each step. Let $f(n)=a_n$. Then $f$ is one-to-one
+and increasing.
+
+We show that $f$ is onto. Let $x\in X$, and suppose that $a_n\ne x$ for all
+$n$. Then $x$ lies in the set over which $a_n$ is the minimum for every $n$.
+Hence $x\ge a_n$ for all $n$. Since $a_n\ge n$ by induction, we get $x\ge n$
+for every natural number $n$. Taking $n=x+1$ gives a contradiction. Thus
+$a_n=x$ for some $n$, and $f$ is onto.
+
+For uniqueness, suppose that $g\colon\mathbb{N}\to X$ is another increasing
+bijection. If $g\ne f$, let $m$ be the least index with $g(m)\ne f(m)$. Then
+$g(n)=f(n)$ for all $n<m$. The definition of $a_m=f(m)$ shows that $g(m)=a_m$
+as well, a contradiction. So $f$ is unique.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.infinite_subset_nat_equiv}
+\leancaption{Lean proof of Proposition~\ref{prop:8.1.5}, existence part}
+\begin{leancode}
+-- Lean proof of Proposition 8.1.5, existence part.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem infinite_subset_nat_equiv {X : Set ℕ} (hX : X.Infinite) :
+    Nonempty (ℕ ≃ X) := by
+  classical
+  let p : ℕ → Prop := fun n => n ∈ X
+  have hp : (Set.ofPred p).Infinite := hX
+  have hmem : ∀ k : ℕ, p (Nat.nth p k) := by
+    intro k
+    exact Nat.nth_mem k (fun hf => (hp hf).elim)
+  let f : ℕ → X := fun k => ⟨Nat.nth p k, hmem k⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      exact Nat.nth_injective hp (congrArg Subtype.val hab)
+    · intro x
+      refine ⟨Nat.count p x.1, ?_⟩
+      exact Subtype.ext (Nat.nth_count x.2)
+  exact ⟨Equiv.ofBijective f hf⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{corollary}
+\label{cor:8.1.6}
+All subsets of the natural numbers are at most countable.
+\end{corollary}
+
+\begin{proof}
+Let $X\subseteq\mathbb{N}$. If $X$ is finite, it is at most countable by
+definition. If $X$ is infinite, Proposition~\ref{prop:8.1.5} gives a bijection
+from $\mathbb{N}$ to $X$, so $X$ is countable.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.subset_nat_atMostCountable}
+\leancaption{Lean proof of Corollary~\ref{cor:8.1.6}}
+\begin{leancode}
+-- Lean proof of Corollary 8.1.6.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem infinite_subset_nat_equiv {X : Set ℕ} (hX : X.Infinite) :
+    Nonempty (ℕ ≃ X) := by
+  classical
+  let p : ℕ → Prop := fun n => n ∈ X
+  have hp : (Set.ofPred p).Infinite := hX
+  have hmem : ∀ k : ℕ, p (Nat.nth p k) := by
+    intro k
+    exact Nat.nth_mem k (fun hf => (hp hf).elim)
+  let f : ℕ → X := fun k => ⟨Nat.nth p k, hmem k⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      exact Nat.nth_injective hp (congrArg Subtype.val hab)
+    · intro x
+      refine ⟨Nat.count p x.1, ?_⟩
+      exact Subtype.ext (Nat.nth_count x.2)
+  exact ⟨Equiv.ofBijective f hf⟩
+
+theorem subset_nat_atMostCountable (X : Set ℕ) : AtMostCountable X := by
+  by_cases hfin : X.Finite
+  · have : Finite X := hfin
+    exact (inferInstance : Countable X)
+  · obtain ⟨e⟩ := infinite_subset_nat_equiv hfin
+    exact Countable.mk ⟨e.symm, e.symm.injective⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{corollary}
+\label{cor:8.1.7}
+If $X$ is an at most countable set, and $Y$ is a subset of $X$, then $Y$ is
+at most countable.
+\end{corollary}
+
+\begin{proof}
+If $X$ is finite, then $Y$ is finite, so $Y$ is at most countable. Suppose
+that $X$ is countable. Choose a bijection $f\colon X\to\mathbb{N}$. The
+restriction of $f$ to $Y$ is a bijection from $Y$ to $f(Y)$. Thus $Y$ has the
+same size as $f(Y)$. The set $f(Y)$ is a subset of $\mathbb{N}$, so it is at
+most countable by Corollary~\ref{cor:8.1.6}. Hence $Y$ is at most countable.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.subset_atMostCountable}
+\leancaption{Lean proof of Corollary~\ref{cor:8.1.7}}
+\begin{leancode}
+-- Lean proof of Corollary 8.1.7.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem subset_atMostCountable {α : Type*} {s t : Set α} (hts : t ⊆ s)
+    (hs : AtMostCountable s) : AtMostCountable ↥t :=
+  Set.Countable.mono hts hs
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{proposition}
+\label{prop:8.1.8}
+Let $Y$ be a set, and let $f\colon\mathbb{N}\to Y$ be a function. Then $f(\mathbb{N})$
+is at most countable.
+\end{proposition}
+
+\begin{proof}
+Let
+\[
+  A:=\{n\in\mathbb{N}:f(m)\ne f(n)\text{ for all }0\le m<n\}.
+\]
+Thus $n\in A$ when $f(n)$ does not appear among $f(0),\dots,f(n-1)$. The
+restriction of $f$ to $A$ is a bijection from $A$ to $f(\mathbb{N})$. It is
+one-to-one by the definition of $A$, and it is onto because every value $f(n)$
+has a first index. By Corollary~\ref{cor:8.1.6}, $A$ is at most countable.
+If $A$ is finite, then $f(\mathbb{N})$ is finite. If $A$ is infinite, then
+Proposition~\ref{prop:8.1.5} gives a bijection $\mathbb{N}\to A$. Composing
+this map with $f|_A$ gives a bijection $\mathbb{N}\to f(\mathbb{N})$. In both
+cases, $f(\mathbb{N})$ is at most countable.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.range_nat_atMostCountable}
+\leancaption{Lean proof of Proposition~\ref{prop:8.1.8}}
+\begin{leancode}
+-- Lean proof of Proposition 8.1.8.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem range_nat_atMostCountable {Y : Type*} (f : ℕ → Y) :
+    AtMostCountable ↥(Set.range f) :=
+  Set.countable_range f
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{corollary}
+\label{cor:8.1.9}
+Let $X$ be a countable set, and let $f\colon X\to Y$ be a function. Then
+$f(X)$ is at most countable.
+\end{corollary}
+
+\begin{proof}
+Choose a bijection $g\colon\mathbb{N}\to X$. Then $f(X)=f(g(\mathbb{N}))$.
+Apply Proposition~\ref{prop:8.1.8} to the map $f\circ g$.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.image_atMostCountable}
+\leancaption{Lean proof of Corollary~\ref{cor:8.1.9}}
+\begin{leancode}
+-- Lean proof of Corollary 8.1.9.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem image_atMostCountable {X Y : Type*} (f : X → Y)
+    (hX : AtMostCountable X) : AtMostCountable ↥(Set.range f) := by
+  have : Countable X := hX
+  exact Set.countable_range f
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{proposition}
+\label{prop:8.1.10}
+Let $X$ and $Y$ be countable sets. Then $X\cup Y$ is a countable set.
+\end{proposition}
+
+\begin{proof}
+Choose bijective maps $f\colon\mathbb{N}\to X$ and $g\colon\mathbb{N}\to Y$.
+Define $h\colon\mathbb{N}\to X\cup Y$ by $h(2n)=f(n)$ and $h(2n+1)=g(n)$.
+Every element of $X\cup Y$ is a value of $h$, so $h(\mathbb{N})=X\cup Y$. By
+Proposition~\ref{prop:8.1.8}, the set $X\cup Y$ is at most countable. It is
+infinite because it contains the infinite set $X$. So $X\cup Y$ is countable.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.union_atMostCountable}
+\leancaption{Lean proof of Proposition~\ref{prop:8.1.10}, at most countable version}
+\begin{leancode}
+-- Lean proof of Proposition 8.1.10, at most countable version.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem union_atMostCountable {α : Type*} {s t : Set α}
+    (hs : AtMostCountable s) (ht : AtMostCountable t) :
+    AtMostCountable ↥(s ∪ t) :=
+  Set.Countable.union hs ht
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+In summary, a subset or an image of a countable set is at most countable, and
+a finite union of countable sets is countable.
+
+\begin{corollary}
+\label{cor:8.1.11}
+The integers $\mathbb{Z}$ are countable.
+\end{corollary}
+
+\begin{proof}
+The natural numbers $\mathbb{N}=\{0,1,2,\dots\}$ are countable. The set
+$-\mathbb{N}=\{-n:n\in\mathbb{N}\}=\{0,-1,-2,\dots\}$ is countable, because
+$n\mapsto-n$ is a bijection from $\mathbb{N}$ to $-\mathbb{N}$. The integers
+are $\mathbb{N}\cup(-\mathbb{N})$, so the claim follows from
+Proposition~\ref{prop:8.1.10}.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.int_countablyInfinite}
+\leancaption{Lean proof of Corollary~\ref{cor:8.1.11}}
+\begin{leancode}
+-- Lean proof of Corollary 8.1.11.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+theorem int_countablyInfinite : CountablyInfinite ℤ :=
+  ⟨Equiv.intEquivNat.symm⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+To show that the rationals are countable, we need a result about Cartesian
+products. First we need a lemma.
+
+\begin{lemma}
+\label{lem:8.1.12}
+The set
+\[
+  A:=\{(n,m)\in\mathbb{N}\times\mathbb{N}:0\le m\le n\}
+\]
+is countable.
+\end{lemma}
+
+\begin{proof}
+Define a sequence $(a_n)$ by recursion: $a_0=0$, and $a_{n+1}=a_n+n+1$.
+Then $a_0=0$, $a_1=1$, $a_2=3$, $a_3=6$, and so on. An induction shows that
+$a_n>a_m$ whenever $n>m$. Define $f\colon A\to\mathbb{N}$ by $f(n,m)=a_n+m$.
+
+We claim that $f$ is one-to-one. Let $(n,m)$ and $(n',m')$ be distinct
+elements of $A$. If $n=n'$, then $m\ne m'$, so $f(n,m)\ne f(n',m')$. Now
+suppose $n>n'$. Then $n\ge n'+1$. Since the sequence $(a_k)$ increases,
+\[
+  a_n\ge a_{n'+1}=a_{n'}+n'+1.
+\]
+Also $(n',m')\in A$ gives $m'\le n'<n'+1$. Therefore
+\[
+  f(n,m)=a_n+m\ge a_{n'}+n'+1+m>a_{n'}+m'=f(n',m').
+\]
+The case $n<n'$ is symmetric.
+
+So $f$ is a bijection from $A$ to $f(A)$. The set $f(A)$ is a subset of
+$\mathbb{N}$, so it is at most countable by Corollary~\ref{cor:8.1.6}. Hence
+$A$ is at most countable. The set $A$ is infinite: the subset
+$\{(n,0):n\in\mathbb{N}\}$ is infinite. So $A$ is countable.
+\end{proof}
+
+\begin{corollary}
+\label{cor:8.1.13}
+The set $\mathbb{N}\times\mathbb{N}$ is countable.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:8.1.12}, the set
+$A=\{(n,m):0\le m\le n\}$ is countable. The map $(n,m)\mapsto(m,n)$ is a
+bijection from $A$ to $B=\{(n,m):0\le n\le m\}$, so $B$ is countable as well.
+Also $\mathbb{N}\times\mathbb{N}=A\cup B$. The claim follows from
+Proposition~\ref{prop:8.1.10}.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.natProdNat_countablyInfinite}
+\leancaption{Lean proof of Corollary~\ref{cor:8.1.13}}
+\begin{leancode}
+-- Lean proof of Corollary 8.1.13.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+theorem natProdNat_countablyInfinite : CountablyInfinite (ℕ × ℕ) :=
+  ⟨Nat.pairEquiv.symm⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{corollary}
+\label{cor:8.1.14}
+If $X$ and $Y$ are countable, then $X\times Y$ is countable.
+\end{corollary}
+
+\begin{proof}
+Choose bijective maps $f\colon\mathbb{N}\to X$ and $g\colon\mathbb{N}\to Y$. Then
+$(n,m)\mapsto(f(n),g(m))$ is a bijection from $\mathbb{N}\times\mathbb{N}$ to
+$X\times Y$. Apply Corollary~\ref{cor:8.1.13}.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.prod_atMostCountable}
+\leancaption{Lean proof of Corollary~\ref{cor:8.1.14}, at most countable version}
+\begin{leancode}
+-- Lean proof of Corollary 8.1.14, at most countable version.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem prod_atMostCountable {X Y : Type*} (hX : AtMostCountable X)
+    (hY : AtMostCountable Y) : AtMostCountable (X × Y) := by
+  have : Countable X := hX
+  have : Countable Y := hY
+  exact (inferInstance : Countable (X × Y))
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{corollary}
+\label{cor:8.1.15}
+The rationals $\mathbb{Q}$ are countable.
+\end{corollary}
+
+\begin{proof}
+The integers $\mathbb{Z}$ are countable by Corollary~\ref{cor:8.1.11}, and so
+is $\mathbb{Z}\setminus\{0\}$. By Corollary~\ref{cor:8.1.14}, the set
+$\mathbb{Z}\times(\mathbb{Z}\setminus\{0\})$ is countable. Define
+$f\colon\mathbb{Z}\times(\mathbb{Z}\setminus\{0\})\to\mathbb{Q}$ by
+$f(a,b)=a/b$. This is well-defined because $b\ne0$. By
+Corollary~\ref{cor:8.1.9}, the image $f(\mathbb{Z}\times(\mathbb{Z}\setminus
+\{0\}))$ is at most countable. This image is $\mathbb{Q}$. Also
+$\mathbb{Q}$ is infinite, because it contains $\mathbb{N}$. Hence
+$\mathbb{Q}$ is countable.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.rat_countablyInfinite}
+\leancaption{Lean proof of Corollary~\ref{cor:8.1.15}}
+\begin{leancode}
+-- Lean proof of Corollary 8.1.15.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+def AtMostCountable (X : Type*) : Prop := Countable X
+
+theorem infinite_subset_nat_equiv {X : Set ℕ} (hX : X.Infinite) :
+    Nonempty (ℕ ≃ X) := by
+  classical
+  let p : ℕ → Prop := fun n => n ∈ X
+  have hp : (Set.ofPred p).Infinite := hX
+  have hmem : ∀ k : ℕ, p (Nat.nth p k) := by
+    intro k
+    exact Nat.nth_mem k (fun hf => (hp hf).elim)
+  let f : ℕ → X := fun k => ⟨Nat.nth p k, hmem k⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      exact Nat.nth_injective hp (congrArg Subtype.val hab)
+    · intro x
+      refine ⟨Nat.count p x.1, ?_⟩
+      exact Subtype.ext (Nat.nth_count x.2)
+  exact ⟨Equiv.ofBijective f hf⟩
+
+theorem atMostCountable_iff_finite_or_countablyInfinite (X : Type*) :
+    AtMostCountable X ↔ Finite X ∨ CountablyInfinite X := by
+  constructor
+  · intro hc
+    have : Countable X := hc
+    by_cases hfin : Finite X
+    · exact Or.inl hfin
+    · right
+      have : Infinite X := Infinite.mk hfin
+      have : Nonempty X := Infinite.nonempty X
+      obtain ⟨f, hf⟩ := exists_surjective_nat X
+      classical
+      let g : X → ℕ := fun x => Nat.find (hf x)
+      have hg : Function.Injective g := by
+        intro x y hxy
+        have hx : f (g x) = x := Nat.find_spec (hf x)
+        have hy : f (g y) = y := Nat.find_spec (hf y)
+        calc
+          x = f (g x) := hx.symm
+          _ = f (g y) := by rw [hxy]
+          _ = y := hy
+      let e : X ≃ Set.range g := Equiv.ofInjective g hg
+      have hrange : (Set.range g).Infinite := by
+        intro hfinr
+        exact (not_finite_iff_infinite.mpr (inferInstance : Infinite X))
+          (e.symm.finite_iff.mp hfinr)
+      obtain ⟨e'⟩ := infinite_subset_nat_equiv hrange
+      exact ⟨e'.trans e.symm⟩
+  · rintro (hfin | hne)
+    · have : Finite X := hfin
+      exact (inferInstance : Countable X)
+    · obtain ⟨e⟩ := hne
+      exact Countable.mk ⟨e.symm, e.symm.injective⟩
+
+theorem countablyInfinite_of_countable_of_infinite (X : Type*) [Countable X]
+    [Infinite X] : CountablyInfinite X := by
+  have hc : AtMostCountable X := (inferInstance : Countable X)
+  rcases (atMostCountable_iff_finite_or_countablyInfinite X).mp hc with hfin | hci
+  · exact ((not_finite_iff_infinite.mpr (inferInstance : Infinite X)) hfin).elim
+  · exact hci
+
+theorem rat_countablyInfinite : CountablyInfinite ℚ :=
+  countablyInfinite_of_countable_of_infinite ℚ
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{remark}
+\label{rem:8.1.16}
+Since the rationals are countable, we can in principle list them as
+$\mathbb{Q}=\{a_0,a_1,a_2,\dots\}$, with all terms distinct and every rational
+number present. It is hard to write such a list explicitly; see
+Exercise~\ref{exc:8.1.10}.
+\end{remark}
+
+\begin{exercise}
+\label{exc:8.1.1}
+Let $X$ be a set. Show that $X$ is infinite if and only if there is a proper
+subset $Y\subset X$ with the same size as $X$. Hint: this exercise requires
+the axiom of choice, Axiom~\ref{ax:8.1}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.2}
+Prove Proposition~\ref{prop:8.1.4}. Hint: use induction, infinite descent, or
+the least upper bound principle. Does the well-ordering principle hold for the
+integers? What about the positive rationals? Explain.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.3}
+Fill in the missing steps in the proof of Proposition~\ref{prop:8.1.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.4}
+Prove Proposition~\ref{prop:8.1.8}. Hint: the map $f$ need not be one-to-one.
+Use the set $A=\{n\in\mathbb{N}:f(m)\ne f(n)\text{ for all }m<n\}$, show that
+$f$ restricted to $A$ is a bijection onto $f(\mathbb{N})$, and use
+Corollary~\ref{cor:8.1.6}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.5}
+Use Proposition~\ref{prop:8.1.8} to prove Corollary~\ref{cor:8.1.9}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.6}
+Let $A$ be a set. Show that $A$ is at most countable if and only if there is a
+one-to-one map $f\colon A\to\mathbb{N}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.7}
+Prove Proposition~\ref{prop:8.1.10}. Hint: choose bijective maps $f\colon\mathbb{N}\to X$
+and $g\colon\mathbb{N}\to Y$. Define $h\colon\mathbb{N}\to X\cup Y$ by
+$h(2n)=f(n)$ and $h(2n+1)=g(n)$. Show that $h(\mathbb{N})=X\cup Y$, use
+Corollary~\ref{cor:8.1.9}, and show that $X\cup Y$ is not finite.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.8}
+Use Corollary~\ref{cor:8.1.13} to prove Corollary~\ref{cor:8.1.14}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.9}
+Suppose that $I$ is an at most countable set, and for each $\alpha\in I$ let
+$A_\alpha$ be an at most countable set. Show that
+$\bigcup_{\alpha\in I}A_\alpha$ is at most countable. This exercise requires
+the axiom of choice.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.1.10}
+Find a bijection $f\colon\mathbb{N}\to\mathbb{Q}$. Warning: it is hard to
+make $f$ both one-to-one and onto.
+\end{exercise}
+
+\section{Summation on Infinite Sets}
+\label{sec:8.2}
+\setcounter{exercise}{0}
+
+We now define sums over countable sets. The sum is well-defined when the
+series is absolutely convergent. For example, for a countable set $X$ and a
+function $f\colon X\to\mathbb{R}$, we want to sum all the values $f(x)$
+without an indexing order.
+
+\begin{definition}[Series on countable sets]
+\label{def:8.2.1}
+Let $X$ be a countable set, and let $f\colon X\to\mathbb{R}$ be a function.
+We say that the series $\sum_{x\in X}f(x)$ is absolutely convergent if, for
+some bijection $g\colon\mathbb{N}\to X$, the series
+$\sum_{n=0}^{\infty}f(g(n))$ is absolutely convergent. We then define the sum
+of $\sum_{x\in X}f(x)$ by
+\[
+  \sum_{x\in X}f(x)=\sum_{n=0}^{\infty}f(g(n)).
+\]
+\end{definition}
+
+Proposition~\ref{prop:7.4.3} shows that this definition does not depend on
+the choice of $g$. So the sum is well-defined. We now prove an important
+theorem about double sums.
+
+\begin{theorem}[Fubini's theorem for infinite sums]
+\label{thm:8.2.2}
+Let $f\colon\mathbb{N}\times\mathbb{N}\to\mathbb{R}$ be a function such that
+$\sum_{(n,m)\in\mathbb{N}\times\mathbb{N}}f(n,m)$ is absolutely convergent.
+Then
+\[
+  \sum_{n=0}^{\infty}\left(\sum_{m=0}^{\infty}f(n,m)\right)
+  =\sum_{(n,m)\in\mathbb{N}\times\mathbb{N}}f(n,m)
+  =\sum_{(m,n)\in\mathbb{N}\times\mathbb{N}}f(n,m)
+  =\sum_{m=0}^{\infty}\left(\sum_{n=0}^{\infty}f(n,m)\right).
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The second equality follows from Proposition~\ref{prop:7.4.3}. We prove the
+first. First suppose that $f(n,m)\ge0$ for all $n,m$. Put
+$L=\sum_{(n,m)\in\mathbb{N}\times\mathbb{N}}f(n,m)$. For every finite set
+$X\subseteq\mathbb{N}\times\mathbb{N}$, we have
+$\sum_{(n,m)\in X}f(n,m)\le L$. Hence each inner series
+$\sum_m f(n,m)$ converges, and for all $N,M$,
+\[
+  \sum_{n=0}^{N}\left(\sum_{m=0}^{M}f(n,m)\right)
+  \le\sum_{(n,m)\in X_N\times Y_M}f(n,m)\le L.
+\]
+Let $M\to\infty$ and then $N\to\infty$. This gives
+$\sum_n\sum_m f(n,m)\le L$. Conversely, let $\varepsilon>0$. Choose a finite
+set $X$ with $\sum_{X}f\ge L-\varepsilon$. Then $X\subseteq\{0,\dots,N\}\times
+\{0,\dots,M\}$ for some $N,M$. So
+\[
+  L-\varepsilon\le\sum_{n=0}^{N}\sum_{m=0}^{M}f(n,m)
+  \le\sum_{n=0}^{N}\sum_{m=0}^{\infty}f(n,m)
+  \le L.
+\]
+Let $\varepsilon\to0$. This proves the claim for non-negative $f$. The case
+$f\le0$ follows by applying the result to $-f$. In general, write
+$f=f^++f^-$, where $f^+$ is the positive part and $f^-$ is the negative part.
+The absolute convergence of $f$ gives absolute convergence of $f^+$ and
+$f^-$. Apply the result to each part and add.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.fubini_tsum}
+\leancaption{Lean proof of Theorem~\ref{thm:8.2.2}}
+\begin{leancode}
+-- Lean proof of Theorem 8.2.2.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem fubini_tsum {f : ℕ → ℕ → ℝ}
+    (hf : Summable (fun p : ℕ × ℕ => f p.1 p.2)) :
+    (∑' n, ∑' m, f n m) = (∑' p : ℕ × ℕ, f p.1 p.2) ∧
+      (∑' p : ℕ × ℕ, f p.1 p.2) = ∑' m, ∑' n, f n m := by
+  constructor
+  · exact (Summable.tsum_prod hf).symm
+  · exact (Summable.tsum_prod hf).trans (Summable.tsum_comm hf).symm
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+The next lemma gives another way to test absolute convergence.
+
+\begin{lemma}
+\label{lem:8.2.3}
+Let $X$ be a countable set, and let $f\colon X\to\mathbb{R}$ be a function.
+Then the series $\sum_{x\in X}f(x)$ is absolutely convergent if and only if
+\[
+  \sup\left\{\sum_{x\in A}|f(x)|:A\subseteq X,\ A\text{ finite}\right\}<\infty.
+\]
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:8.2.1}. One direction follows from the comparison test.
+For the other, the finite sums over non-negative values are bounded, so the
+series of absolute values converges by Proposition~\ref{prop:7.3.1}.
+\end{proof}
+
+This lemma lets us define absolute convergence even when $X$ is uncountable.
+
+\begin{definition}
+\label{def:8.2.4}
+Let $X$ be a set, which could be uncountable, and let $f\colon X\to\mathbb{R}$
+be a function. We say that the series $\sum_{x\in X}f(x)$ is absolutely
+convergent if
+\[
+  \sup\left\{\sum_{x\in A}|f(x)|:A\subseteq X,\ A\text{ finite}\right\}<\infty.
+\]
+\end{definition}
+
+We have not yet said what the sum $\sum_{x\in X}f(x)$ equals. The next lemma
+allows us to define it.
+
+\begin{lemma}
+\label{lem:8.2.5}
+Let $X$ be a set, which could be uncountable, and let $f\colon X\to\mathbb{R}$
+be a function such that the series $\sum_{x\in X}f(x)$ is absolutely
+convergent. Then the set $\{x\in X:f(x)\ne0\}$ is at most countable. This
+result requires the axiom of choice.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:8.2.2}. Let $M$ be the supremum in
+Definition~\ref{def:8.2.4}. For each positive integer $n$, the set
+$\{x\in X:|f(x)|>1/n\}$ is finite and has at most $Mn$ elements. The support
+is the union of these sets over $n\ge1$. A countable union of finite sets is
+at most countable, with the axiom of choice.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.summable_support_countable}
+\leancaption{Lean proof of Lemma~\ref{lem:8.2.5} for summable functions}
+\begin{leancode}
+-- Lean proof of Lemma 8.2.5 for summable functions.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem summable_support_countable {X : Type*} {f : X → ℝ} (hf : Summable f) :
+    (Function.support f).Countable :=
+  hf.countable_support
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+Because of Lemma~\ref{lem:8.2.5}, we define the sum on an arbitrary set $X$ by
+\[
+  \sum_{x\in X}f(x):=\sum_{x\in X:f(x)\ne0}f(x).
+\]
+The right side is a sum over an at most countable set. This agrees with the
+earlier definitions for countable sets.
+
+\begin{proposition}[Absolutely convergent series laws]
+\label{prop:8.2.6}
+Let $X$ be an arbitrary set, possibly uncountable. Let
+$f,g\colon X\to\mathbb{R}$ be functions such that $\sum_{x\in X}f(x)$ and
+$\sum_{x\in X}g(x)$ are both absolutely convergent.
+\begin{enumerate}[label=(\alph*)]
+  \item The series $\sum_{x\in X}(f(x)+g(x))$ is absolutely convergent, and
+  \[
+    \sum_{x\in X}(f(x)+g(x))=\sum_{x\in X}f(x)+\sum_{x\in X}g(x).
+  \]
+  \item If $c$ is a real number, then $\sum_{x\in X}cf(x)$ is absolutely
+  convergent, and
+  \[
+    \sum_{x\in X}cf(x)=c\sum_{x\in X}f(x).
+  \]
+  \item If $X=X_1\cup X_2$ for disjoint sets $X_1$ and $X_2$, then
+  $\sum_{x\in X_1}f(x)$ and $\sum_{x\in X_2}f(x)$ are absolutely convergent,
+  and
+  \[
+    \sum_{x\in X_1\cup X_2}f(x)=\sum_{x\in X_1}f(x)+\sum_{x\in X_2}f(x).
+  \]
+  Conversely, if $h\colon X\to\mathbb{R}$ is such that
+  $\sum_{x\in X_1}h(x)$ and $\sum_{x\in X_2}h(x)$ are absolutely convergent,
+  then $\sum_{x\in X_1\cup X_2}h(x)$ is also absolutely convergent, with the
+  same identity.
+  \item If $Y$ is another set, and $\varphi\colon Y\to X$ is a bijection, then
+  $\sum_{y\in Y}f(\varphi(y))$ is absolutely convergent, and
+  \[
+    \sum_{y\in Y}f(\varphi(y))=\sum_{x\in X}f(x).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+See Exercise~\ref{exc:8.2.3}. Restrict each sum to its support, use
+Lemma~\ref{lem:8.2.5}, and apply the laws from Chapter 7. Part (d) also needs
+the axiom of choice when $X$ is uncountable.
+\end{proof}
+
+We now return to the problem of change of order. Recall Example~\ref{ex:7.4.4}.
+For a conditionally convergent series, a new order can change the sum a lot.
+
+\begin{lemma}
+\label{lem:8.2.7}
+Let $\sum_{n=0}^{\infty}a_n$ be a conditionally convergent series of real
+numbers, meaning that it converges but is not absolutely convergent. Let
+$A_+=\{n\in\mathbb{N}:a_n\ge0\}$ and $A_-=\{n\in\mathbb{N}:a_n<0\}$. Then
+$A_+\cup A_-=\mathbb{N}$, $A_+\cap A_-=\varnothing$, and both series
+$\sum_{n\in A_+}a_n$ and $\sum_{n\in A_-}a_n$ are not absolutely convergent.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:8.2.4}. If one of the two sums converged absolutely,
+then the other would also, because $\sum a_n$ converges. Then $\sum|a_n|$
+would converge, a contradiction.
+\end{proof}
+
+We can now state a surprising theorem of Georg Riemann (1826--1866). A
+conditionally convergent series can be put in a new order to converge to any
+real number.
+
+\begin{theorem}
+\label{thm:8.2.8}
+Let $\sum_{n=0}^{\infty}a_n$ be a conditionally convergent series, and let $L$
+be any real number. Then there is a bijection $f\colon\mathbb{N}\to\mathbb{N}$
+such that $\sum_{m=0}^{\infty}a_{f(m)}$ converges conditionally to $L$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Let $A_+$ and $A_-$ be the sets from Lemma~\ref{lem:8.2.7}. Both sums
+$\sum_{A_+}a_n$ and $\sum_{A_-}a_n$ fail to be absolutely convergent, so both
+sets are infinite. By Proposition~\ref{prop:8.1.5}, choose increasing
+bijective maps $f^+\colon\mathbb{N}\to A_+$ and $f^-\colon\mathbb{N}\to A_-$.
+We now build a sequence $n_0,n_1,n_2,\dots$ by recursion. At step $j$, suppose
+that $n_i$ is defined for all $i<j$. If $\sum_{i<j}a_{n_i}<L$, set
+\[
+  n_j:=\min\{n\in A_+:n\ne n_i\text{ for all }i<j\}.
+\]
+If $\sum_{i<j}a_{n_i}\ge L$, set
+\[
+  n_j:=\min\{n\in A_-:n\ne n_i\text{ for all }i<j\}.
+\]
+The sets are infinite, so the minima exist. This rule adds a non-negative
+term when the sum is too low and a negative term when it is too high.
+
+One checks that the map $j\mapsto n_j$ is one-to-one, that both cases occur
+infinitely often, and that the map is onto $\mathbb{N}$. One also checks that
+$a_{n_j}\to0$, using the zero test for $(a_n)$, and that
+$\sum_{i=0}^{j}a_{n_i}\to L$. Set $f(j)=n_j$. Then $f$ is the required
+bijection.
+\end{proof}
+
+\begin{exercise}
+\label{exc:8.2.1}
+Prove Lemma~\ref{lem:8.2.3}. Hint: you may use Exercise 3.6.3 of
+\cite{analysis-i}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.2.2}
+Prove Lemma~\ref{lem:8.2.5}. Hint: let $M$ be the supremum in
+Definition~\ref{def:8.2.4}. Show that $\{x\in X:|f(x)|>1/n\}$ is finite with
+at most $Mn$ elements for every positive integer $n$. Then use
+Exercise~\ref{exc:8.1.9}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.2.3}
+Prove Proposition~\ref{prop:8.2.6}. Hint: you may use all results of
+Chapter 7.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.2.4}
+Prove Lemma~\ref{lem:8.2.7}. Hint: argue by contradiction and use the limit
+laws.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.2.5}
+Explain the missing steps in the proof of Theorem~\ref{thm:8.2.8}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.2.6}
+Let $\sum_{n=0}^{\infty}a_n$ be a conditionally convergent series. Show that
+there is a bijection $f\colon\mathbb{N}\to\mathbb{N}$ such that
+\[
+  \liminf_{N\to\infty}\sum_{m=0}^{N}a_{f(m)}
+  =\limsup_{N\to\infty}\sum_{m=0}^{N}a_{f(m)}=+\infty.
+\]
+A similar statement holds with $+\infty$ replaced by $-\infty$.
+\end{exercise}
+
+\section{Uncountable Sets}
+\label{sec:8.3}
+\setcounter{exercise}{0}
+
+We have shown that many infinite sets are countable. Even the rationals are
+countable, although a list of them is not obvious. One may then hope that the
+reals are countable as well. The reals are limits of rationals, and the
+rationals are countable. But this hope is false. Georg Cantor (1845--1918)
+showed in 1873 that the reals cannot be listed in a sequence. No sequence of
+real numbers can contain all real numbers.
+
+Recall that for a set $X$, the power set $2^X=\{A:A\subseteq X\}$ is the set
+of all subsets of $X$. For example, $2^{\{1,2\}}=\{\varnothing,\{1\},\{2\},\{1,2\}\}$.
+
+\begin{theorem}[Cantor's theorem]
+\label{thm:8.3.1}
+Let $X$ be an arbitrary set, finite or infinite. Then the sets $X$ and $2^X$
+cannot have the same size.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $X$ and $2^X$ have the same size. Choose a
+bijection $f\colon X\to2^X$. Consider the set
+\[
+  A:=\{x\in X:x\notin f(x)\}.
+\]
+This set is well-defined because $f(x)$ is a subset of $X$. Clearly
+$A\subseteq X$, so $A\in2^X$. Since $f$ is onto, there is $x\in X$ with
+$f(x)=A$. There are two cases. If $x\in A$, then $x\notin f(x)=A$ by the
+definition of $A$, a contradiction. If $x\notin A$, then $x\notin f(x)$, so
+$x\in A$ by the definition of $A$, again a contradiction. Thus no such
+bijection exists.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.no_equiv_powerSet}
+\leancaption{Lean proof of Theorem~\ref{thm:8.3.1}}
+\begin{leancode}
+-- Lean proof of Theorem 8.3.1.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem no_equiv_powerSet (X : Type*) : ¬ Nonempty (X ≃ Set X) := by
+  intro h
+  obtain ⟨e⟩ := h
+  let A : Set X := {x | x ∉ e x}
+  let x : X := e.symm A
+  have hx : e x = A := e.apply_symm_apply A
+  have hiff : x ∈ A ↔ x ∉ e x := Iff.rfl
+  rw [hx] at hiff
+  by_cases hmem : x ∈ A
+  · exact (hiff.mp hmem) hmem
+  · exact hmem (hiff.mpr hmem)
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{remark}
+\label{rem:8.3.2}
+The reader should compare the proof of Cantor's theorem with Russell's
+paradox in Section 3.2 of \cite{analysis-i}. A bijection between $X$ and $2^X$
+would come close to a set that contains itself.
+\end{remark}
+
+\begin{corollary}
+\label{cor:8.3.3}
+The power set $2^{\mathbb{N}}$ is uncountable.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:8.3.1}, $2^{\mathbb{N}}$ cannot have the same size as
+$\mathbb{N}$. So it is either uncountable or finite. However,
+$2^{\mathbb{N}}$ contains the subset $\{\{n\}:n\in\mathbb{N}\}$ of
+one-element sets. This subset is in bijection with $\mathbb{N}$ and is
+therefore infinite. Thus $2^{\mathbb{N}}$ cannot be finite, and it is
+uncountable.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.powerSet_nat_not_countablyInfinite}
+\leancaption{Lean proof of Corollary~\ref{cor:8.3.3}, not countably infinite part}
+\begin{leancode}
+-- Lean proof of Corollary 8.3.3, not countably infinite part.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+theorem no_equiv_powerSet (X : Type*) : ¬ Nonempty (X ≃ Set X) := by
+  intro h
+  obtain ⟨e⟩ := h
+  let A : Set X := {x | x ∉ e x}
+  let x : X := e.symm A
+  have hx : e x = A := e.apply_symm_apply A
+  have hiff : x ∈ A ↔ x ∉ e x := Iff.rfl
+  rw [hx] at hiff
+  by_cases hmem : x ∈ A
+  · exact (hiff.mp hmem) hmem
+  · exact hmem (hiff.mpr hmem)
+
+theorem powerSet_nat_not_countablyInfinite : ¬ CountablyInfinite (Set ℕ) := by
+  intro h
+  exact no_equiv_powerSet ℕ h
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{corollary}
+\label{cor:8.3.4}
+The real numbers $\mathbb{R}$ are uncountable.
+\end{corollary}
+
+\begin{proof}
+Define $f\colon2^{\mathbb{N}}\to\mathbb{R}$ by
+\[
+  f(A):=\sum_{n\in A}10^{-n}.
+\]
+Since $\sum_{n=0}^{\infty}10^{-n}$ is absolutely convergent, the series
+$\sum_{n\in A}10^{-n}$ is absolutely convergent by
+Proposition~\ref{prop:8.2.6}(c). So $f$ is well-defined. We claim that $f$ is
+one-to-one. Suppose that $A\ne B$ and $f(A)=f(B)$. The set
+$(A\setminus B)\cup(B\setminus A)$ is non-empty, so it has a minimum $n_0$ by
+Proposition~\ref{prop:8.1.4}. By symmetry, we may assume $n_0\in A\setminus B$.
+Then $n_0\in A$, $n_0\notin B$, and for $n<n_0$ the membership of $n$ in $A$
+and $B$ agrees. Thus
+\[
+  0=f(A)-f(B)
+  =10^{-n_0}+\sum_{\substack{n>n_0\\n\in A}}10^{-n}
+  -\sum_{\substack{n>n_0\\n\in B}}10^{-n}.
+\]
+Since the last sum is non-negative,
+\[
+  0\ge10^{-n_0}-\sum_{n>n_0}10^{-n}.
+\]
+The geometric series gives $\sum_{n>n_0}10^{-n}=\frac19 10^{-n_0}$. So
+$10^{-n_0}-\frac19 10^{-n_0}>0$, a contradiction. Thus $f$ is one-to-one. So
+$f(2^{\mathbb{N}})$ has the same size as $2^{\mathbb{N}}$ and is uncountable.
+Since $f(2^{\mathbb{N}})\subseteq\mathbb{R}$, the set $\mathbb{R}$ is
+uncountable as well; otherwise Corollary~\ref{cor:8.1.7} would give a
+contradiction.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.real_not_countablyInfinite}
+\leancaption{Lean proof of Corollary~\ref{cor:8.3.4}, first part}
+\begin{leancode}
+-- Lean proof of Corollary 8.3.4, first part.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+theorem real_not_countablyInfinite : ¬ CountablyInfinite ℝ := by
+  intro ⟨e⟩
+  have : Countable ℝ := Countable.mk ⟨e.symm, e.symm.injective⟩
+  exact Cardinal.not_countable_real Set.countable_univ
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+\lean{AnalysisIBook.Chapter8.real_uncountable}
+\leancaption{Lean proof of Corollary~\ref{cor:8.3.4}}
+\begin{leancode}
+-- Lean proof of Corollary 8.3.4.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+def CountablyInfinite (X : Type*) : Prop := Nonempty (ℕ ≃ X)
+
+def IsUncountable (X : Type*) : Prop := Infinite X ∧ ¬ CountablyInfinite X
+
+theorem real_not_countablyInfinite : ¬ CountablyInfinite ℝ := by
+  intro ⟨e⟩
+  have : Countable ℝ := Countable.mk ⟨e.symm, e.symm.injective⟩
+  exact Cardinal.not_countable_real Set.countable_univ
+
+theorem real_uncountable : IsUncountable ℝ :=
+  ⟨inferInstance, real_not_countablyInfinite⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{remark}
+\label{rem:8.3.5}
+Another proof of Corollary~\ref{cor:8.3.4} uses measure theory. It appears
+as Exercise 7.2.6 of the second volume.
+\end{remark}
+
+\begin{remark}
+\label{rem:8.3.6}
+Corollary~\ref{cor:8.3.4} shows that $\mathbb{R}$ has strictly larger size
+than $\mathbb{N}$. One can ask whether a set exists with size between
+$\mathbb{N}$ and $\mathbb{R}$. The Continuum Hypothesis says that no such set
+exists. Kurt G\"odel (1906--1978) and Paul Cohen (1934--2007) showed that this
+hypothesis is independent of the other axioms of set theory. It can neither be
+proved nor disproved from those axioms, unless the axioms are inconsistent.
+\end{remark}
+
+\begin{exercise}
+\label{exc:8.3.1}
+Let $X$ be a finite set with $n$ elements. Show that $2^X$ is a finite set
+with $2^n$ elements. Hint: use induction on $n$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.3.2}
+Let $A,B,C$ be sets with $A\subseteq B\subseteq C$, and suppose that there is
+a one-to-one map $f\colon C\to A$. Define sets $D_n$ by recursion: $D_0=B\setminus A$,
+and $D_{n+1}=f(D_n)$ for all natural numbers $n$. Prove that the sets $D_0,D_1,\dots$
+have no common elements. Also show that the map $g\colon A\to B$ defined by
+$g(x)=f^{-1}(x)$ for $x\in\bigcup_{n=1}^{\infty}D_n$, and $g(x)=x$ otherwise,
+maps $A$ to $B$ and is a bijection. In particular, $A$ and $B$ have the same
+size.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.3.3}
+A set $A$ has lesser or equal size than a set $B$ if there is a one-to-one
+map $f\colon A\to B$. Using Exercise~\ref{exc:8.3.2}, show that if $A$ has
+lesser or equal size than $B$, and $B$ has lesser or equal size than $A$, then
+$A$ and $B$ have the same size. This is the Schr\"oder--Bernstein theorem.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.3.4}
+Say that $A$ has strictly lesser size than $B$ if $A$ has lesser or equal size
+than $B$ but not the same size. Show that every set $X$ has strictly lesser
+size than $2^X$. Also show that if $A$ has strictly lesser size than $B$, and
+$B$ has strictly lesser size than $C$, then $A$ has strictly lesser size than
+$C$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.3.5}
+Show that no power set $2^X$ can be countably infinite.
+\end{exercise}
+
+\section{The Axiom of Choice}
+\label{sec:8.4}
+\setcounter{exercise}{0}
+
+We now discuss the last axiom of the standard Zermelo--Fraenkel--Choice
+system of set theory: the axiom of choice. Many parts of analysis do not need
+this axiom. But in later work it is useful, and sometimes necessary. The
+axiom can also lead to surprising results, such as the Banach--Tarski
+paradox. Most mathematicians accept the axiom. Kurt G\"odel showed that a
+result proved with the axiom of choice cannot contradict a result proved
+without it, unless the other axioms are inconsistent. So the axiom of choice
+is a safe and convenient tool in analysis.
+
+We begin by extending finite Cartesian products to infinite products.
+
+\begin{definition}[Infinite Cartesian products]
+\label{def:8.4.1}
+Let $I$ be a set, possibly infinite, and for each $\alpha\in I$ let $X_\alpha$
+be a set. We define the Cartesian product $\prod_{\alpha\in I}X_\alpha$ to be
+the set
+\[
+  \prod_{\alpha\in I}X_\alpha
+  =\left\{(x_\alpha)_{\alpha\in I}\in\left(\bigcup_{\beta\in I}X_\beta\right)^I:
+  x_\alpha\in X_\alpha\text{ for all }\alpha\in I\right\}.
+\]
+Thus an element of $\prod_{\alpha\in I}X_\alpha$ is a function
+$\alpha\mapsto x_\alpha$ with $x_\alpha\in X_\alpha$ for each $\alpha\in I$.
+\end{definition}
+
+\begin{example}
+\label{ex:8.4.2}
+For any sets $I$ and $X$, we have $\prod_{\alpha\in I}X=X^I$. If
+$I=\{i\in\mathbb{N}:1\le i\le n\}$, then $\prod_{\alpha\in I}X_\alpha$ is
+essentially the same set as $\prod_{1\le i\le n}X_i$ from
+Definition 3.5.6 of \cite{analysis-i}. There is a canonical bijection between
+them.
+\end{example}
+
+Recall that a finite Cartesian product of non-empty sets is non-empty. The
+axiom of choice says that this holds for infinite products as well.
+
+\begin{axiom}[Choice]
+\label{ax:8.1}
+Let $I$ be a set, and for each $\alpha\in I$ let $X_\alpha$ be a non-empty
+set. Then $\prod_{\alpha\in I}X_\alpha$ is also non-empty. In other words,
+there is a function $(x_\alpha)_{\alpha\in I}$ which assigns to each
+$\alpha\in I$ an element $x_\alpha\in X_\alpha$.
+\end{axiom}
+
+\begin{remark}
+\label{rem:8.4.3}
+The intuition behind this axiom is simple. Given many non-empty sets
+$X_\alpha$, we choose one element $x_\alpha$ from each set and form the family
+$(x_\alpha)_{\alpha\in I}$. This is appealing. It is also a little strange,
+because we make infinitely many choices with no explicit rule. Thus the axiom
+of choice can prove that an object exists without constructing it. This
+non-constructive side is not unique to the axiom of choice, but it is more
+extreme there. In practice this causes no difficulty, except perhaps for
+philosophy.
+\end{remark}
+
+\begin{remark}
+\label{rem:8.4.4}
+There are many equivalent forms of the axiom of choice. We give some in the
+exercises below.
+\end{remark}
+
+In analysis we often need only countable choice. This is the axiom of choice
+with the index set $I$ at most countable.
+
+\begin{lemma}
+\label{lem:8.4.5}
+Let $E$ be a non-empty subset of the real line with $\sup(E)<\infty$, so $E$
+is bounded above. Then there is a sequence $(a_n)_{n=1}^{\infty}$ with all
+$a_n\in E$ such that $\lim_{n\to\infty}a_n=\sup(E)$.
+\end{lemma}
+
+\begin{proof}
+For each positive integer $n$, let
+\[
+  X_n:=\{x\in E:\sup(E)-1/n\le x\le\sup(E)\}.
+\]
+Since $\sup(E)$ is the least upper bound of $E$, the number $\sup(E)-1/n$ is
+not an upper bound for $E$. So $X_n$ is non-empty. By countable choice, choose
+$a_n\in X_n$ for each $n\ge1$. Then $a_n\in E$, and
+$\sup(E)-1/n\le a_n\le\sup(E)$ for all $n$. The squeeze test gives
+$a_n\to\sup(E)$.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.seq_tendsto_sSup}
+\leancaption{Lean proof of Lemma~\ref{lem:8.4.5}}
+\begin{leancode}
+-- Lean proof of Lemma 8.4.5.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem seq_tendsto_sSup {E : Set ℝ} (hne : E.Nonempty) (hbdd : BddAbove E) :
+    ∃ a : ℕ → ℝ, (∀ n, a n ∈ E) ∧ Tendsto a atTop (nhds (sSup E)) := by
+  obtain ⟨a, _, hlim, hmem⟩ := exists_seq_tendsto_sSup hne hbdd
+  exact ⟨a, hmem, hlim⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{remark}
+\label{rem:8.4.6}
+In many cases one can get the conclusion of Lemma~\ref{lem:8.4.5} without the
+axiom of choice. For example, if $E$ is closed, one can define
+$a_n:=\inf(X_n)$ without choice. The closed condition ensures that $a_n\in E$.
+\end{remark}
+
+Another form of the axiom of choice is the following.
+
+\begin{proposition}
+\label{prop:8.4.7}
+Let $X$ and $Y$ be sets, and let $P(x,y)$ be a property of $x\in X$ and
+$y\in Y$ such that for every $x\in X$ there is at least one $y\in Y$ with
+$P(x,y)$ true. Then there is a function $f\colon X\to Y$ such that
+$P(x,f(x))$ is true for all $x\in X$.
+\end{proposition}
+
+\begin{proof}
+For each $x\in X$, let $Y_x=\{y\in Y:P(x,y)\text{ is true}\}$. Then each
+$Y_x$ is non-empty. Apply the axiom of choice to the family $(Y_x)_{x\in X}$.
+This gives a choice $f(x)\in Y_x$ for each $x\in X$, and hence $P(x,f(x))$
+holds for all $x$.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.choice_function}
+\leancaption{Lean proof of Proposition~\ref{prop:8.4.7}}
+\begin{leancode}
+-- Lean proof of Proposition 8.4.7.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem choice_function {X Y : Type*} {P : X → Y → Prop}
+    (h : ∀ x, ∃ y, P x y) : ∃ f : X → Y, ∀ x, P x (f x) :=
+  ⟨fun x => Classical.choose (h x), fun x => Classical.choose_spec (h x)⟩
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+\begin{exercise}
+\label{exc:8.4.1}
+Show that the axiom of choice implies Proposition~\ref{prop:8.4.7}. Hint:
+consider the sets $Y_x=\{y\in Y:P(x,y)\text{ is true}\}$. Conversely, show
+that Proposition~\ref{prop:8.4.7} implies the axiom of choice.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.4.2}
+Let $I$ be a set, and for each $\alpha\in I$ let $X_\alpha$ be a non-empty
+set. Suppose that $X_\alpha\cap X_\beta=\varnothing$ for all distinct
+$\alpha,\beta\in I$. Using the axiom of choice, show that there is a set $Y$
+such that $Y\cap X_\alpha$ has exactly one element for all $\alpha\in I$.
+Conversely, show that this statement implies the axiom of choice. Hint: use
+the sets $\{\alpha\}\times X_\alpha$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.4.3}
+Let $A$ and $B$ be sets and let $g\colon B\to A$ be onto. Using the axiom of
+choice, show that there is a one-to-one map $f\colon A\to B$ with
+$g\circ f$ equal to the identity on $A$. In particular, $A$ has lesser or
+equal size than $B$. Hint: consider the sets $g^{-1}(\{a\})$. Conversely,
+show that this statement for all sets and onto maps implies the axiom of
+choice.
+\end{exercise}
+
+\section{Ordered Sets}
+\label{sec:8.5}
+\setcounter{exercise}{0}
+
+The axiom of choice is closely tied to the theory of ordered sets. There are
+several kinds of ordered sets. We study three: partially ordered sets,
+totally ordered sets, and well-ordered sets.
+
+\begin{definition}[Partially ordered sets]
+\label{def:8.5.1}
+A partially ordered set, or poset, is a set $X$ together with a relation
+$\le_X$ on $X$; thus for any $x,y\in X$, the statement $x\le_X y$ is either
+true or false. The relation obeys three rules:
+\begin{itemize}
+  \item (Reflexivity) For any $x\in X$, we have $x\le_X x$.
+  \item (Antisymmetry) If $x\le_X y$ and $y\le_X x$, then $x=y$.
+  \item (Transitivity) If $x\le_X y$ and $y\le_X z$, then $x\le_X z$.
+\end{itemize}
+We call $\le_X$ the ordering relation. When $X$ is clear from context, we write
+$\le$ for $\le_X$. We write $x<_X y$, or $x<y$, when $x\le_X y$ and $x\ne y$.
+\end{definition}
+
+\begin{example}
+\label{ex:8.5.2}
+The natural numbers $\mathbb{N}$ with the usual relation $\le$ form a
+partially ordered set. The same holds for $\mathbb{Z}$, $\mathbb{Q}$,
+$\mathbb{R}$, and the extended reals $\mathbb{R}^*$. If $X$ is a collection of
+sets with the inclusion relation $\subseteq$, then $X$ is also partially
+ordered. One can give these sets other partial orders; see
+Exercise~\ref{exc:8.5.3}.
+\end{example}
+
+\begin{definition}[Totally ordered set]
+\label{def:8.5.3}
+Let $X$ be a partially ordered set with relation $\le_X$. A subset $Y$ of $X$
+is totally ordered if, for any two $y,y'\in Y$, we have $y\le_X y'$ or
+$y'\le_X y$. If $X$ is totally ordered, we say that $X$ is a totally ordered
+set, or a chain, with relation $\le_X$.
+\end{definition}
+
+\begin{example}
+\label{ex:8.5.4}
+The sets $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$, and
+$\mathbb{R}^*$, with the usual order, are totally ordered. Any subset of a
+totally ordered set is again totally ordered. A collection of sets with the
+inclusion relation is usually not totally ordered. For example, let
+$X=\{\{1,2\},\{2\},\{2,3\},\{2,3,4\},\{5\}\}$ with inclusion $\subseteq$.
+Then $\{1,2\}$ and $\{2,3\}$ are not comparable.
+\end{example}
+
+\begin{definition}[Maximal and minimal elements]
+\label{def:8.5.5}
+Let $X$ be a partially ordered set, and let $Y$ be a subset of $X$. We say
+that $y$ is a minimal element of $Y$ if $y\in Y$ and there is no
+$y'\in Y$ with $y'<y$. We say that $y$ is a maximal element of $Y$ if
+$y\in Y$ and there is no $y'\in Y$ with $y<y'$.
+\end{definition}
+
+\begin{example}
+\label{ex:8.5.6}
+Use the set $X$ from Example~\ref{ex:8.5.4}. Then $\{2\}$ is a minimal
+element, $\{1,2\}$ and $\{2,3,4\}$ are maximal elements, and $\{5\}$ is both
+minimal and maximal. The set $\{2,3\}$ is neither minimal nor maximal. So a
+partially ordered set can have several maximal elements and several minimal
+elements. A totally ordered set cannot; see Exercise~\ref{exc:8.5.7}.
+\end{example}
+
+\begin{example}
+\label{ex:8.5.7}
+The natural numbers $\mathbb{N}$ with $\le$ have a minimal element $0$ and no
+maximal element. The integers $\mathbb{Z}$ have no minimal and no maximal
+element.
+\end{example}
+
+\begin{definition}[Well-ordered sets]
+\label{def:8.5.8}
+Let $X$ be a partially ordered set, and let $Y$ be a totally ordered subset of
+$X$. We say that $Y$ is well-ordered if every non-empty subset $Z\subseteq Y$
+has a minimal element $\min(Z)$.
+\end{definition}
+
+\begin{example}
+\label{ex:8.5.9}
+The natural numbers $\mathbb{N}$ are well-ordered by
+Proposition~\ref{prop:8.1.4}. The integers $\mathbb{Z}$, the rationals
+$\mathbb{Q}$, and the reals $\mathbb{R}$ are not; see Exercise~\ref{exc:8.1.2}.
+Every finite totally ordered set is well-ordered; see
+Exercise~\ref{exc:8.5.8}. Every subset of a well-ordered set is well-ordered.
+\end{example}
+
+One advantage of well-ordered sets is a strong induction principle.
+
+\begin{proposition}[Principle of strong induction]
+\label{prop:8.5.10}
+Let $X$ be a well-ordered set with relation $\le$, and let $P(n)$ be a
+property of $n\in X$. Suppose that for every $n\in X$, the following holds:
+if $P(m)$ is true for all $m\in X$ with $m<n$, then $P(n)$ is true. Then
+$P(n)$ is true for all $n\in X$.
+\end{proposition}
+
+\begin{remark}
+\label{rem:8.5.11}
+There is no separate base case in strong induction. The base case is inside
+the hypothesis. For the minimal element $0$ of $X$, there is no $m<0$. So the
+hypothesis for $n=0$ is just $P(0)$.
+\end{remark}
+
+\begin{proof}
+Let $Y=\{n\in X:P(n)\text{ is false}\}$. Suppose that $Y$ is non-empty. Since
+$X$ is well-ordered, $Y$ has a minimal element $n$. Every $m<n$ lies outside
+$Y$, so $P(m)$ is true for all $m<n$. The hypothesis gives $P(n)$, a
+contradiction. Hence $Y$ is empty.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.strong_induction}
+\leancaption{Lean proof of Proposition~\ref{prop:8.5.10}}
+\begin{leancode}
+-- Lean proof of Proposition 8.5.10.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem strong_induction {α : Type*} {r : α → α → Prop} (hwf : WellFounded r)
+    {P : α → Prop} (h : ∀ n, (∀ m, r m n → P m) → P n) : ∀ n, P n := by
+  intro n
+  exact hwf.induction n h
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+So far the axiom of choice has not appeared. It enters through upper bounds.
+
+\begin{definition}[Upper bounds and strict upper bounds]
+\label{def:8.5.12}
+Let $X$ be a partially ordered set with relation $\le$, and let $Y$ be a
+subset of $X$. If $x\in X$, we say that $x$ is an upper bound for $Y$ if
+$y\le x$ for all $y\in Y$. If also $x\notin Y$, we say that $x$ is a strict
+upper bound for $Y$. Equivalently, $x$ is a strict upper bound for $Y$ if
+$y<x$ for all $y\in Y$.
+\end{definition}
+
+\begin{example}
+\label{ex:8.5.13}
+Work in $\mathbb{R}$ with the usual order. Then $2$ is an upper bound for
+$\{x\in\mathbb{R}:1\le x\le2\}$, but it is not a strict upper bound. The
+number $3$ is a strict upper bound for this set.
+\end{example}
+
+\begin{lemma}
+\label{lem:8.5.14}
+Let $X$ be a partially ordered set with relation $\le$, and let $x_0$ be an
+element of $X$. Then there is a well-ordered subset $Y$ of $X$ which has
+$x_0$ as its minimal element and which has no strict upper bound.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+The idea is an algorithm. Start with $Y=\{x_0\}$. If $Y$ has no strict upper
+bound, stop. Otherwise choose a strict upper bound, add it to $Y$, and repeat.
+The axiom of choice is needed because there may be many steps. To make this
+careful, suppose for contradiction that every well-ordered subset $Y$ of $X$
+with minimal element $x_0$ has a strict upper bound. Using the axiom of choice
+in the form of Proposition~\ref{prop:8.4.7}, choose a strict upper bound
+$s(Y)\in X$ for each such $Y$.
+
+Call a subset $Y\subseteq X$ good if it is well-ordered, contains $x_0$ as its
+minimal element, and satisfies
+\[
+  x=s(\{y\in Y:y<x\})\quad\text{for every }x\in Y\setminus\{x_0\}.
+\]
+The set $\{x_0\}$ is good. One checks that any two good sets are comparable
+by inclusion. If not, every element of one set outside the other is a strict
+upper bound for the other set. This is impossible. Let $Y_\infty$ be the union of
+all good sets. Then $Y_\infty$ is well-ordered, has minimal element $x_0$, and
+is totally ordered. Also every good set is contained in $Y_\infty$.
+
+Since $Y_\infty$ is well-ordered with minimal element $x_0$, it has a strict
+upper bound $s(Y_\infty)$. Then $Y_\infty\cup\{s(Y_\infty)\}$ is also good.
+By definition of $Y_\infty$, this good set is contained in $Y_\infty$. But
+$s(Y_\infty)$ is a strict upper bound for $Y_\infty$, so this is a
+contradiction. Therefore a well-ordered subset with no strict upper bound
+exists.
+\end{proof}
+
+\begin{lemma}[Zorn's lemma]
+\label{lem:8.5.15}
+Let $X$ be a non-empty partially ordered set such that every non-empty
+totally ordered subset $Y$ of $X$ has an upper bound. Then $X$ contains at
+least one maximal element.
+\end{lemma}
+
+\begin{proof}
+See Exercise~\ref{exc:8.5.14}. Apply Lemma~\ref{lem:8.5.14} to a point $x_0$
+of $X$. The resulting well-ordered subset has an upper bound. That bound is
+maximal; otherwise one can find a strict upper bound, which contradicts
+Lemma~\ref{lem:8.5.14}.
+\end{proof}
+
+\lean{AnalysisIBook.Chapter8.zorn_lemma}
+\leancaption{Lean proof of Lemma~\ref{lem:8.5.15}}
+\begin{leancode}
+-- Lean proof of Lemma 8.5.15.
+import Mathlib
+
+open Filter Finset
+open scoped Topology
+
+namespace AnalysisIBook.Chapter8
+theorem zorn_lemma {α : Type*} [PartialOrder α] [Nonempty α]
+    (h : ∀ c : Set α, IsChain (· ≤ ·) c → c.Nonempty → ∃ ub, ∀ a ∈ c, a ≤ ub) :
+    ∃ m : α, ∀ a : α, m ≤ a → a ≤ m := by
+  apply exists_maximal_of_chains_bounded
+  · intro c hc
+    by_cases hne : c.Nonempty
+    · exact h c hc hne
+    · refine ⟨Classical.arbitrary α, ?_⟩
+      intro a ha
+      exact (hne ⟨a, ha⟩).elim
+  · intro a b c hab hbc
+    exact le_trans hab hbc
+
+
+end AnalysisIBook.Chapter8
+\end{leancode}
+
+We give some uses of Zorn's lemma in the exercises.
+
+\begin{exercise}
+\label{exc:8.5.1}
+Consider the empty set $\varnothing$ with the empty order relation. Is this set
+partially ordered? Totally ordered? Well-ordered? Explain.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.2}
+Give a set $X$ and a relation $\le$ with the following properties.
+(a) The relation is reflexive and antisymmetric. It fails the rule that
+$x\le y$ and $y\le z$ imply $x\le z$.
+(b) The relation is reflexive, and $x\le y$ and $y\le z$ imply $x\le z$.
+It is not antisymmetric.
+(c) The relation is antisymmetric, and $x\le y$ and $y\le z$ imply
+$x\le z$. It is not reflexive.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.3}
+For positive integers $n,m$, write $n\mid m$ if $m=na$ for some positive
+integer $a$. Show that $\mathbb{N}\setminus\{0\}$ with $\mid$ is a partially
+ordered set but not totally ordered.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.4}
+Show that the set $\mathbb{R}_+=\{x\in\mathbb{R}:x>0\}$ has no minimal
+element.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.5}
+Let $f\colon X\to Y$ be a function, and suppose that $Y$ is partially ordered
+by $\le_Y$. Define $x\le_X x'$ on $X$ if $f(x)<_Y f(x')$ or $x=x'$. Show that
+$\le_X$ is a partial ordering. If $\le_Y$ is total, is $\le_X$ total? If not,
+what extra condition on $f$ makes $\le_X$ total?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.6}
+Let $X$ be a partially ordered set. For $x\in X$, define the order ideal
+$(x)=\{y\in X:y\le x\}$. Let $\mathcal{L}(X)=\{(x):x\in X\}$, and define
+$f\colon X\to\mathcal{L}(X)$ by $f(x)=(x)$. Show that $f$ is a bijection, and
+that $x\le y$ if and only if $f(x)\subseteq f(y)$. So every partially ordered
+set is a collection of sets ordered by inclusion.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.7}
+Let $X$ be a partially ordered set, and let $Y$ be a totally ordered subset of
+$X$. Show that $Y$ has at most one maximum and at most one minimum.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.8}
+Show that every finite non-empty subset of a totally ordered set has a minimum
+and a maximum. Hint: use induction. Conclude that every finite totally ordered
+set is well-ordered.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.9}
+Let $X$ be a totally ordered set such that every non-empty subset of $X$ has
+both a minimum and a maximum. Show that $X$ is finite. Hint: assume that $X$
+is infinite. Start with its minimal element $x_0$ and build an increasing
+sequence $x_0<x_1<\cdots$ in $X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.10}
+Prove Proposition~\ref{prop:8.5.10} without the axiom of choice. Hint:
+consider the set $Y=\{n\in X:P(m)\text{ is false for some }m\le n\}$ and show
+that $Y$ non-empty gives a contradiction.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.11}
+Let $X$ be a partially ordered set, and let $Y,Y'$ be well-ordered subsets of
+$X$. Show that $Y\cup Y'$ is well-ordered if and only if it is totally
+ordered.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.12}
+Let $X$ and $Y$ be partially ordered sets with relations $\le_X$ and $\le_Y$.
+Define a relation $\le_{X\times Y}$ on $X\times Y$ by $(x,y)\le_{X\times Y}
+(x',y')$ if $x<_X x'$, or if $x=x'$ and $y\le_Y y'$. This is the
+dictionary order. Show that it is a partial order on $X\times Y$. Also
+show that if $X$ and $Y$ are totally ordered, then so is $X\times Y$, and if
+both are well-ordered, then so is $X\times Y$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.13}
+Prove the claim in the proof of Lemma~\ref{lem:8.5.14}: every element of
+$Y'\setminus Y$ is a strict upper bound for $Y$ and vice versa. Hint: use
+Proposition~\ref{prop:8.5.10} to show that for all $a\in Y\cap Y'$,
+$\{y\in Y:y\le a\}=\{y\in Y\cap Y':y\le a\}$. Conclude that $Y\cap Y'$ is
+good, and that $s(Y\cap Y')=\min(Y'\setminus Y)$ when $Y'\setminus Y$ is
+non-empty.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.14}
+Use Lemma~\ref{lem:8.5.14} to prove Lemma~\ref{lem:8.5.15}. Hint: first show
+that if $X$ has no maximal elements, then any subset of $X$ with an upper
+bound has a strict upper bound.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.15}
+Let $A$ and $B$ be non-empty sets such that $A$ does not have lesser or equal
+size than $B$. Using Zorn's lemma, prove that $B$ has lesser or equal size
+than $A$. Hint: for every subset $X\subseteq B$, let $P(X)$ be the property
+that there is a one-to-one map from $X$ to $A$. This shows that the sizes of
+any two sets are comparable under the axiom of choice.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.16}
+Let $X$ be a set, and let $P$ be the set of all partial orders of $X$. Say
+that a partial order $\le$ is weaker than a partial order $\le'$ if
+$(x\le y)\Rightarrow(x\le' y)$ for all $x,y\in X$. Write $\le\preceq\le'$
+when $\le$ is weaker than $\le'$. Show that $\preceq$ is a partial order on
+$P$. Show that $P$ has exactly one minimal element, and say what it is. Show
+that the maximal elements of $P$ are exactly the total orders of $X$. Using
+Zorn's lemma, show that every partial order of $X$ is weaker than some total
+order of $X$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.17}
+Use Zorn's lemma to give another proof of the claim in
+Exercise~\ref{exc:8.4.2}. Hint: let $\mathcal{L}$ be the set of all subsets
+$Y\subseteq\bigcup_{\alpha\in I}X_\alpha$ such that $Y\cap X_\alpha$ has at
+most one element for every $\alpha\in I$. Use Zorn's lemma to find a maximal
+element of $\mathcal{L}$. Deduce that Zorn's lemma and the axiom of choice
+are logically equivalent.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.18}
+Using Zorn's lemma, prove the following principle of Hausdorff. If $X$ is a
+partially ordered set, then $X$ has a totally ordered subset $Y$ which is
+maximal under inclusion (i.e., no other totally ordered subset $Y'$ of $X$
+contains $Y$). Conversely, show that this principle implies Zorn's lemma.
+Thus, by Exercise~\ref{exc:8.5.17}, it is logically equivalent to the axiom
+of choice.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.19}
+Let $X$ be a set, and let $\Omega$ be the set of all pairs $(Y,\le)$, where
+$Y$ is a subset of $X$ and $\le$ is a well-ordering of $Y$. If $(Y,\le)$ and
+$(Y',\le')$ are elements of $\Omega$, we say that $(Y,\le)$ is an initial
+segment of $(Y',\le')$ if there is an $x\in Y'$ such that
+$Y:=\{y\in Y':y<x\}$ (so in particular $Y\subset Y'$), and for any
+$y,y'\in Y$, $y\le y'$ if and only if $y\le' y'$. Define a relation
+$\preceq$ on $\Omega$ by $(Y,\le)\preceq(Y',\le')$ if either
+$(Y,\le)=(Y',\le')$, or $(Y,\le)$ is an initial segment of $(Y',\le')$. Show
+that $\preceq$ is a partial ordering of $\Omega$. There is exactly one
+minimal element of $\Omega$; what is it? Show that the maximal elements of
+$\Omega$ are precisely the pairs $(X,\le)$ with $\le$ a well-ordering of
+$X$. Using Zorn's
+lemma, conclude the well-ordering principle: every set $X$ has at least one
+well-ordering. Conversely, use the well-ordering principle to prove the axiom
+of choice, Axiom~\ref{ax:8.1}. Hint: place a well-ordering $\le$ on
+$\bigcup_{\alpha\in I}X_\alpha$, and then consider the minimal elements of
+each $X_\alpha$. We thus see that the axiom of choice, Zorn's lemma, and the
+well-ordering principle are all logically equivalent to each other.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:8.5.20}
+Let $X$ be a set, and let $\mathcal{A}\subseteq 2^X$ be a collection of
+subsets of $X$. Assume that $\mathcal{A}$ does not contain the empty set
+$\varnothing$. Using Zorn's lemma, show that there is a subset
+$\mathcal{B}$ of $\mathcal{A}$ with the following two properties. Any two
+distinct elements of $\mathcal{B}$ have no common element. Every element of
+$\mathcal{A}$ meets at least one element of $\mathcal{B}$. That is, for all
+$C\in\mathcal{A}$ there is $A\in\mathcal{B}$ such that $C\cap A\ne
+\varnothing$. Hint: consider all the subsets of $\mathcal{A}$ whose
+elements have no common elements, and locate a maximal element of this
+collection. Conversely, suppose that the above claim is true. Show that it
+implies the claim in Exercise~\ref{exc:8.4.2}. Thus this is another claim
+which is logically equivalent to the axiom of choice. Hint: let the family
+$\mathcal{B}$ consist of all pairs $\{(0,\alpha),(1,x_\alpha)\}$, where
+$\alpha\in I$ and $x_\alpha\in X_\alpha$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\paragraph{Exercise~\ref{exc:8.1.1}.}
+If $X$ is infinite, choose a sequence $x_0,x_1,\dots$ of distinct elements by
+the axiom of choice. Let $Y=X\setminus\{x_0\}$. The map that sends $x_n$ to
+$x_{n+1}$ and fixes all other elements is a bijection from $X$ to $Y$. The
+converse follows from the fact that a proper subset of a finite set is
+finite.
+
+\paragraph{Exercise~\ref{exc:8.1.6}.}
+If $A$ is at most countable and infinite, there is a bijection from
+$\mathbb{N}$ to $A$, so its inverse is a one-to-one map $A\to\mathbb{N}$. If
+$A$ is finite, compose with an injection into $\{0,\dots,n-1\}$. Conversely,
+a one-to-one map $f\colon A\to\mathbb{N}$ identifies $A$ with $f(A)$,
+which is at most countable by Corollary~\ref{cor:8.1.6}.
+
+\paragraph{Exercise~\ref{exc:8.2.1}.}
+If the series is absolutely convergent, pick a bijection $g\colon\mathbb{N}\to X$.
+Every finite sum over $A\subseteq X$ is bounded by the sum of a finite part of
+$\sum|f(g(n))|$, which is at most $\sum_{n=0}^{\infty}|f(g(n))|$. The
+converse follows from the comparison test and
+Proposition~\ref{prop:7.3.1}.
+
+\paragraph{Exercise~\ref{exc:8.3.1}.}
+For $n=0$, $X$ is empty and $2^X=\{\varnothing\}$, which has $1=2^0$ element.
+For the step, add one element $x_0$ to a set $X'$ of size $n$. Each subset of
+$X'\cup\{x_0\}$ either contains $x_0$ or does not. So the number doubles.
+
+\paragraph{Exercise~\ref{exc:8.5.4}.}
+If $x>0$ is in $\mathbb{R}_+$, then $x/2>0$ is also in $\mathbb{R}_+$ and
+$x/2<x$. So no element is minimal.
+
+\paragraph{Exercise~\ref{exc:8.5.7}.}
+Suppose that $y$ and $y'$ are both maxima of the totally ordered set $Y$. Since
+$Y$ is totally ordered, either $y\le y'$ or $y'\le y$. The definition of
+maximum then gives $y=y'$. The proof for minima is the same with the order
+reversed.
