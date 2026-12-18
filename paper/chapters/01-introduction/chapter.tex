@@ -310,6 +310,50 @@ theorem infinite_matrix_row_column_sums :
 end AnalysisIBook.Chapter1
 \end{leancode}
 
+Figure~\ref{fig:1-double-sum} shows the matrix of Example~\ref{ex:1.5}
+with its row totals and column totals.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \foreach \i/\j/\v in {0/0/1,0/1/0,0/2/0,0/3/0,
+      1/0/-1,1/1/1,1/2/0,1/3/0,
+      2/0/0,2/1/-1,2/2/1,2/3/0,
+      3/0/0,3/1/0,3/2/-1,3/3/1}
+    \node at (\j*0.62,-\i*0.62) {$\v$};
+  \foreach \i/\v in {0/1,1/0,2/0,3/0} {
+    \fill[orange!16] (2.82,0.31-\i*0.62) rectangle (3.48,-0.31-\i*0.62);
+    \node at (3.15,-\i*0.62) {$\v$};
+  }
+  \foreach \j/\v in {0/0,1/0,2/0,3/0} {
+    \fill[green!16] (-0.31+\j*0.62,-2.84) rectangle (0.31+\j*0.62,-3.46);
+    \node at (\j*0.62,-3.15) {$\v$};
+  }
+  \node at (2.48,0) {$\cdots$};
+  \node at (2.48,-0.62) {$\cdots$};
+  \node at (2.48,-1.24) {$\cdots$};
+  \node at (2.48,-1.86) {$\cdots$};
+  \node at (0,-2.48) {$\vdots$};
+  \node at (0.62,-2.48) {$\vdots$};
+  \node at (1.24,-2.48) {$\vdots$};
+  \node at (1.86,-2.48) {$\vdots$};
+  \node at (2.48,-2.48) {$\ddots$};
+  \node at (3.15,-2.48) {$\vdots$};
+  \node at (2.48,-3.15) {$\cdots$};
+  \draw[gray!70] (2.79,0.55) -- (2.79,-2.60);
+  \draw[gray!70] (-0.35,-2.79) -- (2.70,-2.79);
+  \node[anchor=south, orange!60!black, font=\scriptsize] at (3.15,0.50) {row totals};
+  \node[anchor=north, green!45!black, font=\scriptsize] at (1.0,-3.62) {column totals};
+  \node[draw, rounded corners, fill=orange!8, align=left, font=\small, anchor=west]
+    at (3.65,-0.62) {row totals:\\ $1+0+0+\cdots=1$};
+  \node[draw, rounded corners, fill=green!8, align=left, font=\small, anchor=west]
+    at (3.65,-3.15) {column totals:\\ $0+0+0+\cdots=0$};
+\end{tikzpicture}
+\caption{The matrix of Example~\ref{ex:1.5}. The row totals add to 1.
+The column totals add to 0, so the two orders of summation differ.}
+\label{fig:1-double-sum}
+\end{figure}
+
 \begin{example}[Interchanging integrals]\label{ex:1.6}
 Suppose we want the volume under a surface $z=f(x,y)$. Slice parallel to
 the $x$-axis. For each fixed $y$ we compute an area

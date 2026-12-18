@@ -708,6 +708,38 @@ we have $x^4\le x^2$, and hence $f(x)=x^2-x^4\ge0=f(0)$. Thus the
 restriction of $f$ to $(-1,1)$ has a minimum at $0$.
 \end{example}
 
+Figure~\ref{fig:10-local-global} shows this local minimum and the lower
+value at $x=2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth, height=5.6cm,
+  xmin=-2.2, xmax=2.2, ymin=-19, ymax=5.5,
+  xlabel={$x$}, ylabel={$y$},
+  xtick={-2,-1,0,1,2}, ytick={-16,-12,-8,-4,0},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[draw=none, fill=blue!10] coordinates
+  {(-1,-19) (1,-19) (1,5.5) (-1,5.5)} \closedcycle;
+\draw[gray!60, dashed] (axis cs:-1,-19) -- (axis cs:-1,5.5);
+\draw[gray!60, dashed] (axis cs:1,-19) -- (axis cs:1,5.5);
+\addplot[blue!70!black, thick, domain=-2.2:2.2, samples=120] {x^2-x^4};
+\addplot[only marks, mark=*, mark size=1.8pt, red!70!black]
+  coordinates {(0,0) (2,-12)};
+\node[anchor=south, font=\scriptsize] at (axis cs:0,3.0) {local minimum at 0};
+\node[anchor=east, font=\scriptsize] at (axis cs:1.9,-12) {$f(2)=-12$};
+\end{axis}
+\end{tikzpicture}
+\caption{The function $f(x)=x^2-x^4$ of Example~\ref{ex:10.2.3}. On
+$(-1,1)$ the function is at least $0=f(0)$, so 0 is a local minimum. At
+$x=2$ the value is $-12$, so 0 is not a global minimum.}
+\label{fig:10-local-global}
+\end{figure}
+
 \begin{example}
 \label{ex:10.2.4}
 Let $f\colon\mathbb{Z}\to\mathbb{R}$ be $f(x):=x$, defined on the integers.
@@ -872,6 +904,36 @@ continuous on $[a,b]$ and differentiable on $(a,b)$. Also,
 so $g(a)=g(b)$. By Rolle's theorem, there is $x\in(a,b)$ with $g'(x)=0$.
 Thus $f'(x)=c$, as required.
 \end{proof}
+
+Figure~\ref{fig:10-mvt} shows the parallel secant and tangent for
+$f(x)=x^2$ on $[0,2]$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth, height=5.6cm,
+  xmin=-0.25, xmax=2.3, ymin=-0.6, ymax=4.9,
+  xlabel={$x$}, ylabel={$y$},
+  xtick={0,1,2}, ytick={0,1,2,3,4},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[blue!70!black, thick, domain=-0.15:2.15, samples=80] {x^2};
+\addplot[orange!80!black, thick, domain=-0.2:2.3] {2*x};
+\addplot[green!45!black, thick, dashed, domain=0.1:2.3] {2*x-1};
+\draw[gray!60, dashed] (axis cs:1,0) -- (axis cs:1,1);
+\addplot[only marks, mark=*, mark size=1.8pt, red!70!black]
+  coordinates {(0,0) (1,1) (2,4)};
+\node[anchor=west, font=\scriptsize] at (axis cs:1.08,0.45) {$c=1$};
+\end{axis}
+\end{tikzpicture}
+\caption{The mean value theorem for $f(x)=x^2$ on $[0,2]$. The secant
+through $(0,0)$ and $(2,4)$ has slope 2. The tangent at $c=1$ is parallel
+to the secant, so $f'(1)=2$.}
+\label{fig:10-mvt}
+\end{figure}
 
 \begin{exercise}
 \label{exc:10.2.1}

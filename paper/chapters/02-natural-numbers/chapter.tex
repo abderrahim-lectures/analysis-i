@@ -133,6 +133,40 @@ theorem succ_ne_zero (n : ℕ) : n + 1 ≠ 0 := Nat.succ_ne_zero n
 end AnalysisIBook.Chapter2
 \end{leancode}
 
+Figure~\ref{fig:2-successor-cycle} compares the successor chain with the
+wrap-around system of Example~\ref{ex:2.1.5}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},
+    >={Stealth[length=2mm]}]
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a0) at (0,0) {$0$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a1) at (1.1,0) {$1$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a2) at (2.2,0) {$2$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a3) at (3.3,0) {$3$};
+  \node at (4.3,0) {$\cdots$};
+  \draw[->,shorten <=2.5mm,shorten >=2mm] (a0)--(a1);
+  \draw[->,shorten <=2.5mm,shorten >=2mm] (a1)--(a2);
+  \draw[->,shorten <=2.5mm,shorten >=2mm] (a2)--(a3);
+  \draw[->,shorten <=2.5mm,shorten >=2mm] (a3)--(4.05,0);
+  \node at (2.15,-0.95) {(a) successor chain};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b0) at (6.6,0) {$0$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b1) at (7.8,0.95) {$1$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b2) at (9.0,0) {$2$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b3) at (7.8,-0.95) {$3$};
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (b0)--(b1);
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (b1)--(b2);
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (b2)--(b3);
+  \draw[->,red!70!black,thick,shorten <=2.5mm,shorten >=2.5mm] (b3)--(b0);
+  \node[red!70!black, font=\scriptsize] at (6.9,-1.25) {$3{++}=0$};
+  \node at (7.8,-1.75) {(b) wrap-around};
+\end{tikzpicture}
+\caption{Panel (a) shows the successor chain of the natural numbers.
+Panel (b) shows the wrap-around system of Example~\ref{ex:2.1.5}, where
+$3{++}=0$, which Axiom~\ref{ax:2.3} rules out.}
+\label{fig:2-successor-cycle}
+\end{figure}
+
 Now we can rule out some cases of wrap-around.
 
 \begin{proposition}\label{prop:2.1.6}

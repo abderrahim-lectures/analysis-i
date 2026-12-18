@@ -470,6 +470,37 @@ and $2$ is adherent to $X$. Also $2$ is not isolated, because
 $X\setminus\{2\}$ contains points near $2$.
 \end{example}
 
+Figure~\ref{fig:9-limit-isolated} draws the set $X$ of
+Example~\ref{ex:9.1.19} and its special points.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3cm, every node/.style={font=\small}]
+  \draw[->] (0.55,0) -- (3.55,0);
+  \fill[blue!14] (1,-0.22) rectangle (2,0.22);
+  \draw[blue!70!black, very thick] (1,0) -- (2,0);
+  \draw[blue!70!black, very thick, fill=white] (1,0) circle (2.2pt);
+  \draw[blue!70!black, very thick, fill=white] (2,0) circle (2.2pt);
+  \fill[orange!85!black] (3,0) circle (2.6pt);
+  \node[below, font=\scriptsize] at (1,-0.28) {$1$};
+  \node[below, font=\scriptsize] at (2,-0.28) {$2$};
+  \node[below, font=\scriptsize] at (3,-0.42) {$3$};
+  \draw[orange!80!black, dashed] (2.85,-0.45) rectangle (3.15,0.45);
+  \node[orange!60!black, font=\scriptsize] at (3.0,0.68) {isolated};
+  \node[orange!60!black, font=\scriptsize, align=center] at (3.0,-0.95)
+    {no other point\\ of $X$ nearby};
+  \node[blue!50!black, font=\scriptsize] at (1.0,0.68) {limit point};
+  \node[blue!50!black, font=\scriptsize] at (2.0,0.68) {limit point};
+  \draw[->,blue!50!black] (1.0,0.55) -- (1.0,0.12);
+  \draw[->,blue!50!black] (2.0,0.55) -- (2.0,0.12);
+  \node[anchor=west, font=\small] at (0.55,1.15) {$X=(1,2)\cup\{3\}$};
+\end{tikzpicture}
+\caption{The set $X=(1,2)\cup\{3\}$ of Example~\ref{ex:9.1.19}. The
+points 1 and 2 are limit points. The point 3 is isolated, and it is
+adherent but not a limit point.}
+\label{fig:9-limit-isolated}
+\end{figure}
+
 \begin{remark}
 \label{rem:9.1.20}
 By Lemma~\ref{lem:9.1.14}, the point $x$ is a limit point of $X$ if and only
@@ -2436,6 +2467,58 @@ $f(-2)=-6$ and $f(2)=6$, so there is $c\in[-2,2]$ with $f(c)=0$. In fact,
 there are three such values: $f(-1)=f(0)=f(1)=0$.
 \end{remark}
 
+Figure~\ref{fig:9-ivt} compares the three zeros of Remark~\ref{rem:9.7.2}
+with the jump of the discontinuous function above.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth, height=5.2cm,
+  xmin=-2.2, xmax=2.2, ymin=-6.5, ymax=6.5,
+  xlabel={$x$}, ylabel={$f(x)$},
+  xtick={-2,-1,0,1,2}, ytick={-6,-3,3,6},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=middle,
+]
+\addplot[blue!70!black, thick, domain=-2.05:2.05, samples=100] {x^3-x};
+\addplot[only marks, mark=*, mark size=1.8pt, orange!85!black]
+  coordinates {(-1,0) (0,0) (1,0)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth, height=5.2cm,
+  xmin=-1.2, xmax=1.2, ymin=-1.5, ymax=1.5,
+  xlabel={$x$}, ylabel={$f(x)$},
+  xtick={-1,0,1}, ytick={-1,0,1},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=middle,
+]
+\addplot[blue!70!black, thick, domain=-1:0] {-1};
+\addplot[blue!70!black, thick, domain=0:1] {1};
+\addplot[only marks, mark=*, mark size=1.8pt, blue!70!black]
+  coordinates {(-1,-1) (0,-1) (1,1)};
+\addplot[only marks, mark=*, mark size=1.8pt,
+  mark options={fill=white, draw=blue!70!black}] coordinates {(0,1)};
+\node[font=\scriptsize] at (axis cs:0.55,0.30) {no value 0};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Left panel: the continuous function $f(x)=x^3-x$ of
+Remark~\ref{rem:9.7.2} takes the value 0 three times on $[-2,2]$.
+Right panel: the discontinuous function above takes the values $-1$ and
+$1$ but never 0.}
+\label{fig:9-ivt}
+\end{figure}
+
 \begin{remark}
 \label{rem:9.7.3}
 The intermediate value theorem gives another way to construct $n$th roots.
@@ -2670,6 +2753,65 @@ Other functions do not have this problem. Let $g(x):=2x$ on $(0,2)$. Fix
 $\varepsilon=0.1$. If $|x-x_0|\le0.05$, then
 $|g(x)-g(x_0)|=2|x-x_0|\le0.1$. The same $\delta=0.05$ works for every
 $x_0$ in the domain. We say that $g$ is uniformly continuous.
+
+Figure~\ref{fig:9-uniform-continuity} compares the choices of $\delta$
+at $x_0=1$ and at $x_0=0.1$ for $f(x)=1/x$.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth, height=4.8cm,
+  xmin=0.78, xmax=1.22, ymin=0.78, ymax=1.32,
+  xlabel={$x$}, ylabel={$f(x)$},
+  xtick={0.8,0.9,1,1.1,1.2}, ytick={0.8,0.9,1,1.1,1.2},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[draw=none, fill=blue!12] coordinates
+  {(0.78,0.9) (1.22,0.9) (1.22,1.1) (0.78,1.1)} \closedcycle;
+\addplot[blue!70!black, thick, domain=0.78:1.22, samples=80] {1/x};
+\draw[orange!80!black, dashed] (axis cs:0.9091,0.78) -- (axis cs:0.9091,1.1);
+\draw[orange!80!black, dashed] (axis cs:1.0909,0.78) -- (axis cs:1.0909,1.1);
+\addplot[only marks, mark=*, mark size=1.8pt, red!70!black] coordinates {(1,1)};
+\node[anchor=south, font=\scriptsize] at (axis cs:1,1.15) {$\delta=1/11$};
+\node[font=\scriptsize] at (axis cs:1,0.84) {$x_0=1$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth, height=4.8cm,
+  xmin=0.094, xmax=0.106, ymin=8.2, ymax=11.8,
+  xlabel={$x$}, ylabel={$f(x)$},
+  xtick={0.095,0.1,0.105}, ytick={9,10,11},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[draw=none, fill=blue!12] coordinates
+  {(0.094,9.9) (0.106,9.9) (0.106,10.1) (0.094,10.1)} \closedcycle;
+\addplot[blue!70!black, thick, domain=0.094:0.106, samples=80] {1/x};
+\draw[orange!80!black, dashed] (axis cs:0.09901,8.2) -- (axis cs:0.09901,10.1);
+\draw[orange!80!black, dashed] (axis cs:0.10099,8.2) -- (axis cs:0.10099,10.1);
+\addplot[only marks, mark=*, mark size=1.8pt, red!70!black]
+  coordinates {(0.1,10)};
+\node[anchor=south, font=\scriptsize] at (axis cs:0.1,11.0) {$\delta\approx1/1010$};
+\node[font=\scriptsize] at (axis cs:0.1028,9.2) {$x_0=0.1$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Uniform continuity fails for $f(x)=1/x$ on $(0,2)$
+(Example~\ref{ex:9.9.1}). At $x_0=1$ the choice $\delta=1/11$ keeps
+$f(x)$ within $0.1$ of $1$. Near $x_0=0.1$ the same $\varepsilon=0.1$
+needs $\delta\approx1/1010$.}
+\label{fig:9-uniform-continuity}
+\end{figure}
 
 \begin{definition}[Uniform continuity]
 \label{def:9.9.2}

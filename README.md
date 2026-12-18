@@ -5,7 +5,7 @@
 **An undergraduate rewrite of Terence Tao's *Analysis I* (Texts and Readings in Mathematics 37, Springer, 2023), in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
-Current version: **v0.2**.  
+Current version: **v0.3**.  
 PDF: [`AnalysisI-An-Undergraduate-Rewrite.pdf`](https://github.com/abderrahim-lectures/analysis-i/blob/main/pdf/AnalysisI-An-Undergraduate-Rewrite.pdf)
 
 Supported by [Open Math OS](https://www.openmathmodel.org/).
@@ -39,4 +39,4 @@ The book text, figures and covers are licensed under CC BY-SA 4.0; see [`LICENSE
 
 ## Change log
 
-- **v0.2** (2026-12-17): all chapters in Rotman style, Lean companion split into significant files, complete notation chapter and Lean symbols tables, front and back covers
+- **v0.3** (2026-12-17): all chapters in Rotman style, Lean companion split into significant files, complete notation chapter and Lean symbols tables, front and back covers

@@ -1698,6 +1698,45 @@ We leave out $J=\varnothing$, because the quantities $\inf_{x\in J}f(x)$
 and $\sup_{x\in J}f(x)$ are not finite when $J$ is empty.
 \end{remark}
 
+Figure~\ref{fig:11-upper-lower} draws the upper and lower sums for a
+partition with four pieces.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=5.5cm, y=3.8cm]
+  \foreach \i in {1,...,4} {
+    \pgfmathsetmacro{\xl}{(\i-1)/4}
+    \pgfmathsetmacro{\xr}{\i/4}
+    \pgfmathsetmacro{\h}{(\i/4)*(\i/4)}
+    \fill[blue!14] (\xl,0) rectangle (\xr,\h);
+    \draw[blue!70!black] (\xl,0) rectangle (\xr,\h);
+  }
+  \draw[very thick, blue!70!black]
+    plot[domain=0:1, samples=60] (\x,{\x*\x});
+  \draw[->] (-0.06,0) -- (1.12,0);
+  \draw[->] (0,-0.06) -- (0,1.12);
+  \node[anchor=north, font=\scriptsize] at (0.5,-0.12) {(a) upper sum $U(f,P)$};
+  \begin{scope}[xshift=6.6cm]
+    \foreach \i in {1,...,4} {
+      \pgfmathsetmacro{\xl}{(\i-1)/4}
+      \pgfmathsetmacro{\xr}{\i/4}
+      \pgfmathsetmacro{\h}{\xl*\xl}
+      \fill[orange!20] (\xl,0) rectangle (\xr,\h);
+      \draw[orange!75!black] (\xl,0) rectangle (\xr,\h);
+    }
+    \draw[very thick, blue!70!black]
+      plot[domain=0:1, samples=60] (\x,{\x*\x});
+    \draw[->] (-0.06,0) -- (1.12,0);
+    \draw[->] (0,-0.06) -- (0,1.12);
+    \node[anchor=north, font=\scriptsize] at (0.5,-0.12) {(b) lower sum $L(f,P)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Upper and lower sums for a function $f$ on a partition with four
+pieces. The upper sum uses the supremum of $f$ on each piece. The lower
+sum uses the infimum.}
+\label{fig:11-upper-lower}
+\end{figure}
+
 \begin{lemma}
 \label{lem:11.3.11}
 Let $f\colon I\to\mathbb{R}$ be a bounded function on a bounded interval
@@ -3206,6 +3245,39 @@ Informally, the first fundamental theorem says that
 under suitable assumptions on $f$. The derivative of the integral recovers
 the original function. We now prove the reverse statement: the integral of
 a derivative recovers the original function up to a constant.
+
+Figure~\ref{fig:11-ftc} shows the area $F(x)$ and a thin strip of width $h$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \fill[blue!14] (0.2,0) -- plot[domain=0.2:2.8, samples=60]
+      (\x,{2.0+0.35*sin(55*\x)+0.12*\x}) -- (2.8,0) -- cycle;
+  \fill[orange!32] (2.8,0) -- plot[domain=2.8:3.6, samples=20]
+      (\x,{2.0+0.35*sin(55*\x)+0.12*\x}) -- (3.6,0) -- cycle;
+  \draw[very thick, blue!70!black]
+    plot[domain=0.2:6.2, samples=100] (\x,{2.0+0.35*sin(55*\x)+0.12*\x});
+  \draw[->] (0,0) -- (6.7,0);
+  \draw[->] (0,0) -- (0,3.9);
+  \draw[gray!60, dashed] (2.8,0) -- (2.8,2.49);
+  \draw[gray!60, dashed] (3.6,0) -- (3.6,2.32);
+  \draw[gray!60, dashed] (6.2,0) -- (6.2,2.63);
+  \node[below, font=\scriptsize] at (0.2,-0.06) {$a$};
+  \node[below, anchor=east, font=\scriptsize] at (2.76,-0.06) {$x$};
+  \node[below, anchor=west, font=\scriptsize] at (3.64,-0.06) {$x+h$};
+  \node[below, font=\scriptsize] at (6.2,-0.06) {$b$};
+  \node[blue!50!black, font=\scriptsize] at (1.45,1.0) {$F(x)$};
+  \node[orange!60!black, font=\scriptsize, anchor=west, align=left]
+    at (3.75,1.45) {strip area\\ $\approx f(x)h$};
+  \draw[->,orange!60!black] (3.72,1.45) -- (3.2,1.18);
+  \draw[<->] (2.8,-0.55) -- (3.6,-0.55);
+  \node[below, font=\scriptsize] at (3.2,-0.55) {$h$};
+\end{tikzpicture}
+\caption{The area function $F(x)$ under the graph from $a$ to $x$, and a
+thin strip of width $h$. The strip has area about $f(x)h$, so
+$F'(x)=f(x)$.}
+\label{fig:11-ftc}
+\end{figure}
 
 \begin{definition}[Antiderivatives]
 \label{def:11.9.3}

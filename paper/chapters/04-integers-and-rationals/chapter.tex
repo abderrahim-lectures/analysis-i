@@ -959,6 +959,40 @@ $0.01$-close. Indeed, $d(0.99,1.01)=|0.99-1.01|=0.02>0.01$. The numbers
 $2$ and $2$ are $\varepsilon$-close for every positive $\varepsilon$.
 \end{example}
 
+Figure~\ref{fig:4-eps-closeness} shows the two bands around $0.99$ from
+Example~\ref{ex:4.3.6}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=30cm, every node/.style={font=\small}]
+  \draw[->] (0.865,-0.38) -- (1.125,-0.38);
+  \foreach \t/\lb in {0.9/0.90,0.95/0.95,1.0/1.00,1.05/1.05,1.1/1.10} {
+    \draw (\t,-0.33) -- (\t,-0.43);
+    \node[below, font=\scriptsize] at (\t,-0.43) {$\lb$};
+  }
+  \fill[blue!16] (0.89,0.42) rectangle (1.09,0.60);
+  \draw[blue!60!black] (0.89,0.42) rectangle (1.09,0.60);
+  \node[anchor=east, font=\scriptsize, blue!50!black] at (0.885,0.51) {$\varepsilon=0.1$};
+  \fill[orange!28] (0.98,0.06) rectangle (1.00,0.24);
+  \draw[orange!70!black] (0.98,0.06) rectangle (1.00,0.24);
+  \node[anchor=east, font=\scriptsize, orange!60!black] at (0.975,0.15) {$\varepsilon=0.01$};
+  \draw[gray!60, dashed] (0.99,-0.33) -- (0.99,0.72);
+  \draw[gray!60, dashed] (1.01,-0.33) -- (1.01,0.72);
+  \fill[blue!70!black] (0.99,0.51) circle (1.6pt);
+  \fill[red!70!black] (1.01,0.51) circle (1.6pt);
+  \fill[blue!70!black] (0.99,0.15) circle (1.6pt);
+  \fill[red!70!black] (1.01,0.15) circle (1.6pt);
+  \node[anchor=south east, font=\scriptsize] at (0.988,0.72) {$0.99$};
+  \node[anchor=south west, font=\scriptsize] at (1.012,0.72) {$1.01$};
+  \draw[<->] (0.99,0.98) -- (1.01,0.98);
+  \node[above, font=\scriptsize] at (1.0,0.98) {distance $0.02$};
+\end{tikzpicture}
+\caption{The points 0.99 and 1.01 are 0.1-close, because their distance
+0.02 lies inside the band of radius 0.1. They are not 0.01-close, because
+1.01 lies outside the band of radius 0.01 around 0.99.}
+\label{fig:4-eps-closeness}
+\end{figure}
+
 We do not define $\varepsilon$-closeness for $\varepsilon \le 0$. When
 $\varepsilon=0$ only equal numbers are close, and when $\varepsilon<0$
 no pair is close.
@@ -1438,12 +1472,59 @@ sequence
 \]
 has squares
 \[
-  1.96,\ 1.9881,\ 1.99396,\ 1.99996164,\ 1.9999899241,\ \ldots
+  1.96,\ 1.9881,\ 1.999396,\ 1.99996164,\ 1.9999899241,\ \ldots
 \]
 that approach $2$. In Chapter~5 we build the real numbers as limits of
 such sequences of rationals. Another route uses Dedekind cuts. Infinite
 decimal expansions are familiar but need care, for example to make
 $0.999\ldots=1.000\ldots$; see Appendix~B.
+
+Figure~\ref{fig:4-sqrt2-gap} plots this sequence and its squares.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth, height=4.8cm,
+  xmin=0.6, xmax=5.4, ymin=1.395, ymax=1.418,
+  xlabel={$n$}, ylabel={$a_n$},
+  xtick={1,2,3,4,5}, ytick={1.40,1.41,1.415},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[orange!80!black, dashed, thick, domain=0.6:5.4] {1.41421356};
+\node[font=\scriptsize, anchor=south] at (axis cs:2.2,1.4145) {$\sqrt2$};
+\addplot[only marks, mark=*, mark size=1.8pt, blue!70!black] coordinates
+  {(1,1.4) (2,1.41) (3,1.414) (4,1.4142) (5,1.41421)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth, height=4.8cm,
+  xmin=0.6, xmax=5.4, ymin=1.955, ymax=2.005,
+  xlabel={$n$}, ylabel={$a_n^2$},
+  xtick={1,2,3,4,5}, ytick={1.96,1.98,2},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[orange!80!black, dashed, thick, domain=0.6:5.4] {2};
+\addplot[only marks, mark=*, mark size=1.8pt, blue!70!black] coordinates
+  {(1,1.96) (2,1.9881) (3,1.999396) (4,1.99996164) (5,1.9999899241)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{The rationals $1.4,1.41,1.414,1.4142,1.41421$ approach $\sqrt2$
+from below (left panel), and their squares approach $2$ (right panel).
+No rational lies exactly on the dashed line.}
+\label{fig:4-sqrt2-gap}
+\end{figure}
 
 \subsection*{Exercises}
 

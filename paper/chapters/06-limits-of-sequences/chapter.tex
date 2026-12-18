@@ -245,6 +245,40 @@ real $\varepsilon>0$, it is eventually $\varepsilon$-close to $1$.
 Hence it converges to $1$.
 \end{example}
 
+Figure~\ref{fig:6-convergence-band} shows the band of radius $0.05$
+around $1$ for this sequence.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth, height=5.4cm,
+  xmin=0.5, xmax=6.6, ymin=0.87, ymax=1.08,
+  xlabel={$n$}, ylabel={$a_n$},
+  xtick={1,2,3,4,5,6}, ytick={0.9,0.95,1,1.05},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[draw=none, fill=blue!12] coordinates
+  {(2,0.95) (6.6,0.95) (6.6,1.05) (2,1.05)} \closedcycle;
+\addplot[blue!60!black, dashed, thick, domain=0.5:6.6] {1};
+\addplot[orange!80!black, dashed, thick, domain=0.5:6.6] {0.95};
+\addplot[orange!80!black, dashed, thick, domain=0.5:6.6] {1.05};
+\addplot[only marks, mark=*, mark size=1.8pt, blue!70!black] coordinates
+  {(1,0.9) (2,0.99) (3,0.999) (4,0.9999) (5,0.99999) (6,0.999999)};
+\draw[gray!60, dashed] (axis cs:2,0.87) -- (axis cs:2,1.05);
+\node[anchor=south, font=\scriptsize] at (axis cs:4.4,1.052) {$1+\varepsilon$};
+\node[anchor=north, font=\scriptsize] at (axis cs:4.4,0.948) {$1-\varepsilon$};
+\node[anchor=west, font=\scriptsize] at (axis cs:2.12,0.975) {$N=2$};
+\end{axis}
+\end{tikzpicture}
+\caption{The sequence $0.9,0.99,0.999,\ldots$ of Example~\ref{ex:6.1.6}
+converges to $1$. For $\varepsilon=0.05$, every term from $n=2$ onward
+lies in the shaded band around $1$.}
+\label{fig:6-convergence-band}
+\end{figure}
+
 \begin{proposition}[Uniqueness of limits]
 \label{prop:6.1.7}
 Let $(a_n)_{n=m}^{\infty}$ be a real sequence, and let $L\ne L'$ be
@@ -2391,6 +2425,38 @@ converges to $0$. For example, $(-1)^n/n+1/n^2$ and $2^{-n}$ converge
 to $0$. For $2^{-n}$, induction gives $0\le 2^{-n}\le 1/n$ for all
 $n\ge 1$.
 \end{example}
+
+Figure~\ref{fig:6-squeeze} draws the two boundary curves and the sequence
+$b_n=(-1)^n/n+1/n^2$ inside them.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=0.95cm, every node/.style={font=\small}]
+  \draw[->] (0.4,0) -- (8.7,0) node[right] {$n$};
+  \draw[->] (0.5,-2.35) -- (0.5,2.35) node[above] {$a_n$};
+  \fill[blue!10] plot[domain=1:8, samples=80] (\x,{2/\x})
+      -- plot[domain=8:1, samples=80] (\x,{-2/\x}) -- cycle;
+  \draw[blue!70!black, dashed, thick] plot[domain=1:8, samples=80] (\x,{2/\x});
+  \draw[blue!70!black, dashed, thick] plot[domain=1:8, samples=80] (\x,{-2/\x});
+  \node[anchor=south east, font=\scriptsize] at (7.7,0.50) {$2/n$};
+  \node[anchor=north east, font=\scriptsize] at (7.7,-0.50) {$-2/n$};
+  \foreach \x in {1,...,8} {
+    \draw (\x,0.07) -- (\x,-0.07);
+    \node[below, font=\scriptsize] at (\x,-0.08) {$\x$};
+  }
+  \foreach \y in {-2,-1,1,2} {
+    \draw (0.56,\y) -- (0.44,\y);
+    \node[left, font=\scriptsize] at (0.44,\y) {$\y$};
+  }
+  \foreach \n/\v in {1/0, 2/0.75, 3/-0.2222, 4/0.3125, 5/-0.16,
+      6/0.1944, 7/-0.1224, 8/0.1406}
+    \fill[orange!85!black] (\n,\v) circle (1.7pt);
+\end{tikzpicture}
+\caption{The squeeze test for the sequences of Example~\ref{ex:6.4.15}.
+The dots $b_n=(-1)^n/n+1/n^2$ lie between the dashed curves $-2/n$ and
+$2/n$, and both curves approach 0.}
+\label{fig:6-squeeze}
+\end{figure}
 
 \begin{remark}
 \label{rem:6.4.16}

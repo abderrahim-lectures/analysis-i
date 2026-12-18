@@ -256,6 +256,46 @@ theorem vacuous_implication (X Y : Prop) (hX : ¬ X) : X → Y := by
 end AnalysisIBook.AppendixA
 \end{leancode}
 
+Figure~\ref{fig:A-implication} shows the truth table of $X\Rightarrow Y$
+and its contrapositive.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \fill[orange!20] (-0.55,-0.325) rectangle (5.2,-0.975);
+  \foreach \y in {1.06,0.325,-0.325,-0.975,-1.625,-2.275}
+    \draw[gray!70] (-0.55,\y) -- (5.2,\y);
+  \foreach \x in {-0.55,0.55,1.6,3.4,5.2}
+    \draw[gray!70] (\x,1.06) -- (\x,-2.275);
+  \node at (0,0.72) {$X$};
+  \node at (1.0,0.72) {$Y$};
+  \node at (2.5,0.72) {$X\Rightarrow Y$};
+  \node at (4.3,0.72) {$\neg Y\Rightarrow\neg X$};
+  \foreach \y/\vA/\vB/\vC/\vD in
+      {0/T/T/T/T, -0.65/T/F/F/F, -1.3/F/T/T/T, -1.95/F/F/T/T} {
+    \node at (0,\y) {$\vA$};
+    \node at (1.0,\y) {$\vB$};
+    \node at (2.5,\y) {$\vC$};
+    \node at (4.3,\y) {$\vD$};
+  }
+  \begin{scope}[xshift=6.9cm]
+    \draw[rounded corners] (0,-2.3) rectangle (4.2,1.0);
+    \fill[blue!10] (2.1,-0.65) ellipse (1.55cm and 1.05cm);
+    \draw (2.1,-0.65) ellipse (1.55cm and 1.05cm);
+    \fill[orange!22] (1.75,-0.65) ellipse (0.8cm and 0.5cm);
+    \draw (1.75,-0.65) ellipse (0.8cm and 0.5cm);
+    \node at (1.75,-0.65) {$X$};
+    \node at (3.05,-0.25) {$Y$};
+    \node[font=\scriptsize] at (2.1,-2.05) {every $X$ is a $Y$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The implication $X\Rightarrow Y$ of Definition~\ref{def:A.2.1}
+is false only when $X$ is true and $Y$ is false (shaded row). The table
+shows that $X\Rightarrow Y$ and its contrapositive
+$\neg Y\Rightarrow\neg X$ have the same truth values.}
+\label{fig:A-implication}
+\end{figure}
+
 To prove an implication, we usually assume the hypothesis and deduce the
 conclusion. This method is valid even when the hypothesis is false. The
 next proposition has a false hypothesis and a false conclusion. The proof is

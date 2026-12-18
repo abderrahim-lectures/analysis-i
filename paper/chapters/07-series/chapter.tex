@@ -1065,6 +1065,41 @@ because $\sum_{n=1}^{\infty}1/n$ diverges; see Corollary~\ref{cor:7.3.7}.
 Thus a series can converge without being absolutely convergent.
 \end{example}
 
+Figure~\ref{fig:7-alternating} shows the partial sums of the series in
+Example~\ref{ex:7.2.12} and the bounds behind the proof of
+Proposition~\ref{prop:7.2.11}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\linewidth, height=5.6cm,
+  xmin=0.5, xmax=13.2, ymin=-1.04, ymax=-0.40,
+  xlabel={$N$}, ylabel={$S_N$},
+  xtick={1,2,3,4,5,6,7,8,9,10},
+  ytick={-1,-0.8,-0.6},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[orange!80!black, dashed, thick, domain=0.5:13.2] {-0.693147};
+\node[anchor=west, font=\scriptsize] at (axis cs:0.55,-0.678) {$L$};
+\addplot[blue!35, thin] coordinates
+  {(1,-1) (2,-0.5) (3,-0.833333) (4,-0.583333) (5,-0.783333)
+   (6,-0.616667) (7,-0.759524) (8,-0.634524) (9,-0.745635) (10,-0.645635)};
+\addplot[only marks, mark=*, mark size=1.7pt, blue!70!black] coordinates
+  {(1,-1) (2,-0.5) (3,-0.833333) (4,-0.583333) (5,-0.783333)
+   (6,-0.616667) (7,-0.759524) (8,-0.634524) (9,-0.745635) (10,-0.645635)};
+\draw[<->,thick] (axis cs:10.8,-0.745635) -- (axis cs:10.8,-0.634524);
+\node[anchor=west, font=\scriptsize] at (axis cs:10.95,-0.59) {width $1/9$};
+\end{axis}
+\end{tikzpicture}
+\caption{Partial sums $S_N=\sum_{n=1}^{N}(-1)^n/n$ of
+Example~\ref{ex:7.2.12}. Even partial sums decrease, odd partial sums
+increase, and the bracket at $N=8$ has width $1/9$.}
+\label{fig:7-alternating}
+\end{figure}
+
 We collect the basic identities for convergent series.
 
 \begin{proposition}[Series laws]
@@ -1625,6 +1660,42 @@ end AnalysisIBook.Chapter7
 
 In particular, the harmonic series $\sum_{n=1}^{\infty}1/n$ diverges. The
 series $\sum_{n=1}^{\infty}1/n^2$ converges.
+
+Figure~\ref{fig:7-p-series} plots the partial sums of the two series in
+Corollary~\ref{cor:7.3.7}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\linewidth, height=5.6cm,
+  xmin=0.5, xmax=30.8, ymin=0, ymax=4.5,
+  xlabel={$N$}, ylabel={$S_N$},
+  xtick={1,5,10,15,20,25,30},
+  ytick={0,1,2,3,4},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+  legend pos=north west,
+  legend style={font=\scriptsize},
+]
+\addplot[orange!80!black, dashed, thick, mark=square*, mark size=1.3pt]
+  coordinates {(1,1) (2,1.5) (4,2.0833) (6,2.45) (8,2.7179)
+  (10,2.929) (12,3.1032) (14,3.2516) (16,3.3807) (18,3.4951)
+  (20,3.5977) (22,3.6908) (24,3.776) (26,3.8544) (28,3.9272) (30,3.995)};
+\addlegendentry{$\sum 1/n$}
+\addplot[blue!70!black, thick, mark=*, mark size=1.3pt]
+  coordinates {(1,1) (2,1.25) (4,1.4236) (6,1.4914) (8,1.5274)
+  (10,1.5498) (12,1.565) (14,1.576) (16,1.5843) (18,1.5909)
+  (20,1.5962) (22,1.6005) (24,1.6041) (26,1.6072) (28,1.6098) (30,1.6122)};
+\addlegendentry{$\sum 1/n^2$}
+\end{axis}
+\end{tikzpicture}
+\caption{Partial sums of the series in Corollary~\ref{cor:7.3.7}. The
+partial sums of $1/n$ grow without bound. The partial sums of $1/n^2$
+stay bounded, and the series converges.}
+\label{fig:7-p-series}
+\end{figure}
 
 \begin{remark}
 \label{rem:7.3.8}

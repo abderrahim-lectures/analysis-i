@@ -714,6 +714,41 @@ gives such an $N$. Then $|a_n-b_n|\le\varepsilon$ for all $n\ge N$.
 Hence the sequences are equivalent.
 \end{proof}
 
+Figure~\ref{fig:5-equiv-cauchy} plots the distance between the two
+sequences of Proposition~\ref{prop:5.2.8}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth, height=5.4cm,
+  ymode=log, xmin=0.6, xmax=5.4, ymin=1e-5, ymax=1,
+  xlabel={$n$}, ylabel={$|a_n-b_n|$},
+  xtick={1,2,3,4,5},
+  ytick={0.0001,0.001,0.01,0.1},
+  yticklabel style={font=\scriptsize},
+  xticklabel style={font=\scriptsize},
+  axis lines=left,
+  legend pos=north east,
+  legend style={font=\scriptsize},
+]
+\addplot[draw=none, fill=blue!8] coordinates
+  {(3,1e-5) (5.4,1e-5) (5.4,0.01) (3,0.01)} \closedcycle;
+\addplot[orange!80!black, dashed, thick, domain=0.6:5.4] {0.01};
+\addlegendentry{$\varepsilon=0.01$}
+\addplot[only marks, mark=*, mark size=2.0pt, blue!70!black] coordinates
+  {(1,0.2) (2,0.02) (3,0.002) (4,0.0002) (5,0.00002)};
+\addlegendentry{$|a_n-b_n|=2\cdot10^{-n}$}
+\draw[gray!60, dashed] (axis cs:3,1e-5) -- (axis cs:3,0.01);
+\node[anchor=west, font=\scriptsize] at (axis cs:3.15,0.0035) {close for $n\ge3$};
+\end{axis}
+\end{tikzpicture}
+\caption{The distance $|a_n-b_n|=2\cdot10^{-n}$ between the sequences
+of Proposition~\ref{prop:5.2.8} shrinks to 0. From $n=3$ onward the
+points lie below the dashed line $\varepsilon=0.01$.}
+\label{fig:5-equiv-cauchy}
+\end{figure}
+
 \begin{exercise}
 \label{exr:5.2.1}
 Let $(a_n)_{n=1}^{\infty}$ and $(b_n)_{n=1}^{\infty}$ be equivalent
@@ -1993,6 +2028,32 @@ Let $E:=\{x\in\mathbb{R}:0\le x\le 1\}$. Every number at least $1$ is
 an upper bound. Only $1$ is a least upper bound, since every other
 upper bound is larger than $1$.
 \end{example}
+
+Figure~\ref{fig:5-lub} draws the upper bounds and the least upper bound
+for the set $E$ of Example~\ref{ex:5.5.6}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3.2cm, every node/.style={font=\small}]
+  \draw[->] (-0.6,0) -- (2.7,0);
+  \fill[blue!22] (0,0.12) rectangle (1,0.56);
+  \draw[blue!70!black, thick] (0,0.12) rectangle (1,0.56);
+  \node[blue!50!black] at (0.5,0.34) {$E$};
+  \fill[orange!18] (1,0.12) rectangle (2.6,0.56);
+  \draw[orange!80!black, dashed, thick] (1,0.12) rectangle (2.6,0.56);
+  \node[orange!60!black, font=\scriptsize] at (1.8,0.34) {upper bounds};
+  \foreach \t/\lb in {0/0,0.5/0.5,1/1,2/2} {
+    \draw (\t,0.06) -- (\t,-0.06);
+    \node[below, font=\scriptsize] at (\t,-0.06) {$\lb$};
+  }
+  \draw[red!70!black, thick, dashed] (1,-0.05) -- (1,0.80);
+  \node[red!70!black, anchor=south] at (1,0.82) {least upper bound $1$};
+\end{tikzpicture}
+\caption{The set $E=\{x:0\le x\le 1\}$ is shown in blue. Every number at
+least 1 is an upper bound. The number 1 is the least upper bound, because
+no smaller number bounds $E$.}
+\label{fig:5-lub}
+\end{figure}
 
 \begin{example}
 \label{ex:5.5.7}
