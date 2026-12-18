@@ -48,9 +48,13 @@ connected, because it is empty.
 \end{example}
 
 We now identify connected bounded sets. We recall the interval notation of
-the book. A bounded interval is a set of one of the forms $[a,b]$, $(a,b)$,
-$[a,b)$, or $(a,b]$ for real numbers $a\le b$. A point $\{a\}=[a,a]$ and the
-empty set are also bounded intervals.
+the book.
+
+\begin{definition}[Bounded intervals]\label{def:11.1.bounded}
+A \emph{bounded interval} is a set of one of the forms $[a,b]$, $(a,b)$,
+$[a,b)$, or $(a,b]$ for real numbers $a\le b$. A point $\{a\}=[a,a]$ and
+the empty set are also bounded intervals.
+\end{definition}
 
 \begin{lemma}
 \label{lem:11.1.4}
@@ -300,6 +304,9 @@ Let $I$ be a bounded interval. A partition of $I$ is a finite set $P$ of
 bounded intervals contained in $I$, such that every $x\in I$ lies in exactly
 one of the bounded intervals $J\in P$.
 \end{definition}
+
+Compare this with \cite[Chapter 6, Definition and Existence of the
+Integral]{Rudin1964} and \cite[Chapter ``Integration'']{Ross1980}.
 
 \begin{remark}
 \label{rem:11.1.11}
@@ -1003,6 +1010,38 @@ If we take $P':=\{[1,2),[2,3),\{3\},(3,4],\varnothing\}$ instead, then
   =10.
 \]
 \end{example}
+
+Figure~\ref{fig:11-piecewise} draws the two rectangles that contribute
+to this integral.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.74\linewidth, height=5.6cm,
+  xmin=0.6, xmax=4.4, ymin=0, ymax=7.2,
+  xlabel={$x$}, ylabel={$f(x)$},
+  xtick={1,2,3,4}, ytick={0,2,4,6},
+  axis lines=left,
+]
+\addplot[draw=none, fill=blue!12] coordinates
+  {(1,0) (3,0) (3,2) (1,2)} \closedcycle;
+\addplot[draw=none, fill=blue!12] coordinates
+  {(3,0) (4,0) (4,6) (3,6)} \closedcycle;
+\addplot[blue!70!black, thick] coordinates {(1,2) (3,2)};
+\addplot[blue!70!black, thick] coordinates {(3,6) (4,6)};
+\addplot[only marks, mark=*, mark size=1.8pt, blue!70!black]
+  coordinates {(3,4)};
+\addplot[only marks, mark=*, mark size=1.8pt,
+  mark options={fill=white,draw=blue!70!black}]
+  coordinates {(3,2) (3,6)};
+\end{axis}
+\end{tikzpicture}
+\caption{The piecewise constant function of Example~\ref{ex:11.2.12} on
+$[1,4]$. The two rectangles have areas $2\times2=4$ and $6\times1=6$, so
+the integral is $10$.}
+\label{fig:11-piecewise}
+\end{figure}
 
 This example suggests that the integral does not depend on the partition,
 as long as the function is piecewise constant with respect to it. This is

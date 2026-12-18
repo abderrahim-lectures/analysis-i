@@ -595,6 +595,28 @@ is countable.
 Define a sequence $(a_n)$ by recursion: $a_0=0$, and $a_{n+1}=a_n+n+1$.
 Then $a_0=0$, $a_1=1$, $a_2=3$, $a_3=6$, and so on. An induction shows that
 $a_n>a_m$ whenever $n>m$. Define $f\colon A\to\mathbb{N}$ by $f(n,m)=a_n+m$.
+Figure~\ref{fig:8-triangular} shows the first rows of this map.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
+  \foreach \col in {0,...,4} {
+    \node[anchor=south] at (\col,0.35) {$m=\col$};
+  }
+  \foreach \row in {0,...,4} {
+    \node[anchor=east] at (-0.7,-\row) {$n=\row$};
+    \foreach \col in {0,...,\row} {
+      \pgfmathtruncatemacro{\val}{(\row*(\row+1))/2+\col}
+      \node[draw, minimum width=0.85cm, minimum height=0.55cm,
+        inner sep=1pt] at (\col,-\row) {$\val$};
+    }
+  }
+\end{tikzpicture}
+\caption{The map $f(n,m)=a_n+m$ lists the pairs $(n,m)$ with $0\le m\le n$
+in rows. Row $n$ holds $n+1$ consecutive values, so $f$ is a bijection onto
+$\mathbb{N}$.}
+\label{fig:8-triangular}
+\end{figure}
 
 We claim that $f$ is one-to-one. Let $(n,m)$ and $(n',m')$ be distinct
 elements of $A$. If $n=n'$, then $m\ne m'$, so $f(n,m)\ne f(n',m')$. Now
@@ -975,9 +997,9 @@ result requires the axiom of choice.
 \begin{proof}
 See Exercise~\ref{exc:8.2.2}. Let $M$ be the supremum in
 Definition~\ref{def:8.2.4}. For each positive integer $n$, the set
-$\{x\in X:|f(x)|>1/n\}$ is finite and has at most $Mn$ elements. The support
-is the union of these sets over $n\ge1$. A countable union of finite sets is
-at most countable, with the axiom of choice.
+$\{x\in X:|f(x)|>1/n\}$ is finite and has at most $Mn$ elements. The set
+$\{x\in X:f(x)\ne0\}$ is the union of these sets over $n\ge1$. A countable
+union of finite sets is at most countable, with the axiom of choice.
 \end{proof}
 
 \lean{AnalysisIBook.Chapter8.summable_support_countable}
@@ -1422,7 +1444,8 @@ them.
 \end{example}
 
 Recall that a finite Cartesian product of non-empty sets is non-empty. The
-axiom of choice says that this holds for infinite products as well.
+axiom of choice says that this holds for infinite products as well. We
+follow \cite[Chapter 15, The Axiom of Choice]{Halmos1960}.
 
 \begin{axiom}[Choice]
 \label{ax:8.1}
@@ -1566,11 +1589,14 @@ The axiom of choice is closely tied to the theory of ordered sets. There are
 several kinds of ordered sets. We study three: partially ordered sets,
 totally ordered sets, and well-ordered sets.
 
+We follow \cite[Chapter 14, Order]{Halmos1960}. By a relation on a set $X$
+we mean a property that is true or false for each pair $(x,y)$ of elements
+of $X$.
+
 \begin{definition}[Partially ordered sets]
 \label{def:8.5.1}
 A partially ordered set, or poset, is a set $X$ together with a relation
-$\le_X$ on $X$; thus for any $x,y\in X$, the statement $x\le_X y$ is either
-true or false. The relation obeys three rules:
+$\le_X$ on $X$. The relation obeys three rules:
 \begin{itemize}
   \item (Reflexivity) For any $x\in X$, we have $x\le_X x$.
   \item (Antisymmetry) If $x\le_X y$ and $y\le_X x$, then $x=y$.
@@ -1594,8 +1620,9 @@ Exercise~\ref{exc:8.5.3}.
 \label{def:8.5.3}
 Let $X$ be a partially ordered set with relation $\le_X$. A subset $Y$ of $X$
 is totally ordered if, for any two $y,y'\in Y$, we have $y\le_X y'$ or
-$y'\le_X y$. If $X$ is totally ordered, we say that $X$ is a totally ordered
-set, or a chain, with relation $\le_X$.
+$y'\le_X y$. Two elements with this property are called comparable. If $X$
+is totally ordered, we say that $X$ is a totally ordered set, or a chain,
+with relation $\le_X$.
 \end{definition}
 
 \begin{example}
@@ -1742,6 +1769,9 @@ $s(Y_\infty)$ is a strict upper bound for $Y_\infty$, so this is a
 contradiction. Therefore a well-ordered subset with no strict upper bound
 exists.
 \end{proof}
+
+Zorn's lemma is the next result; see \cite[Chapter 16, Zorn's
+Lemma]{Halmos1960}.
 
 \begin{lemma}[Zorn's lemma]
 \label{lem:8.5.15}

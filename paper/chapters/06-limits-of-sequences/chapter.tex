@@ -157,6 +157,9 @@ $\varepsilon$-close to $L$. We say that $(a_n)_{n=m}^{\infty}$
 $L$ for every real $\varepsilon>0$.
 \end{definition}
 
+For other treatments, see \cite[Chapter 3, Convergent
+Sequences]{Rudin1964} and \cite[Chapter ``Sequences'']{Ross1980}.
+
 \lean{AnalysisIBook.Chapter6.ConvergesTo}
 \leancaption{Lean definition of Definition 6.1.5 (convergence of sequences)}
 \begin{leancode}
@@ -2105,6 +2108,34 @@ with the supremum and infimum of the sequence, which are $1.1$ and
 $-1.01$.
 \end{example}
 
+Figure~\ref{fig:6-limsup} shows the first terms of the sequence of
+Example~\ref{ex:6.4.7} and its two limits.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth, height=5.2cm,
+  xmin=0.5, xmax=9.4, ymin=-1.45, ymax=1.45,
+  xlabel={$n$}, ylabel={$a_n$},
+  xtick={1,2,3,4,5,6,7,8}, ytick={-1,0,1},
+  axis lines=left,
+]
+\addplot[blue!60!black, dashed, thick, domain=0.5:9.4] {1};
+\addplot[blue!60!black, dashed, thick, domain=0.5:9.4] {-1};
+\addplot[only marks, mark=*, mark size=1.8pt, red!70!black] coordinates
+  {(1,1.1) (2,-1.01) (3,1.001) (4,-1.0001)
+   (5,1.00001) (6,-1.000001) (7,1.0000001) (8,-1.0000001)};
+\node[anchor=west, font=\scriptsize] at (axis cs:8.3,1.12) {$\limsup=1$};
+\node[anchor=west, font=\scriptsize] at (axis cs:8.3,-1.12) {$\liminf=-1$};
+\end{axis}
+\end{tikzpicture}
+\caption{The sequence of Example~\ref{ex:6.4.7} oscillates toward $1$
+and $-1$. The dashed lines are its limit superior $1$ and limit inferior
+$-1$.}
+\label{fig:6-limsup}
+\end{figure}
+
 \begin{example}
 \label{ex:6.4.8}
 Let $a_1,a_2,\dots$ be $1$, $-2$, $3$, $-4$, $5$, $-6$, $7$, $-8$, $\dots$. Then
@@ -2778,7 +2809,7 @@ For any $x>0$, we have $\lim_{n\to\infty}x^{1/n}=1$.
 If $x=1$, then $x^{1/n}=1$ for all $n$ by Lemma~\ref{lem:5.6.6}(e).
 
 Suppose that $x>1$. For each $n\ge 1$, put $a_n:=x^{1/n}-1$. By
-Lemma~\ref{lem:5.6.6}(d), $a_n\ge 0$. By the binomial theorem,
+Lemma~\ref{lem:5.6.6}(d), $a_n\ge 0$. By Lemma~\ref{lem:5.6.binom},
 \[
   x=(1+a_n)^n\ge 1+na_n.
 \]
@@ -2859,8 +2890,9 @@ subsequence.
 \label{def:6.6.1}
 Let $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$ be sequences of
 real numbers. We say that $(b_n)_{n=0}^{\infty}$ is a
-\emph{subsequence} of $(a_n)_{n=0}^{\infty}$ when there is a strictly
-increasing function $f\colon\mathbb{N}\to\mathbb{N}$ such that
+\emph{subsequence} of $(a_n)_{n=0}^{\infty}$ when there is a function
+$f\colon\mathbb{N}\to\mathbb{N}$ with
+$f(n)<f(n')$ whenever $n<n'$, called strictly increasing, such that
 \[
   b_n=a_{f(n)}\quad\text{for all }n\in\mathbb{N}.
 \]

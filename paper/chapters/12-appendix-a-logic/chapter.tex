@@ -455,8 +455,9 @@ Prove by contradiction that there is no integer $n$ with $0<n<1$.
 
 A variable is a symbol such as $n$ or $x$. It denotes a mathematical
 object, such as an integer or a real number. We should always state the
-type of a variable. For example, $x+3=5$ is a statement when $x$ is a real
-number. The statement $x+y=y+x$ needs a type which has an addition.
+type of a variable. The \emph{type} of a variable is the set from which
+its values are chosen. For example, $x+3=5$ is a statement when $x$ is a
+real number. The statement $x+y=y+x$ needs a type which has an addition.
 
 \begin{definition}[Free and bound variables]
 \label{def:A.4.1}
@@ -784,8 +785,11 @@ Equality on a type $T$ obeys four axioms.
 \end{enumerate}
 \end{definition}
 
-The first three axioms say that equality is an equivalence relation. The
-substitution axiom connects equality with functions and properties.
+A relation on a set is a property of pairs of elements. A relation is an
+equivalence relation when it is reflexive, symmetric and transitive. The
+first three axioms say that equality is an equivalence relation; see
+\cite[Chapter 7, Relations]{Halmos1960}. The substitution axiom connects
+equality with functions and properties.
 
 \begin{example}
 \label{ex:A.7.2}

@@ -70,7 +70,8 @@ $|x-y|\le\varepsilon$.
 
 \begin{definition}[$\varepsilon$-steadiness]
 \label{def:5.1.3}
-Let $\varepsilon>0$. A sequence $(a_n)_{n=0}^{\infty}$ is
+Let $\varepsilon>0$ be a rational number. A sequence
+$(a_n)_{n=0}^{\infty}$ is
 \emph{$\varepsilon$-steady} when every pair $a_j,a_k$ is
 $\varepsilon$-close for all natural numbers $j,k$. In other words, the
 sequence is $\varepsilon$-steady when $|a_j-a_k|\le\varepsilon$ for all
@@ -124,7 +125,8 @@ that ignores the initial terms.
 
 \begin{definition}[Eventual $\varepsilon$-steadiness]
 \label{def:5.1.6}
-Let $\varepsilon>0$. A sequence $(a_n)_{n=0}^{\infty}$ is
+Let $\varepsilon>0$ be a rational number. A sequence
+$(a_n)_{n=0}^{\infty}$ is
 \emph{eventually $\varepsilon$-steady} when the tail
 $a_N,a_{N+1},a_{N+2},\dots$ is $\varepsilon$-steady for some natural
 number $N\ge 0$. Equivalently, there is an $N\ge 0$ such that
@@ -163,6 +165,38 @@ $\varepsilon<10$. It is eventually $\varepsilon$-steady for every
 $\varepsilon>0$.
 \end{example}
 
+Figure~\ref{fig:5-cauchy} shows the band from $0$ to $0.1$ for the
+sequence of Example~\ref{ex:5.1.7}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth, height=5.2cm,
+  xmin=0, xmax=12.8, ymin=0, ymax=1.08,
+  xlabel={$n$}, ylabel={$a_n$},
+  xtick={1,2,3,4,5,6,7,8,9,10,11,12},
+  xticklabel style={font=\scriptsize},
+  ytick={0,0.2,0.4,0.6,0.8,1.0},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[draw=none, fill=blue!12] coordinates
+  {(10,0) (12.4,0) (12.4,0.1) (10,0.1)} \closedcycle;
+\addplot[blue!60!black, dashed, thick] coordinates {(10,0.1) (12.4,0.1)};
+\addplot[blue!60!black, dashed, thick] coordinates {(10,0) (12.4,0)};
+\addplot[only marks, mark=*, mark size=1.8pt, blue!70!black] coordinates
+  {(1,1) (2,0.5) (3,0.3333) (4,0.25) (5,0.2) (6,0.1667)
+   (7,0.1429) (8,0.125) (9,0.1111) (10,0.1) (11,0.0909) (12,0.0833)};
+\draw[blue!60!black] (axis cs:10,0) -- (axis cs:10,0.1);
+\end{axis}
+\end{tikzpicture}
+\caption{The sequence $a_n=1/n$ of Example~\ref{ex:5.1.7}. From $n=10$
+onward every term lies in the band from $0$ to $0.1$, so the tail is
+$0.1$-steady.}
+\label{fig:5-cauchy}
+\end{figure}
+
 We now define the correct notion of a sequence that appears to converge.
 
 \begin{definition}[Cauchy sequences]
@@ -173,6 +207,8 @@ every rational $\varepsilon>0$. In other words, for every rational
 $\varepsilon>0$ there is an $N\ge 0$ such that
 $|a_j-a_k|\le\varepsilon$ for all $j,k\ge N$.
 \end{definition}
+
+Compare this with \cite[Chapter 3, Cauchy Sequences]{Rudin1964}.
 
 \lean{AnalysisIBook.Chapter5.CauchySeqRat}
 \leancaption{Lean definition of Definition 5.1.8 (Cauchy sequences)}
@@ -540,7 +576,7 @@ using a real number, since that would be circular.
 \begin{definition}[$\varepsilon$-close sequences]
 \label{def:5.2.1}
 Let $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$ be two sequences,
-and let $\varepsilon>0$. We say that $(a_n)$ is
+and let $\varepsilon>0$ be a rational number. We say that $(a_n)$ is
 \emph{$\varepsilon$-close} to $(b_n)$ when $|a_n-b_n|\le\varepsilon$
 for every $n\in\mathbb{N}$.
 \end{definition}
@@ -554,9 +590,9 @@ $0.1$-close to each other. Neither of them is $0.1$-steady.
 \begin{definition}[Eventually $\varepsilon$-close sequences]
 \label{def:5.2.3}
 Let $(a_n)_{n=0}^{\infty}$ and $(b_n)_{n=0}^{\infty}$ be two sequences,
-and let $\varepsilon>0$. We say that $(a_n)$ is \emph{eventually
-$\varepsilon$-close} to $(b_n)$ when there is an $N\ge 0$ such that
-$|a_n-b_n|\le\varepsilon$ for all $n\ge N$.
+and let $\varepsilon>0$ be a rational number. We say that $(a_n)$ is
+\emph{eventually $\varepsilon$-close} to $(b_n)$ when there is an
+$N\ge 0$ such that $|a_n-b_n|\le\varepsilon$ for all $n\ge N$.
 \end{definition}
 
 \lean{AnalysisIBook.Chapter5.EventuallyEpsilonClose}
@@ -2359,6 +2395,36 @@ In both cases $E$ is non-empty and bounded above. Hence its supremum
 exists by Theorem~\ref{thm:5.5.9}.
 \end{proof}
 
+The proof of Lemma~\ref{lem:5.6.6} uses the binomial theorem. We state
+it here; the formula is \cite[Exercise~7.1.4]{analysis-i}.
+
+\begin{definition}[Binomial coefficients]\label{def:5.6.binom}
+For natural numbers $n$ and $k$, the \emph{binomial coefficient}
+$\binom{n}{k}$ is defined as follows. Set $\binom{n}{0}:=1$ and
+$\binom{n}{n}:=1$ for every $n$, and set $\binom{n}{k}:=0$ when $k>n$.
+For $0\le k\le n-1$, set
+\[
+  \binom{n+1}{k+1}:=\binom{n}{k}+\binom{n}{k+1}.
+\]
+\end{definition}
+
+\begin{lemma}[Binomial theorem]\label{lem:5.6.binom}
+Let $x$ and $y$ be real numbers, and let $n$ be a natural number. Then
+\[
+  (x+y)^n=\sum_{k=0}^{n}\binom{n}{k}x^ky^{n-k}.
+\]
+\end{lemma}
+
+\begin{proof}
+We use induction on $n$. For $n=0$, both sides equal $1$. Suppose the
+formula holds for $n$. Multiply by $x+y$ and expand. The coefficient of
+$x^jy^{n+1-j}$ is $\binom{n}{j-1}$ from the first sum and
+$\binom{n}{j}$ from the second sum. For $1\le j\le n$, the sum is
+$\binom{n+1}{j}$ by Definition~\ref{def:5.6.binom}. The two end terms
+$j=0$ and $j=n+1$ have coefficient $1$. This proves the formula for
+$n+1$.
+\end{proof}
+
 \begin{lemma}
 \label{lem:5.6.6}
 Let $x,y\ge 0$ be non-negative reals, and let $n,m\ge 1$ be positive
@@ -2386,7 +2452,8 @@ $E:=\{z\ge 0:z^n\le x\}$. If $x=0$, then $E=\{0\}$, so $y=0$ and
 $y^n=0=x$. Now suppose $x>0$. Then $E$ contains a positive rational
 $q$ smaller than $\min(1,x)$; indeed $q^n\le q<x$. Hence $y>0$.
 
-Suppose that $y^n<x$. For $0<\varepsilon<1$, the binomial theorem gives
+Suppose that $y^n<x$. For $0<\varepsilon<1$, Lemma~\ref{lem:5.6.binom}
+gives
 \[
   (y+\varepsilon)^n
   =y^n+\sum_{k=1}^{n}\binom{n}{k}y^{n-k}\varepsilon^k

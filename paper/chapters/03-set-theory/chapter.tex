@@ -952,6 +952,47 @@ $h(2)=5$. This function is bijective. Each output comes from exactly one
 input.
 \end{example}
 
+Figure~\ref{fig:3-functions} draws the three functions of
+Example~\ref{ex:3.3.24}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95, every node/.style={font=\small},
+    >={Stealth[length=2mm]}]
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a0) at (0,0) {$0$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a1) at (0,-0.8) {$1$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a2) at (0,-1.6) {$2$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a3) at (1.6,0) {$3$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a4) at (1.6,-0.8) {$4$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (a5) at (1.6,-1.6) {$5$};
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (a0)--(a3);
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (a1)--(a3);
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (a2)--(a4);
+  \node at (0.8,-2.5) {(a) not one-to-one};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b0) at (3.6,0) {$0$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b1) at (3.6,-0.8) {$1$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b2) at (5.2,0) {$2$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b3) at (5.2,-0.8) {$3$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (b4) at (5.2,-1.6) {$4$};
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (b0)--(b2);
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (b1)--(b3);
+  \node at (4.4,-2.5) {(b) not onto};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (c0) at (7.2,0) {$0$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (c1) at (7.2,-0.8) {$1$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (c2) at (7.2,-1.6) {$2$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (c3) at (8.8,0) {$3$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (c4) at (8.8,-0.8) {$4$};
+  \node[circle,draw,minimum size=5mm,inner sep=0pt] (c5) at (8.8,-1.6) {$5$};
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (c0)--(c3);
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (c1)--(c4);
+  \draw[->,shorten <=2.5mm,shorten >=2.5mm] (c2)--(c5);
+  \node at (8.0,-2.5) {(c) bijection};
+\end{tikzpicture}
+\caption{Three functions between finite sets. Panel (a) is not one-to-one.
+Panel (b) is not onto. Panel (c) is a bijection.}
+\label{fig:3-functions}
+\end{figure}
+
 \begin{example}\label{ex:3.3.25}
 The function $f \colon \mathbb{N} \to \mathbb{N} \setminus \{0\}$ with
 $f(n):=n{++}$ is a bijection; this is the same statement as Lemma~2.2.10. The function
@@ -977,6 +1018,19 @@ are not bijective, but each input still has exactly one output.
 If $f \colon X \to Y$ is bijective, then for each $y \in Y$ there is
 exactly one $x \in X$ with $f(x)=y$. We write this $x$ as $f^{-1}(y)$.
 The map $f^{-1} \colon Y \to X$ is called the \emph{inverse} of $f$.
+
+We also need the restriction of a function to a subset of its domain; see
+\cite[Chapter 8, Functions]{Halmos1960} and
+\cite[Chapter 9, p.~189]{analysis-i}.
+
+\begin{definition}[Restriction of a function]\label{def:restriction}
+Let $f \colon X \to Y$ be a function, and let $S$ be a subset of $X$. The
+\emph{restriction} of $f$ to $S$, written $f|_S$, is the function
+$f|_S \colon S \to Y$ defined by
+\[
+  (f|_S)(x):=f(x)\qquad\text{for every }x\in S.
+\]
+\end{definition}
 
 \subsection*{Exercises}
 
@@ -1549,7 +1603,8 @@ end AnalysisIBook.Chapter3
 \label{sec:3.5}
 
 Besides union, intersection and difference, another basic operation on
-sets is the Cartesian product. We start with ordered pairs.
+sets is the Cartesian product. We start with ordered pairs, following
+\cite[Chapter 6, Ordered Pairs]{Halmos1960}.
 
 \begin{definition}[Ordered pair]\label{def:3.5.1}
 If $x$ and $y$ are objects, we define the \emph{ordered pair} $(x,y)$ to

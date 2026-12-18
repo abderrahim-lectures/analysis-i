@@ -607,8 +607,27 @@ end AnalysisIBook.Chapter4
 \end{leancode}
 
 
+We record the algebra behind Proposition~\ref{prop:4.2.4}. We follow the
+definitions in \cite[Chapter 1, Fields]{Rudin1964}.
+
+\begin{definition}[Commutative rings and fields]\label{def:4.2.5}
+A \emph{commutative ring} is a set $R$ with two operations $+$ and
+$\times$ that assign to $x,y\in R$ elements $x+y$ and $xy$ of $R$, and
+elements $0,1\in R$ called zero and one, such that for all $x,y,z\in R$:
+\begin{gather*}
+  x+y=y+x,\qquad (x+y)+z=x+(y+z),\qquad x+0=x,\\
+  xy=yx,\qquad (xy)z=x(yz),\qquad x1=x,\\
+  x(y+z)=xy+xz,\qquad (y+z)x=yx+zx,
+\end{gather*}
+and every $x\in R$ has an element $-x\in R$ with $x+(-x)=0$. We call $R$
+a \emph{field} when $R$ is a commutative ring, $1\ne0$, and every
+non-zero $x\in R$ has an element $x^{-1}\in R$ with
+$xx^{-1}=x^{-1}x=1$.
+\end{definition}
+
 \begin{remark}\label{rem:4.2.5}
-These ten identities say that $\mathbb{Q}$ is a field. The extra identity
+The identities in Proposition~\ref{prop:4.2.4} say that $\mathbb{Q}$ is
+a field (Definition~\ref{def:4.2.5}). The extra identity
 $xx^{-1}=x^{-1}x=1$ for non-zero $x$ makes a field stronger than a
 commutative ring. This proposition supersedes Proposition~\ref{prop:4.1.6}.
 \end{remark}
@@ -738,9 +757,24 @@ end AnalysisIBook.Chapter4
 See Exercise~4.2.5. The Lean block above proves all five parts.
 \end{proof}
 
+The next definition also follows
+\cite[Chapter 1, Ordered Sets and Fields]{Rudin1964}.
+
+\begin{definition}[Ordered field]\label{def:4.2.10}
+An \emph{ordered field} is a field $F$ with a relation $<$ such that for
+all $x,y,z\in F$:
+\begin{enumerate}[label=(\roman*)]
+  \item exactly one of $x<y$, $x=y$, or $y<x$ holds;
+  \item $x<y$ and $y<z$ imply $x<z$;
+  \item $x<y$ implies $x+z<y+z$;
+  \item $x>0$ and $y>0$ imply $xy>0$, where $x>0$ means $0<x$.
+\end{enumerate}
+\end{definition}
+
 \begin{remark}\label{rem:4.2.10}
-Proposition~\ref{prop:4.2.9} and the field laws say that $\mathbb{Q}$ is
-an ordered field. Part (e) needs $z$ positive; see Exercise~4.2.6.
+Propositions~\ref{prop:4.2.4} and~\ref{prop:4.2.9} say that $\mathbb{Q}$
+is an ordered field in the sense of Definition~\ref{def:4.2.10}. Part (e)
+needs $z$ positive; see Exercise~4.2.6.
 \end{remark}
 
 \subsection*{Exercises}

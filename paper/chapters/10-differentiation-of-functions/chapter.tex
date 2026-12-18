@@ -22,8 +22,36 @@ through the two points $(x_0,f(x_0))$ and $(x,f(x))$ is
   \frac{f(x)-f(x_0)}{x-x_0}=\frac{x^2-x_0^2}{x-x_0}.
 \]
 For $x\ne x_0$ this equals $x+x_0$, which tends to $2x_0$ as $x\to x_0$.
-We call $2x_0$ the derivative of $f$ at $x_0$. We now give the general
-definition.
+We call $2x_0$ the derivative of $f$ at $x_0$. Figure~\ref{fig:10-tangent}
+draws the tangent line at $x_0=2$ and two secant lines. We now give the
+general definition; see also \cite[Chapter 5, The Derivative of a Real
+Function]{Rudin1964} and \cite[Chapter ``Differentiation'']{Ross1980}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.74\linewidth, height=6.0cm,
+  xmin=1.2, xmax=3.3, ymin=0.5, ymax=9.8,
+  xlabel={$x$}, ylabel={$y$},
+  xtick={1.5,2,2.5,3}, ytick={2,4,6,8},
+  xticklabel style={font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  axis lines=left,
+]
+\addplot[blue!70!black, thick, domain=1.2:3.3, samples=80] {x^2};
+\addplot[red!70!black, thick, domain=1.2:3.3] {4*x-4};
+\addplot[green!45!black, thick, dashed, domain=1.2:3.3] {5*x-6};
+\addplot[orange!80!black, thick, dotted, domain=1.2:3.3] {4.5*x-5};
+\addplot[only marks, mark=*, mark size=1.8pt] coordinates
+  {(2,4) (2.5,6.25) (3,9)};
+\end{axis}
+\end{tikzpicture}
+\caption{Secant lines through $(2,4)$ and $(x,x^2)$ approach the tangent
+line $y=4x-4$ as $x$ approaches $2$. The slopes are $5$ and $4.5$ for
+$x=3$ and $x=2.5$.}
+\label{fig:10-tangent}
+\end{figure}
 
 \begin{definition}[Differentiability at a point]
 \label{def:10.1.1}

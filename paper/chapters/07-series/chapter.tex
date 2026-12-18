@@ -1445,7 +1445,7 @@ end AnalysisIBook.Chapter7
 \end{leancode}
 
 A useful series in the comparison test is the geometric series
-$\sum_{n=0}^{\infty}x^n$.
+$\sum_{n=0}^{\infty}x^n$; see \cite[Chapter 8]{Hardy2008}.
 
 \begin{lemma}[Geometric series]
 \label{lem:7.3.3}
@@ -1490,6 +1490,31 @@ theorem geometric_series {x : ℝ} (hx : |x| < 1) :
 
 end AnalysisIBook.Chapter7
 \end{leancode}
+
+For $x=1/2$, the partial sums approach $2$; see
+Figure~\ref{fig:7-geometric}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\linewidth, height=5.2cm,
+  xmin=-0.3, xmax=8.4, ymin=0.7, ymax=2.15,
+  xlabel={$N$}, ylabel={$S_N$},
+  xtick={0,1,2,3,4,5,6,7,8}, ytick={1,1.5,2},
+  axis lines=left,
+]
+\addplot[blue!60!black, dashed, thick, domain=-0.3:8.4] {2};
+\addplot[only marks, mark=*, mark size=1.8pt, blue!70!black] coordinates
+  {(0,1) (1,1.5) (2,1.75) (3,1.875) (4,1.9375)
+   (5,1.96875) (6,1.984375) (7,1.9921875) (8,1.99609375)};
+\end{axis}
+\end{tikzpicture}
+\caption{The partial sums $S_N=1+\frac12+\cdots+\frac{1}{2^N}$ of the
+geometric series with $x=1/2$. The points approach the sum $2$, shown by
+the dashed line.}
+\label{fig:7-geometric}
+\end{figure}
 
 The next test is the Cauchy criterion for decreasing non-negative terms.
 
