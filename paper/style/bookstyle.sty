@@ -24,6 +24,62 @@
 % Lean 4 code listings (the listings package, with a Lean language and the
 % mono font fallback above for Unicode symbols such as ⟶ and 𝟙).
 \usepackage{listings}
+\usepackage{newunicodechar}
+\newunicodechar{¬}{\symbol{"AC}}
+\newunicodechar{·}{\symbol{"B7}}
+\newunicodechar{¹}{\symbol{"B9}}
+\newunicodechar{×}{\symbol{"D7}}
+\newunicodechar{ô}{\symbol{"F4}}
+\newunicodechar{α}{\symbol{"3B1}}
+\newunicodechar{β}{\symbol{"3B2}}
+\newunicodechar{γ}{\symbol{"3B3}}
+\newunicodechar{δ}{\symbol{"3B4}}
+\newunicodechar{ε}{\symbol{"3B5}}
+\newunicodechar{ι}{\symbol{"3B9}}
+\newunicodechar{κ}{\symbol{"3BA}}
+\newunicodechar{π}{\symbol{"3C0}}
+\newunicodechar{ᶠ}{\symbol{"1DA0}}
+\newunicodechar{‖}{\symbol{"2016}}
+\newunicodechar{•}{\symbol{"2022}}
+\newunicodechar{⁻}{\symbol{"207B}}
+\newunicodechar{₀}{\symbol{"2080}}
+\newunicodechar{ℕ}{\symbol{"2115}}
+\newunicodechar{ℚ}{\symbol{"211A}}
+\newunicodechar{ℝ}{\symbol{"211D}}
+\newunicodechar{ℤ}{\symbol{"2124}}
+\newunicodechar{←}{\symbol{"2190}}
+\newunicodechar{→}{\symbol{"2192}}
+\newunicodechar{↓}{\symbol{"2193}}
+\newunicodechar{↔}{\symbol{"2194}}
+\newunicodechar{↥}{\symbol{"21A5}}
+\newunicodechar{∀}{\symbol{"2200}}
+\newunicodechar{∃}{\symbol{"2203}}
+\newunicodechar{∅}{\symbol{"2205}}
+\newunicodechar{∈}{\symbol{"2208}}
+\newunicodechar{∉}{\symbol{"2209}}
+\newunicodechar{∑}{\symbol{"2211}}
+\newunicodechar{∘}{\symbol{"2218}}
+\newunicodechar{∞}{\symbol{"221E}}
+\newunicodechar{∧}{\symbol{"2227}}
+\newunicodechar{∨}{\symbol{"2228}}
+\newunicodechar{∩}{\symbol{"2229}}
+\newunicodechar{∪}{\symbol{"222A}}
+\newunicodechar{≃}{\symbol{"2243}}
+\newunicodechar{≠}{\symbol{"2260}}
+\newunicodechar{≤}{\symbol{"2264}}
+\newunicodechar{≥}{\symbol{"2265}}
+\newunicodechar{⊆}{\symbol{"2286}}
+\newunicodechar{⊢}{\symbol{"22A2}}
+\newunicodechar{⋂}{\symbol{"22C2}}
+\newunicodechar{⋃}{\symbol{"22C3}}
+\newunicodechar{⌊}{\symbol{"230A}}
+\newunicodechar{⌋}{\symbol{"230B}}
+\newunicodechar{▸}{\symbol{"25B8}}
+\newunicodechar{⟨}{\symbol{"27E8}}
+\newunicodechar{⟩}{\symbol{"27E9}}
+\newunicodechar{⨆}{\symbol{"2A06}}
+\newunicodechar{𝓝}{\symbol{"1D4DD}}
+\newunicodechar{𝕜}{\symbol{"1D55C}}
 \lstdefinelanguage{Lean4}{
   morekeywords={def,theorem,lemma,example,structure,class,instance,where,fun,let,in,by,have,show,exact,intro,apply,rw,simp,calc,induction,cases,constructor,refine,obtain,namespace,end,open,noncomputable,private,abbrev,axiom,partial,unsafe,deriving,extends,universe,variable,section,set_option,import,attribute,protected,mutual},
   sensitive=true,
@@ -50,7 +106,8 @@
   backgroundcolor=\color{black!2},
   keywordstyle=\color{blue!60!black},
   commentstyle=\color{green!40!black}\itshape,
-  stringstyle=\color{orange!60!black}
+  stringstyle=\color{orange!60!black},
+  literate={¬}{{\symbol{"AC}}}1 {·}{{\symbol{"B7}}}1 {¹}{{\symbol{"B9}}}1 {×}{{\symbol{"D7}}}1 {ô}{{\symbol{"F4}}}1 {α}{{\symbol{"3B1}}}1 {β}{{\symbol{"3B2}}}1 {γ}{{\symbol{"3B3}}}1 {δ}{{\symbol{"3B4}}}1 {ε}{{\symbol{"3B5}}}1 {ι}{{\symbol{"3B9}}}1 {κ}{{\symbol{"3BA}}}1 {π}{{\symbol{"3C0}}}1 {ᶠ}{{\symbol{"1DA0}}}1 {‖}{{\symbol{"2016}}}1 {•}{{\symbol{"2022}}}1 {⁻}{{\symbol{"207B}}}1 {₀}{{\symbol{"2080}}}1 {ℕ}{{\symbol{"2115}}}1 {ℚ}{{\symbol{"211A}}}1 {ℝ}{{\symbol{"211D}}}1 {ℤ}{{\symbol{"2124}}}1 {←}{{\symbol{"2190}}}1 {→}{{\symbol{"2192}}}1 {↓}{{\symbol{"2193}}}1 {↔}{{\symbol{"2194}}}1 {↥}{{\symbol{"21A5}}}1 {∀}{{\symbol{"2200}}}1 {∃}{{\symbol{"2203}}}1 {∅}{{\symbol{"2205}}}1 {∈}{{\symbol{"2208}}}1 {∉}{{\symbol{"2209}}}1 {∑}{{\symbol{"2211}}}1 {∘}{{\symbol{"2218}}}1 {∞}{{\symbol{"221E}}}1 {∧}{{\symbol{"2227}}}1 {∨}{{\symbol{"2228}}}1 {∩}{{\symbol{"2229}}}1 {∪}{{\symbol{"222A}}}1 {≃}{{\symbol{"2243}}}1 {≠}{{\symbol{"2260}}}1 {≤}{{\symbol{"2264}}}1 {≥}{{\symbol{"2265}}}1 {⊆}{{\symbol{"2286}}}1 {⊢}{{\symbol{"22A2}}}1 {⋂}{{\symbol{"22C2}}}1 {⋃}{{\symbol{"22C3}}}1 {⌊}{{\symbol{"230A}}}1 {⌋}{{\symbol{"230B}}}1 {▸}{{\symbol{"25B8}}}1 {⟨}{{\symbol{"27E8}}}1 {⟩}{{\symbol{"27E9}}}1 {⨆}{{\symbol{"2A06}}}1 {𝓝}{{\symbol{"1D4DD}}}1 {𝕜}{{\symbol{"1D55C}}}1
 }
 \lstnewenvironment{leancode}{\lstset{language=Lean4}}{}
 

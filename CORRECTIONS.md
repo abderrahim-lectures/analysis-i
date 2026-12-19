@@ -22,3 +22,4 @@ No corrections to Tao's text are recorded yet.
   fundamental theorem, implication tables, and decimal intervals; corrected
   the square of 1.414 in Chapter 4 to 1.999396. These change the presentation,
   not the statements of Tao's text.
+- v0.4 (2026-12-19): fixed LaTeX listings Unicode ordering (non-ASCII symbols adjacent to ASCII characters were moved by listings under LuaLaTeX); added a newunicodechar/literate table for all Lean code symbols in style/bookstyle.sty.
